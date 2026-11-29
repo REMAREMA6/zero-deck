@@ -121,3 +121,26 @@ Runtime evidence now shows:
 ## Next focused batch
 
 The remaining 13 independently selectable Web Playwright cases are now authorized to run as separate CIs. They cover the other responsive viewports and the account, unauthenticated, file-selection, website-consent/result and quarantine UI flows. Each run will retain its own runtime evidence. The batch remains within the 30-run ceiling. Review the evidence and resolve the first new issue found before starting another investigation round.
+
+
+## Remaining Web batch launched — 13 independent CIs
+
+All 13 remaining cases were launched on 2026-11-29. Each run selects exactly one Playwright test and uploads its own structured runtime evidence, screenshot, video and trace.
+
+| Test ID | Focus | Workflow run | Initial status |
+|---|---|---:|---|
+| R002-WEB-002 | Phone viewport | [46297580510](https://github.com/REMAREMA6/zero-deck/actions/runs/46297580510) | In progress |
+| R002-WEB-003 | Tablet viewport | [46297583619](https://github.com/REMAREMA6/zero-deck/actions/runs/46297583619) | In progress |
+| R002-WEB-004 | 1440px desktop | [46297586288](https://github.com/REMAREMA6/zero-deck/actions/runs/46297586288) | In progress |
+| R002-WEB-005 | 1680px desktop | [46297589056](https://github.com/REMAREMA6/zero-deck/actions/runs/46297589056) | In progress |
+| R002-WEB-006 | 1920px desktop | [46297591732](https://github.com/REMAREMA6/zero-deck/actions/runs/46297591732) | In progress |
+| R002-WEB-007 | 2560px wide desktop | [46297594361](https://github.com/REMAREMA6/zero-deck/actions/runs/46297594361) | In progress |
+| R002-WEB-008 | Account navigation | [46297596741](https://github.com/REMAREMA6/zero-deck/actions/runs/46297596741) | In progress |
+| R002-WEB-009 | Unauthenticated redirect | [46297600423](https://github.com/REMAREMA6/zero-deck/actions/runs/46297600423) | In progress |
+| R002-WEB-010 | File-selection flow | [46297603396](https://github.com/REMAREMA6/zero-deck/actions/runs/46297603396) | In progress |
+| R002-WEB-011 | Website consent flow | [46297605961](https://github.com/REMAREMA6/zero-deck/actions/runs/46297605961) | In progress |
+| R002-WEB-012 | Website denied/cancelled states | [46297609541](https://github.com/REMAREMA6/zero-deck/actions/runs/46297609541) | In progress |
+| R002-WEB-013 | No-known-match/inconclusive results | [46297612684](https://github.com/REMAREMA6/zero-deck/actions/runs/46297612684) | Queued |
+| R002-WEB-014 | Quarantine unavailable state | [46297616082](https://github.com/REMAREMA6/zero-deck/actions/runs/46297616082) | Queued |
+
+Do not interpret these initial statuses as feature outcomes. Review the selected test execution and its uploaded runtime evidence for each run.
