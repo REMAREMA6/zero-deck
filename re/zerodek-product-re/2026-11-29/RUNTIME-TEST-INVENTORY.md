@@ -121,3 +121,15 @@ Round 002 Web runtime pilot: [ROUND-002-WEB-UI-RUNTIME-PILOT.md](./ROUND-002-WEB
 - Applied the verified runner correction to the CI-002 branch. Rerun [46299820017](https://github.com/REMAREMA6/zero-deck/actions/runs/46299820017) passed with exactly one selected assertion and a successfully uploaded evidence artifact: `zerodeck-46299820017-1-evidence`.
 - Scope note: this verifies the adapter contract using a controlled file handle; it is not native Android document-provider instrumentation.
 - Stop here. Do not begin CI-003 or emulator investigation until the Owner is told the next single item and authorizes continuation.
+
+
+## Resolved investigation — CI-003
+
+**Closed — no adapter/product defect found; test evidence strengthened and runner correction verified.**
+
+- Inspected `apps/android/src/file-selection.ts` and `apps/android/App.tsx`. The adapter reads selected bytes locally from the document handle only after explicit `readBytes()` invocation; app selection wiring does not trigger the read.
+- Strengthened `reads selected bytes locally without initiating a network request`: no `arrayBuffer()` call during selection, no global `fetch` calls before or after explicit read, returned bytes equal `[1, 2, 3]`, and exactly one `arrayBuffer()` call.
+- Applied the verified standalone runner correction from CI-002.
+- Run [46301150288](https://github.com/REMAREMA6/zero-deck/actions/runs/46301150288) passed: exactly one selected assertion passed, zero failures; evidence artifact `zerodeck-46301150288-1-evidence` uploaded.
+- No production code change was warranted. Scope is mocked adapter-level behavior, not native Android provider instrumentation or proof about every possible network mechanism in the entire app.
+- Stop here. CI-004 is next; wait for Owner authorization before starting it.
