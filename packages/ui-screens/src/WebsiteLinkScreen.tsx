@@ -44,12 +44,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
   const isValidUrl = (value: string) => {
     try {
       const parsed = new URL(value.trim());
-      return (
-        ['http:', 'https:'].includes(parsed.protocol) &&
-        !!parsed.hostname &&
-        !parsed.username &&
-        !parsed.password
-      );
+      return ['http:', 'https:'].includes(parsed.protocol) && !!parsed.hostname && !parsed.username && !parsed.password;
     } catch {
       return false;
     }
@@ -216,11 +211,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                 </Text>
               </View>
 
-              <Pressable
-                style={[s.checkButton, !consent && { opacity: 0.55 }]}
-                disabled={!consent}
-                onPress={checkLink}
-              >
+              <Pressable style={[s.checkButton, !consent && { opacity: 0.55 }]} disabled={!consent} onPress={checkLink}>
                 <Feather name="search" size={19} color={C.white} />
                 <Text style={s.checkButtonText}>Check link</Text>
               </Pressable>
