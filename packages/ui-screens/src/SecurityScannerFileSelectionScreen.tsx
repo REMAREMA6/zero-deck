@@ -88,7 +88,7 @@ type Props = {
   onBrowse?: () => Promise<SelectedFileMetadata | null>;
   onContinue?: (file: SelectedFileMetadata) => void;
   onBackHome?: () => void;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (() => void) | undefined;
 };
 
 export default function SecurityScannerFileSelectionScreen({
