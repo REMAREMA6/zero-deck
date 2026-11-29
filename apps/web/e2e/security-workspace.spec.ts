@@ -183,7 +183,13 @@ test.afterEach(async ({ page }, testInfo) => {
               tag: parent.tagName.toLowerCase(),
               id: parent.id || null,
               className: typeof parent.className === 'string' ? parent.className.slice(0, 240) : '',
-              bounds: { x: parentRect.x, y: parentRect.y, width: parentRect.width, height: parentRect.height, right: parentRect.right },
+              bounds: {
+                x: parentRect.x,
+                y: parentRect.y,
+                width: parentRect.width,
+                height: parentRect.height,
+                right: parentRect.right,
+              },
               clientWidth: parent.clientWidth,
               scrollWidth: parent.scrollWidth,
               overflowX: parentStyle.overflowX,
@@ -195,14 +201,25 @@ test.afterEach(async ({ page }, testInfo) => {
             id: element.id || null,
             className: typeof element.className === 'string' ? element.className.slice(0, 240) : '',
             text: (element.innerText || element.textContent || '').trim().slice(0, 160),
-            bounds: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, right: rect.right },
+            bounds: {
+              x: rect.x,
+              y: rect.y,
+              width: rect.width,
+              height: rect.height,
+              right: rect.right,
+            },
             clientWidth: element.clientWidth,
             scrollWidth: element.scrollWidth,
             overflowX: style.overflowX,
             ancestors,
           };
         })
-        .filter((item) => item.bounds.x < -1 || item.bounds.right > window.innerWidth + 1 || item.scrollWidth > item.clientWidth + 1)
+        .filter(
+          (item) =>
+            item.bounds.x < -1 ||
+            item.bounds.right > window.innerWidth + 1 ||
+            item.scrollWidth > item.clientWidth + 1,
+        )
         .slice(0, 60);
       return {
         url: location.href,
@@ -323,6 +340,26 @@ for (const viewport of viewports) {
       document: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
     }));
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+
+    const horizontallyClippedElements = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('body *'))
+        .map((node) => {
+          const element = node as HTMLElement;
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            text: (element.innerText || element.textContent || '').trim().slice(0, 120),
+            left: rect.left,
+            right: rect.right,
+            visible: rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+              style.visibility !== 'hidden' && Number(style.opacity) > 0,
+          };
+        })
+        .filter((item) => item.visible && (item.left < -1 || item.right > window.innerWidth + 1))
+        .slice(0, 30),
+    );
+    expect(horizontallyClippedElements).toEqual([]);
     if (viewport.name === 'wide-desktop-2560') {
       const frame = page.getByTestId('security-workspace-frame');
       const bounds = await frame.boundingBox();
