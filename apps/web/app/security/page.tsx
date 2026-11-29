@@ -1,5 +1,7 @@
 'use client';
 
+import '../../src/rn-web/native-globals';
+
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import type { SelectedFileForScreen, UrlCheckUiResult } from '@zerodeck/ui-screens';
