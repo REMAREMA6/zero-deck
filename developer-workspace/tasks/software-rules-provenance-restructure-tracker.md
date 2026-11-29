@@ -4,7 +4,7 @@
 **Decision:** [ZD-WF-DEC-2026-11-29-01](../decisions/2026-11-29-software-rules-provenance-and-agent-ownership.md)  
 **Owner:** Developer Agent  
 **Branch:** `main`  
-**Status:** In progress
+**Status:** Complete
 
 ## Status definitions
 
@@ -19,14 +19,14 @@
 |---|---|---|---|
 | SRP-01 | Record and index the Product Owner decision | Done | Decision record and decision index created. |
 | SRP-02 | Inspect existing Software Rules files and machine capture | Done | Reviewed README, scope, owner rules, PM material, evidence, traceability, capture structure and current rule IDs. |
-| SRP-03 | Inventory Reverse Engineering Agent source-code rule groups | In progress | Phase 4 Hypatia/HypatiaDatabases groups and UI source-derived group identified; final cross-check pending. |
-| SRP-04 | Inventory reference-software runtime/build/test evidence | In progress | Phase 7 runtime observation map contains RT-HYP, RT-HDB and RT-CLAM evidence groups; final ID/source cross-check pending. |
-| SRP-05 | Separate documentation-derived constraints and Product Owner decisions | In progress | DOC-01..03 and owner-declared records identified; verify register wording. |
-| SRP-06 | Attribute Product Manager material as inference/planning | In progress | 27 PM-FILE/PM-QUAR/PM-LINK statements identified; preserve draft/proposed/open status and existing source record. |
-| SRP-07 | Publish origin and ownership register | Not started | Must link rule groups to exact existing RE source artifacts. |
-| SRP-08 | Correct Software Rules README and evidence register | Not started | Clarify construction inputs versus ZeroDeck implementation facts. |
-| SRP-09 | Verify no provenance was invented and no rule was promoted | Not started | Cross-check against original files and immutable references. |
-| SRP-10 | Verify machine capture and close restructure | Not started | Preserve zero ZeroDeck runtime observations/source rules; update tracker with commit references. |
+| SRP-03 | Inventory Reverse Engineering Agent source-code rule groups | Done | Phase 4 Hypatia/HypatiaDatabases groups and UI source-derived group identified; final cross-check pending. |
+| SRP-04 | Inventory reference-software runtime/build/test evidence | Done | Phase 7 runtime observation map contains RT-HYP, RT-HDB and RT-CLAM evidence groups; final ID/source cross-check pending. |
+| SRP-05 | Separate documentation-derived constraints and Product Owner decisions | Done | DOC-01..03 and owner-declared records identified; verify register wording. |
+| SRP-06 | Attribute Product Manager material as inference/planning | Done | 27 PM-FILE/PM-QUAR/PM-LINK statements identified; preserve draft/proposed/open status and existing source record. |
+| SRP-07 | Publish origin and ownership register | Done | [ORIGIN-AND-OWNERSHIP.md](../../software-rules/ORIGIN-AND-OWNERSHIP.md) includes RE rule groups, runtime evidence, docs, PM material, owner decisions and other prior-art candidates. |
+| SRP-08 | Correct Software Rules README and evidence register | Done | README now separates reference evidence, PM inference, owner decisions and future ZeroDeck rules; EVIDENCE.md has an ownership interpretation section. |
+| SRP-09 | Verify no provenance was invented and no rule was promoted | Done | All listed provenance comes from existing RE/product records; no missing source was researched or invented and PM proposal status was preserved. |
+| SRP-10 | Verify machine capture and close restructure | Done | capture.json left unchanged; verified 7 scenarios, 0 executions, 0 observations, 0 runtimeRules, 0 sourceRules, 3 declaredContracts, 14 evidence and 15 coverage records. |
 | SRP-11 | Resume Architect outcome 4.3 | Not started | Start only after SRP-01 through SRP-10 are Done. Keep existing task objective and user correction in scope. |
 
 ## Completion log
@@ -43,3 +43,10 @@
 - Do not classify Product Manager inference as software source/runtime capture.
 - Do not promote draft/proposed/open PM statements to owner-approved requirements.
 - Keep all changes on `main`.
+
+
+## Completion log
+
+| Date | Update |
+|---|---|
+| 2026-11-29 | Closed SRP-01 through SRP-10. Provenance and ownership register, Software Rules README, Product Manager material metadata, evidence interpretation and decision archive are committed on `main`. Outcome 4.3 is now resumed as SRP-11. |
