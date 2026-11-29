@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 import { createSessionStorage } from './src/session-storage';
-import { rotateSessionCredential } from './src/session-client';
+import { restoreSessionProfile, rotateSessionCredential } from './src/session-client';
 
 const sessionStorage = createSessionStorage(SecureStore);
 const fileSelection = createAndroidFileSelectionAdapter({
@@ -91,20 +91,8 @@ export default function App() {
           return;
         }
 
-        const response = await fetch(apiBase + '/v1/session', {
-          headers: { authorization: 'Bearer ' + token },
-        });
-
-        if (response.status === 401) {
-          await sessionStorage.clear();
-          return;
-        }
-        if (!response.ok) {
-          if (active) setError('Your stored session could not be verified. Try again later.');
-          return;
-        }
-
-        const restored = (await response.json()) as SessionProfile;
+        const restored = await restoreSessionProfile(apiBase, token, sessionStorage);
+        if (!restored) return;
         if (active) {
           setProfile(restored);
           setScreen('account');
