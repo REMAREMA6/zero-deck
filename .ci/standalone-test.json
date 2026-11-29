@@ -1,9 +1,9 @@
 {
-  "id": "CI-016",
+  "id": "CI-017",
   "purpose": "verification",
-  "question": "When session restoration receives an authoritative HTTP 401, does the Android client clear the stale local credential and return no profile?",
+  "question": "When session restoration receives an HTTP 503 response, does the Android client preserve the possibly valid stored credential rather than treating the session as revoked?",
   "package": "@zerodeck/android",
   "file": "test/session-client.test.ts",
-  "testName": "clears a stale stored credential when session restoration receives 401",
-  "expectedObservation": "The restore operation resolves to null after a 401; the previously stored credential is removed exactly once and no replacement credential is written."
+  "testName": "preserves the stored credential during an API outage instead of treating it as revoked",
+  "expectedObservation": "The restore operation rejects with reason unavailable; the stored credential remains unchanged and secure storage clear is not called."
 }
