@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@zerodeck/contracts": "workspace:*",
+    "@react-native/assets-registry": "0.88.0",
     "next": "^16.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
