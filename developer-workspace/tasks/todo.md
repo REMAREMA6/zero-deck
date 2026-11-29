@@ -380,16 +380,18 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 **Likely files:** Web analysis routes/components, Android analysis screens, tests.  
 **Estimated scope:** Large; split Web and Android slices.
 
-### C5. Engine and threat-intelligence evaluation (Architect outcome 4.3)
+### C5. Engine and threat-intelligence evidence and rule extraction (Architect outcome 4.3)
 
 **Status: Partial — evidence-led comparison recorded in [MVP-01 engine and threat-intelligence evaluation](../reports/mvp-01-engine-threat-intelligence-evaluation.md). No production engine/source is selected or enabled.**
 
-**Description:** Evaluate local engine and intelligence-source candidates across detection quality, licensing/redistribution, update trust, privacy, Web/Android support, resource use and cost. Preserve the owner-approved local-by-default boundary and require explicit owner approval before production selection.
+**Description:** Extract and document the detection, file-processing, signature-database, threat-data, update-trust, privacy, failure and platform capabilities needed to reproduce MVP-01. Use existing software and platform references as evidence, not presumed ZeroDeck dependencies. Evaluate detection quality, licensing/redistribution, update trust, privacy, Web/Android support, resource use and cost only to understand the evidence and open decisions. Preserve the owner-approved local-by-default boundary; no production selection without explicit owner approval.
 
 **Completed**
 - [x] Compare ClamAV/libclamav, YARA-X, Hypatia Android prior art and Play Protect scope.
 - [x] Compare ClamAV CVD, MalwareBazaar, ThreatFox, VirusTotal and HypatiaDatabases source/terms/update/privacy constraints.
 - [x] Record public evidence, provenance limits, license risks, platform gaps, known feed failure and cost unknowns.
+- [x] Extract reference-derived capability/rule families from Hypatia/HypatiaDatabases source rules, Phase 7 reference runtime evidence and the existing ZeroDeck local-engine port; explicitly separate these from Product Manager inference and ZeroDeck implementation facts.
+- [x] Record that all investigated products are evidence references only; no third-party dependency or provider is recommended or selected.
 - [x] Define empirical detection, platform/resource, update-trust and cost evaluation protocols.
 - [x] Keep fake engine test-only; do not add a real engine, feed, provider, cloud path or sample upload.
 
@@ -399,7 +401,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 - [ ] Complete qualified license/redistribution review and obtain commercial terms/quotes where needed.
 - [ ] Obtain explicit owner approval of the engine, rule/signature sources, update trust policy, detection criteria and any external hash/IOC disclosure before production selection.
 
-**Verification:** Source-backed comparison and evaluation protocol are recorded in the report. Existing Phase 7 upstream CI observations are labelled as reference-project evidence, not ZeroDeck detection results. No malware was executed and no sample/API call was made.  
+**Verification:** The report records reference-derived capability/rule families with exact Phase 4/7 evidence IDs, source provenance, ZeroDeck-specific open decisions and evaluation limitations. Product/vendor comparisons are contextual evidence only, not dependency recommendations. Existing Phase 7 upstream CI observations are labelled as reference-project evidence, not ZeroDeck detection results. No malware was executed and no sample/API call was made.  
 **Dependencies:** 4.2 engine port; owner/security approval for lab, corpus, platform matrix and release policy.  
 **Estimated scope:** Large; split empirical detection, platform/resource and supply-chain/license reviews after approvals.
 
