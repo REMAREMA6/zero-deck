@@ -1,9 +1,10 @@
 {
-  "id": "CI-020",
+  "id": "CI-015",
   "purpose": "verification",
   "question": "Does Android session restoration return the complete server-authoritative profile for a valid credential without modifying the stored credential?",
   "package": "@zerodeck/android",
   "file": "test/session-client.test.ts",
   "testName": "restores a valid server-authoritative session profile",
-  "expectedObservation": "The client requests GET /v1/session with the supplied bearer credential and returns the complete accountId, sessionId, email and emailVerified profile; it does not write or clear secure storage."
+  "expectedObservation": "The client requests GET /v1/session with the supplied bearer credential and returns the complete accountId, sessionId, email and emailVerified profile; it does not write or clear secure storage.",
+  "evidenceRevision": 2
 }
