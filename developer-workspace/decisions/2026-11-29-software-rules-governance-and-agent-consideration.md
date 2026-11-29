@@ -29,35 +29,22 @@ The requirement applies regardless of authorship. A rule captured by Reverse Eng
 
 Agents must identify and consider applicable records, including their target, provenance, authority, maturity, evidence, limitations and current status. Consultation is not satisfied by reading only a role-specific subset or relying solely on a summary when the full relevant records are available.
 
-### 2. Distinguish rules of the software from rules used to build software
+### 2. Use the named rule families; keep evidence class separate
 
-The repository and agents must preserve two separate top-level purposes.
+The exact names and taxonomy are established by the superseding clarification [ZD-WF-DEC-2026-11-29-05](2026-11-29-software-rules-classification-names.md):
 
-**A. Rules of the software / target-software rules**
+- **Reference Software Rules (RSR):** rules extracted from identified external/reference software, including open-source projects, and used as reference inputs while understanding, designing and building ZeroDeck. They describe the named reference target, not ZeroDeck.
+- **ZeroDeck Product Software Rules (ZPSR):** rules describing ZeroDeck itself. These include intended/declared product rules (PM proposals, requirements, Owner decisions/contracts, with authority and maturity preserved) and implemented product rules (supported by ZeroDeck's own source code or runtime evidence).
 
-These describe the target software itself: what it does, how it behaves, and what its source or runtime establishes. They are essential when reproducing the target's capabilities and when debugging, comparing or verifying an implementation.
+The existing **Runtime** and **Source Code** classifications are evidence/capture classes, not rule families:
+- Runtime = captured by executing the named target and observing behaviour.
+- Source Code = captured by inspecting the named target's source.
+- Either class can apply to RSR or ZPSR, as long as the target is explicit.
+- Official documentation-derived constraints, PM proposals and Owner declarations retain their own origin labels; do not mislabel them as Runtime or Source Code.
 
-Depending on evidence and target, this includes:
-- reference software runtime rules and observations;
-- reference software source-code rules;
-- ZeroDeck runtime rules, once ZeroDeck can be executed and observed;
-- ZeroDeck source-code rules, extracted from ZeroDeck's own implementation.
+A rule discovered in reference software remains RSR even if ZeroDeck later adopts the idea. Record the adopted ZeroDeck product rule separately as ZPSR with its own rationale, authority and status. Intended/declared ZPSR is not proof of implemented behaviour.
 
-Every such record must identify the actual target and evidence class. A rule about a reference project is not automatically a rule of ZeroDeck.
-
-**B. Rules used to build the software / construction-context rules**
-
-These describe decisions, requirements, constraints, assumptions, recommendations, architecture choices, implementation directions and workflow decisions that informed or constrain the construction of ZeroDeck. They help agents understand why the product was planned or built in a particular way, investigate design/debugging questions, and continue work consistently.
-
-This includes, with authority and maturity preserved:
-- Product Manager research, inferences and proposals;
-- Product Owner decisions and approved product policies;
-- Architect decisions and proposed architecture;
-- Developer technical/implementation decisions;
-- engineering workflow and agent-governance decisions;
-- relevant platform/provider documentation-derived constraints where they inform construction.
-
-Construction-context rules are not proof that the implemented product behaves as described. Likewise, target-software rules are not automatically approved ZeroDeck construction requirements. The two categories must remain distinguishable in indexes, traceability and agent reasoning. Both are important and neither should be discarded.
+Do not use the vague umbrella phrase "construction-context rules" as the taxonomy for these two groups. RSR and ZPSR are the required names.
 
 ### 3. Software Rules are mandatory context for consideration, not immutable law
 
