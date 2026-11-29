@@ -1,0 +1,75 @@
+# Round 002 — Outcome 2.7 Web Runtime Evidence Pilot
+
+**Date:** 2026-11-29  
+**Investigation focus:** Outcome 2.7 — existing Web UI runtime behaviour  
+**Governing decision:** [ZD-WF-DEC-2026-11-29-06](../../../developer-workspace/decisions/2026-11-29-runtime-evidence-first-testing-and-investigation-rounds.md)  
+**Batch ceiling:** 30 independent CI runs; this repository currently has 14 independently selectable Web Playwright E2E cases for this UI flow. Do not add unrelated tests merely to reach 30.
+
+## Purpose
+
+Exercise the existing Web security workspace in a real Chromium browser and extract evidence from runtime, including event receipt, DOM mutations, rendered DOM, visible element geometry, clipping/occlusion, network activity, console/page errors, screenshot, video and Playwright trace.
+
+Each independently identified Playwright case runs in its own GitHub Actions workflow. A green test status is not enough; inspect its evidence.
+
+## Runtime instrumentation
+
+The Playwright suite `apps/web/e2e/security-workspace.spec.ts` now records:
+- browser click/input/change/submit events and a post-dispatch state sample;
+- DOM mutation counts;
+- final URL, page title, ready state, viewport and document scroll dimensions;
+- body text and a DOM snapshot;
+- interactive element positions, computed visibility/layout styles and center-point occlusion;
+- network requests/responses/failures, console messages and page errors;
+- final screenshot, video and Playwright trace for successful and unsuccessful runs.
+
+The generic browser instrumentation does not prove a specific React/application handler function was invoked. When that distinction is material, add a targeted spy or application-level trace marker.
+
+## Pilot CI history
+
+### Attempt 1 — runner setup failure
+
+- **Run:** [46296879569](https://github.com/REMAREMA6/zero-deck/actions/runs/46296879569)
+- **Result:** Failed before the selected browser test ran.
+- **Observed cause:** Next.js could not resolve `@zerodeck/contracts` and `@zerodeck/domain` because the standalone workflow attempted the Web build before building these workspace packages.
+- **Classification:** CI/test-harness setup failure. No application runtime observation was made.
+- **Correction:** Build contracts and domain first, verify their `dist/index.js` outputs, then build Web.
+
+### Attempt 2 — first actual browser runtime probe
+
+- **Run:** [46297004907](https://github.com/REMAREMA6/zero-deck/actions/runs/46297004907)
+- **Test ID:** `R002-WEB-001`
+- **Test:** `dashboard layout and empty state at small-phone`
+- **Environment:** Chromium / Next.js production server / viewport 320 × 720.
+- **CI result:** Passed; exactly one Playwright test executed.
+- **Evidence artifact:** [zerodeck-46297004907-1-evidence](https://github.com/REMAREMA6/zero-deck/actions/runs/46297004907/artifacts/15323943091)
+
+### What actually happened at runtime
+
+- Browser navigated to `/security`; the page reached `readyState=complete`.
+- The dashboard heading, file/link cards, recent activity, empty scan state, quarantine unavailable state and mobile navigation were present in the rendered body.
+- Document viewport width and document scroll width were both 320px. The existing assertion therefore passed.
+- No browser console messages or page errors were recorded.
+- The page made the expected `GET /security`, static asset/font requests and mocked `GET /api/session`; all recorded responses were HTTP 200.
+- The screenshot and DOM evidence show the dashboard content at 320px.
+- **Important unexpected visual observation:** the “Check” button's measured rectangle was `x=251, width=75`, so its right edge was 326px — six pixels beyond the 320px viewport. The screenshot shows the right side of that control and some right-aligned text clipped at the viewport edge. The element exists in the DOM and has visible CSS styles, but its full bounds do not fit on screen.
+- This demonstrates why `document.documentElement.scrollWidth <= viewportWidth` and a passing assertion are not enough to establish a correct visual result. A child can extend outside the viewport while an ancestor clips it and keeps document scroll width at 320px.
+
+**Current interpretation:** The 320px dashboard has a likely horizontal clipping/layout defect. The evidence establishes the visible symptom, not its precise source. No source correction has been made yet.
+
+### Attempt 3 — targeted geometry investigation
+
+- **Run:** [46297244836](https://github.com/REMAREMA6/zero-deck/actions/runs/46297244836)
+- **Purpose:** Re-run the same 320px browser case with additional evidence for overflow candidates and their ancestor geometry, including each ancestor's bounds, client width, scroll width and `overflow-x`.
+- **Status at record creation:** Queued.
+- **Next:** Inspect this evidence to identify which layout container allows the control to extend beyond the viewport and whether clipping is caused by a constrained ancestor. Then make one targeted correction and verify it at 320px before launching the remaining Web cases.
+
+## Remaining independently selectable Web cases
+
+There are 13 additional cases in the same Playwright file: six more viewport sizes and seven navigation/file-selection/website-result/quarantine cases. They are prepared for separate CI runs but have **not** been launched. Do not launch them until the 320px clipping issue is understood and corrected, consistent with the one-problem-at-a-time decision.
+
+## Batch conclusion so far
+
+The first browser pilot demonstrates that:
+1. the Playwright runner can build the shared workspace packages, start the Web application, execute one selected test and upload evidence;
+2. the test passed, but the runtime evidence exposed a likely user-visible clipping problem that the old assertion missed;
+3. the next action is to investigate and correct that one problem, not to launch unrelated tests.
