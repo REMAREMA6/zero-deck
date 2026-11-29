@@ -84,21 +84,47 @@ IP address tracking/investigation remains excluded from this MVP. Do not add unr
 
 The rule-origin and authority classification has been normalized under the restructuring plan and tracker. This does not make the underlying product capture complete or replication-sufficient. Required properties, evidence gaps, conflicts and unresolved owner decisions remain visible in [OPEN-PROPERTIES.md](OPEN-PROPERTIES.md) and the Phase 6 audit.
 
-## Rule purpose and agent governance
+## Rule families and evidence/capture classes
 
-**Owner decision:** [ZD-WF-DEC-2026-11-29-04](../developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md).
+**Owner decision:** [ZD-WF-DEC-2026-11-29-05](../developer-workspace/decisions/2026-11-29-software-rules-classification-names.md).
 
-The collection must make two purposes explicit:
+There are two top-level rule families. These names identify **which software the rule belongs to**:
 
-1. **Rules of the software / target-software rules** describe the investigated product's actual source-level or runtime behaviour. These are essential for replication, implementation comparison and debugging. Always name the target: a reference-software rule is not automatically a ZeroDeck rule.
-2. **Rules used to build the software / construction-context rules** describe the decisions, constraints, requirements, proposals, architecture and engineering context used to plan and construct ZeroDeck. They help explain why the product was shaped as it was and guide later planning, implementation and debugging. They are not proof that the implementation behaves that way.
+1. **Reference Software Rules (RSR):** rules extracted from identified external/reference software, including open-source projects, that we investigate and use as references when understanding, designing and building ZeroDeck. They describe the named reference target, never ZeroDeck by default.
+2. **ZeroDeck Product Software Rules (ZPSR):** rules describing the ZeroDeck product itself: its intended product behaviour and, as implementation evidence becomes available, its actual implemented behaviour.
 
-Both are important. Keep their purposes, targets, provenance and authority distinguishable. The existing categories above are subtypes and evidence classes within these two purposes; do not flatten them into one undifferentiated list.
+ZPSR must preserve status:
+- **Intended/declared:** PM proposals, product requirements, Owner decisions and product contracts describing what ZeroDeck should do. Preserve the author, authority and maturity; proposals are not automatically Owner-approved.
+- **Implemented:** rules supported by inspection of ZeroDeck's own source code or observations of an identified ZeroDeck build running. Do not claim implementation merely from an intended/declared rule.
+
+### Runtime and Source Code are separate evidence/capture classes
+
+The existing classifications answer **how the rule was obtained**, not which rule family it belongs to:
+
+- **Runtime:** captured by executing a named target and observing behaviour.
+- **Source Code:** captured by inspecting a named target's source code.
+
+Both can apply to either family:
+- RSR can be Runtime-observed or Source-code-derived.
+- ZPSR can be Runtime-observed or Source-code-derived once ZeroDeck has the relevant implementation/build.
+
+Keep other origins separately named where applicable: official documentation-derived constraints, Product Manager proposals/inferences and Product Owner declarations/decisions. Do not mislabel documentation, proposals or Owner decisions as Runtime or Source Code.
+
+| Rule family | What it describes | Possible evidence/origin |
+|---|---|---|
+| RSR — Reference Software Rules | A named external/reference product or open-source project | Runtime; Source Code; documentation-derived constraints |
+| ZPSR — ZeroDeck Product Software Rules | ZeroDeck's intended product contract or actual product implementation | PM proposal/inference; Owner declaration/decision; ZeroDeck Source Code; ZeroDeck Runtime |
+
+A reference rule does not automatically become a ZeroDeck product rule. If ZeroDeck adopts an idea from a reference, record the ZeroDeck rule separately with its own product rationale, authority and status.
 
 ### Mandatory consultation, with a discussion path
 
-The Reverse Engineering, Product Manager, OpenSpec Architect and Developer roles must consult the **complete current Software Rules collection**, regardless of who authored each record. They must consider relevant records together with their target, evidence, limitations, authority and maturity. Reading only their own rules or only Reverse Engineering-authored records is insufficient.
+The Reverse Engineering, Product Manager, OpenSpec Architect and Developer roles must consult the **complete current Software Rules collection**, including both RSR and ZPSR, regardless of who authored each record. They must consider each relevant record with its target, evidence, limitations, authority and maturity. Reading only their own rules or only Reverse Engineering-authored records is insufficient.
 
-These records are mandatory context for consideration, not immutable law. An agent that believes a rule is mistaken, unsuitable, conflicting or outdated must explain the concern, cite the rule and evidence, identify consequences and alternatives, and raise it for discussion with the Product Owner. No agent may silently ignore, bypass, rewrite or independently override it. The Owner may authorize a change; record the resulting decision, preserve history, and update affected rules and downstream artifacts before proceeding.
+These records are mandatory context for consideration, not immutable law. An agent that believes a rule is mistaken, unsuitable, conflicting or outdated must explain the concern, cite the rule and evidence, identify consequences and alternatives, and raise it for discussion with the Product Owner. No agent may silently ignore, bypass, rewrite or independently override it. The Owner may authorize a change; record the resulting decision, preserve history, and update affected rules and downstream artifacts.
 
-See the full governance and role-sequencing requirements in [ZD-WF-DEC-2026-11-29-04](../developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md).
+### Architect and Developer handoff
+
+The Architect must reconcile intended architecture with actual Developer implementation and verification evidence, update outcome-level tasks/statuses, and hand off. The Developer then decomposes the next eligible outcome, implements and verifies exactly one task per execution cycle, updates its own tracker and stops to report before starting another task.
+
+See also [ZD-WF-DEC-2026-11-29-04](../developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md) and [ZD-WF-DEC-2026-11-29-05](../developer-workspace/decisions/2026-11-29-software-rules-classification-names.md).
