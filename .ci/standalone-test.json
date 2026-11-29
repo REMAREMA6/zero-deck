@@ -1,10 +1,10 @@
 {
-  "id": "CI-017",
+  "id": "CI-018",
   "purpose": "verification",
-  "question": "When session restoration receives an HTTP 503 response, does the Android client preserve the possibly valid stored credential without writing or clearing it?",
+  "question": "When the Android client cannot reach the session API at all, does restoration report unavailability and preserve the possibly valid local credential without writing or clearing it?",
   "package": "@zerodeck/android",
   "file": "test/session-client.test.ts",
-  "testName": "preserves the stored credential during an API outage instead of treating it as revoked",
-  "expectedObservation": "The restore operation rejects with reason unavailable; the stored credential remains unchanged and neither secure-storage write nor clear is called.",
+  "testName": "preserves the stored credential when session verification cannot reach the API",
+  "expectedObservation": "A network exception is normalized to SessionRestoreError reason unavailable; the stored credential remains unchanged and neither secure-storage write nor clear is called.",
   "evidenceRevision": 2
 }
