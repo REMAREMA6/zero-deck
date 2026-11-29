@@ -201,10 +201,7 @@ export function createApprovedAccountDeletionPolicy(): AccountDeletionPolicy {
           purpose: 'Minimal account-deletion security and compliance audit evidence',
           reason:
             'Retain the deletion event and its approved schedule for 12 months after personal-data deletion',
-          retainUntil: addUtcCalendarMonths(
-            deletionDueAt,
-            ACCOUNT_DELETION_AUDIT_RETENTION_MONTHS,
-          ),
+          retainUntil: addUtcCalendarMonths(deletionDueAt, ACCOUNT_DELETION_AUDIT_RETENTION_MONTHS),
         },
       };
     },
