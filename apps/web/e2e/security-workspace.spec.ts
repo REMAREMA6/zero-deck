@@ -197,7 +197,7 @@ test('website check requires consent and never fetches the destination in the br
     url: 'https://reputation.example/path',
     consent: true,
   });
-  await expect(page.getByText('Check unavailable', { exact: true })).toBeVisible();
+  await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/No approved provider response was available/)).toBeVisible();
   expect(destinationRequested).toBe(false);
 });
@@ -212,7 +212,7 @@ test('website result keeps denied and cancelled states distinct', async ({ page 
     },
   });
   expect(denied).toEqual({ url: 'https://reputation.example/path', consent: true });
-  await expect(page.getByText('Check not authorized', { exact: true })).toBeVisible();
+  await expect(page.getByText('Check not authorized', { exact: true }).first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Check another link', exact: true }).click();
   const cancelled = await submitWebsiteCheck(page, {
@@ -222,7 +222,7 @@ test('website result keeps denied and cancelled states distinct', async ({ page 
     },
   });
   expect(cancelled.consent).toBe(true);
-  await expect(page.getByText('Check cancelled', { exact: true })).toBeVisible();
+  await expect(page.getByText('Check cancelled', { exact: true }).first()).toBeVisible();
 });
 
 test('no-known-match and inconclusive URL results are not presented as safe', async ({ page }) => {
@@ -232,7 +232,7 @@ test('no-known-match and inconclusive URL results are not presented as safe', as
     status: 200,
     body: { verdict: 'no_match', explanation: 'The provider returned no known match.' },
   });
-  await expect(page.getByText('No known match', { exact: true })).toBeVisible();
+  await expect(page.getByText('No known match', { exact: true }).first()).toBeVisible();
   await expect(
     page.getByText('No known match is not a safety guarantee.', { exact: true }),
   ).toBeVisible();
@@ -242,7 +242,7 @@ test('no-known-match and inconclusive URL results are not presented as safe', as
     status: 200,
     body: { verdict: 'inconclusive', explanation: 'The provider could not decide.' },
   });
-  await expect(page.getByText('Could not decide', { exact: true })).toBeVisible();
+  await expect(page.getByText('Could not decide', { exact: true }).first()).toBeVisible();
 });
 
 test('quarantine list and details show unavailable states without invented records', async ({
