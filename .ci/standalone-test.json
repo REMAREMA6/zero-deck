@@ -1,10 +1,10 @@
 {
-  "id": "CI-015",
+  "id": "CI-017",
   "purpose": "verification",
-  "question": "Does the Android session rotation client reject a successful HTTP response that omits the replacement session token without changing local storage or attempting a compensating DELETE?",
+  "question": "When session restoration receives an HTTP 503 response, does the Android client preserve the possibly valid stored credential without writing or clearing it?",
   "package": "@zerodeck/android",
   "file": "test/session-client.test.ts",
-  "testName": "fails closed when the server response does not contain a replacement token",
-  "expectedObservation": "The client rejects with reason invalid_response; exactly one POST is sent to the rotation endpoint; no DELETE is sent; secure storage is neither written nor cleared.",
-  "evidenceRevision": 3
+  "testName": "preserves the stored credential during an API outage instead of treating it as revoked",
+  "expectedObservation": "The restore operation rejects with reason unavailable; the stored credential remains unchanged and neither secure-storage write nor clear is called.",
+  "evidenceRevision": 2
 }
