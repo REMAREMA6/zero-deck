@@ -177,4 +177,26 @@ Update this tracker in the same implementation increment that changes status. Ev
 - **Runner correction:** Applied the already verified standalone runner correction (exact selected-test isolation and safe run-ID artifact naming).
 - **Verification:** [46301150288](https://github.com/REMAREMA6/zero-deck/actions/runs/46301150288) completed successfully. Exact selected test passed (1 passed, 6 skipped; zero failures), and evidence artifact `zerodeck-46301150288-1-evidence` uploaded successfully.
 - **Conclusion/limits:** No product-code defect was found and no production code was changed. This is a mocked adapter-level boundary test, not native Android document-provider instrumentation, and the `fetch` assertion does not prove the absence of every possible network mechanism elsewhere in the app.
-- **Status:** Closed. Stop and report CI-004 as the next item; do not begin it without authorization.
+- **Status:** Closed. Subsequent Owner authorization supersedes the earlier stop instruction; see the CI-004–CI-010 batch record below.
+
+## CI-004–CI-010 — standalone Android adapter investigations — CLOSED (2026-11-29)
+
+The Owner subsequently authorized CI-004 through CI-014 as one sequential batch. This supersedes the earlier stop-after-CI-003 wording above; it does not authorize speculative bulk product changes.
+
+All seven defined cases CI-004–CI-010 were inspected against their adapter implementation and exact test declaration, then rerun with the already verified standalone runner correction. Each rerun completed successfully, selected exactly one assertion, reported zero failures, and uploaded its run-specific evidence artifact. The original failures were runner/evidence-delivery failures: Vitest's collected total included skipped siblings, and artifact names derived from slash-containing branch names were invalid. No production code change was justified by these cases.
+
+| Case | Question / observed contract | Verification |
+|---|---|---|
+| CI-004 | A provider handle already unavailable at selection rejects with AndroidFileAccessError reason unavailable; arrayBuffer() is not called. | [Run 46303425726](https://github.com/REMAREMA6/zero-deck/actions/runs/46303425726); artifact zerodeck-46303425726-1-evidence |
+| CI-005 | Access revoked after selection is detected at readBytes() and rejects with reason unavailable. | [Run 46303429327](https://github.com/REMAREMA6/zero-deck/actions/runs/46303429327); artifact zerodeck-46303429327-1-evidence |
+| CI-006 | Provider read exceptions are normalized to AndroidFileAccessError reason unreadable, without exposing provider-specific details. | [Run 46303435685](https://github.com/REMAREMA6/zero-deck/actions/runs/46303435685); artifact zerodeck-46303435685-1-evidence |
+| CI-007 | A byte-length mismatch against selected metadata rejects with reason changed. | [Run 46303432844](https://github.com/REMAREMA6/zero-deck/actions/runs/46303432844); artifact zerodeck-46303432844-1-evidence |
+| CI-008 | Secure session storage writes, reads back, and clears an opaque credential under SESSION_STORAGE_KEY. | [Run 46303440160](https://github.com/REMAREMA6/zero-deck/actions/runs/46303440160); artifact zerodeck-46303440160-1-evidence |
+| CI-009 | When secure storage is unavailable, read(), write(), and clear() all fail closed with SecureSessionStorageUnavailableError. | [Run 46303445008](https://github.com/REMAREMA6/zero-deck/actions/runs/46303445008); artifact zerodeck-46303445008-1-evidence |
+| CI-010 | A native secure-store write exception is not silently swallowed; write() rejects. | [Run 46303442243](https://github.com/REMAREMA6/zero-deck/actions/runs/46303442243); artifact zerodeck-46303442243-1-evidence |
+
+**Evidence scope:** these are Vitest adapter-contract tests using controlled mocks/fakes. They establish the tested adapter behavior, not native Android document-provider or hardware-backed SecureStore instrumentation. CI-008's fake map verifies adapter read/write/clear semantics, not physical persistence across process/device restarts. CI-009/010 exercise injected capability/error responses, not actual device failure modes.
+
+**CI-011–CI-014 inventory check:** no manifests, branches, tracked test cases, or repository tree paths for CI-011, CI-012, CI-013, or CI-014 were found in the current repository. GitHub code search for CI-011 returned zero matches; the recursive main tree contains no matching test/manifests. These IDs are therefore **undefined / not executable**, not passed or closed. Define their diagnostic questions, manifests, target tests, and expected observations before adding them to a later batch.
+
+**Batch outcome:** CI-004–CI-010 closed; no Android product defect identified in these seven cases; runner correction verified; no product source changed. CI-011–CI-014 remain unscoped. Native Android platform verification remains a separate requirement and is not satisfied by these adapter-level tests.
