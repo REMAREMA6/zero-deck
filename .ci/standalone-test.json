@@ -1,0 +1,9 @@
+{
+  "id": "CI-011",
+  "purpose": "verification",
+  "question": "Does the Android secure session storage adapter reject an empty credential before querying or mutating the secure-storage provider?",
+  "package": "@zerodeck/android",
+  "file": "test/session-storage.test.ts",
+  "testName": "does not accept an empty session credential",
+  "expectedObservation": "write('') rejects with the required-token validation error before isAvailableAsync, setItemAsync, getItemAsync, or deleteItemAsync is called; no credential reaches the provider."
+}
