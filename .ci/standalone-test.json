@@ -1,9 +1,9 @@
 {
-  "id": "CI-011",
+  "id": "CI-012",
   "purpose": "verification",
-  "question": "Does the Android secure session storage adapter reject an empty credential before querying or mutating the secure-storage provider?",
+  "question": "When the Android client receives a successful session rotation response, does it persist the replacement credential securely, send the old credential to the correct rotation endpoint, and return metadata without exposing the replacement token?",
   "package": "@zerodeck/android",
-  "file": "test/session-storage.test.ts",
-  "testName": "does not accept an empty session credential",
-  "expectedObservation": "write('') rejects with the required-token validation error before isAvailableAsync, setItemAsync, getItemAsync, or deleteItemAsync is called; no credential reaches the provider."
+  "file": "test/session-client.test.ts",
+  "testName": "stores the replacement token in secure storage and returns only session metadata",
+  "expectedObservation": "A POST is sent to /v1/sessions/current/rotate with the old bearer token; the replacement token is written to secure storage; the returned object contains accountId, sessionId and absoluteExpiresAt but not sessionToken; local credential clearing does not occur."
 }
