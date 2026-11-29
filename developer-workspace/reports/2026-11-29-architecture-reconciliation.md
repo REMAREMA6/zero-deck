@@ -166,7 +166,7 @@ The existing backend/runtime choices do not need to be discarded. They remain De
 - The identity/account deletion work already uses the owner-approved 30-day personal-data deletion schedule, 12-calendar-month minimal audit retention and daily 02:00 UTC worker. Applicable-market legal review and configured production worker secret remain gates.
 - The existing app shells are newly authored and do not yet integrate the Owner's original screens. This is the main current interface conformance gap.
 - Existing C1/C2/C3 and 4.1/4.2/4.4 implementation evidence remains valid where its tests passed. It does not imply production engine selection or full UI integration.
-- Outcome 4.3 remains Partial. Its reference-engine/feed research is contextual evidence only; no production engine, feed or provider is selected. Its remaining empirical detection, platform/resource and license/redistribution evaluations require the stated approvals and evidence.
+- Outcome 4.3 remains Partial. Its reference-engine/feed research is contextual evidence only; no production engine, feed or provider is selected. Current official ClamAV, YARA-X, MalwareBazaar, ThreatFox and VirusTotal documentation has been rechecked and added as EV-43-16..20. Remaining work is empirical detection/resource testing with an owner-approved lab/corpus/device matrix, qualified licensing review, commercial terms/quotes where needed, and explicit owner decisions.
 
 ### Decision and status corrections
 
