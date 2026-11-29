@@ -73,6 +73,10 @@ describe('Android session rotation client', () => {
     await expect(
       rotateSessionCredential('https://api.example.test', 'old-token', storage, fetcher),
     ).rejects.toMatchObject({ reason: 'unauthenticated' });
+    expect(fetcher).toHaveBeenCalledWith('https://api.example.test/v1/sessions/current/rotate', {
+      method: 'POST',
+      headers: { authorization: 'Bearer old-token' },
+    });
     expect(values.has('session')).toBe(false);
     expect(storage.clear).toHaveBeenCalledOnce();
     expect(storage.write).not.toHaveBeenCalled();
@@ -130,21 +134,28 @@ describe('Android session rotation client', () => {
 
   it('fails closed when the server response does not contain a replacement token', async () => {
     const { storage } = createStorage();
+    const fetcher = vi.fn(
+      async () => new Response(JSON.stringify({ accountId: 'a' }), { status: 200 }),
+    );
     await expect(
-      rotateSessionCredential(
-        'https://api.example.test',
-        'old-token',
-        storage,
-        vi.fn(async () => new Response(JSON.stringify({ accountId: 'a' }), { status: 200 })),
-      ),
+      rotateSessionCredential('https://api.example.test', 'old-token', storage, fetcher),
     ).rejects.toMatchObject({ reason: 'invalid_response' });
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(fetcher).toHaveBeenCalledWith('https://api.example.test/v1/sessions/current/rotate', {
+      method: 'POST',
+      headers: { authorization: 'Bearer old-token' },
+    });
     expect(storage.write).not.toHaveBeenCalled();
     expect(storage.clear).not.toHaveBeenCalled();
     console.info('[CI-015 runtime]', JSON.stringify({
       responseStatus: 200,
       responseShape: 'missing replacement token',
       result: 'invalid_response',
-      secureStorageMutations: 0,
+      requestsSent: fetcher.mock.calls.length,
+      compensatingDeleteRequests: fetcher.mock.calls.filter(
+        ([url, init]) => String(url).endsWith('/v1/sessions/current') && init?.method === 'DELETE',
+      ).length,
+      secureStorageMutations: storage.write.mock.calls.length + storage.clear.mock.calls.length,
     }));
   });
   it('clears a stale stored credential when session restoration receives 401', async () => {
@@ -185,10 +196,12 @@ describe('Android session rotation client', () => {
 
     expect(values.get('session')).toBe('possibly-valid-token');
     expect(storage.clear).not.toHaveBeenCalled();
+    expect(storage.write).not.toHaveBeenCalled();
     console.info('[CI-017 runtime]', JSON.stringify({
       responseStatus: 503,
       result: 'unavailable',
       storedCredentialPreserved: values.get('session') === 'possibly-valid-token',
+      writeCalls: storage.write.mock.calls.length,
       clearCalls: storage.clear.mock.calls.length,
     }));
   });
@@ -210,10 +223,12 @@ describe('Android session rotation client', () => {
 
     expect(values.get('session')).toBe('possibly-valid-token');
     expect(storage.clear).not.toHaveBeenCalled();
+    expect(storage.write).not.toHaveBeenCalled();
     console.info('[CI-018 runtime]', JSON.stringify({
       fetchOutcome: 'network exception',
       result: 'unavailable',
       storedCredentialPreserved: values.get('session') === 'possibly-valid-token',
+      writeCalls: storage.write.mock.calls.length,
       clearCalls: storage.clear.mock.calls.length,
     }));
   });
