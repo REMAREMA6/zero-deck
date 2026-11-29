@@ -330,3 +330,17 @@ The Owner explicitly requested that the next investigation be documented before 
 **Required cycle:** investigate CI-002 → record runtime/test evidence → identify and explain the cause (or confirm no product flaw) → if a product flaw exists, fix only that flaw → verify the fix with evidence → update the Developer tracker and investigation record → STOP and tell the Owner the next single item. Do not start CI-003 or the Android emulator investigation automatically. Every future item follows the same cycle.
 
 The active tracker entry is in `developer-workspace/tasks/implementation-tracker.md`; the test inventory is updated in `re/zerodek-product-re/2026-11-29/RUNTIME-TEST-INVENTORY.md`.
+
+
+## 17. CI-002 investigation closed — 2026-11-29
+
+CI-002 has been investigated and closed. The exact adapter implementation, app wiring and selected unit test were inspected.
+
+- `apps/android/src/file-selection.ts`: selection returns metadata and `supportStatus: 'not_evaluated'`; it does not call `arrayBuffer()`. The returned `readBytes()` method performs the explicit read and validates the resulting byte length.
+- `apps/android/App.tsx`: the native picker is wired through Expo `File.pickFileAsync()`; the selection handler stores the selected metadata and does not invoke `readBytes()`.
+- `apps/android/test/file-selection.test.ts`: asserts zero `arrayBuffer()` calls after selection and one after explicit `readBytes()`, plus the returned metadata.
+- Original run [46292066104](https://github.com/REMAREMA6/zero-deck/actions/runs/46292066104) showed the selected test passing but the workflow failed because the runner counted skipped sibling tests and used an invalid slash-containing artifact name.
+- The CI-002 branch was updated with the verified standalone runner correction. Rerun [46299820017](https://github.com/REMAREMA6/zero-deck/actions/runs/46299820017) passed; the exact selected assertion passed and evidence artifact `zerodeck-46299820017-1-evidence` uploaded successfully.
+- No production code change was warranted. This establishes the adapter contract with a controlled file handle; it is not represented as a native Android provider instrumentation test.
+
+**Mandatory stop:** Do not begin CI-003 or native Android emulator work automatically. Report the next single item and wait for the Owner to continue.
