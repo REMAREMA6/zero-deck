@@ -151,7 +151,7 @@ export default function SecurityScannerResultScreen({
                           <Text style={s.alertMark}>!</Text>
                         </View>
                         <View style={{ flex: 1 }}>
-                          <Text style={s.threatTitle}>Could not decide</Text>
+                          <Text style={s.threatTitle}>Analysis unavailable</Text>
                           <Text style={s.threatDescription}>
                             No scan was performed because an approved local analysis engine is not
                             configured.
@@ -186,7 +186,7 @@ export default function SecurityScannerResultScreen({
                           <Text style={s.metaLabel}>Result</Text>
                           <View style={s.resultValue}>
                             <Feather name="alert-circle" size={18} color={C.red} />
-                            <Text style={s.resultValueText}>Could not decide</Text>
+                            <Text style={s.resultValueText}>Not performed</Text>
                           </View>
                         </View>
                       </View>
