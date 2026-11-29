@@ -19,6 +19,27 @@ This is the Developer-owned decomposition of Architect outcome 2.7. It does not 
 - Existing implementation evidence for outcomes 4.1, 4.2 and 4.4 — platform file adapters, canonical analysis mapping and local analysis orchestration are available for UI integration.
 - Complete current `software-rules/` collection, `RULES.md`, and applicable Owner decisions/architecture handoff — preserve the RSR/ZPSR distinction and authority/provenance boundaries; reference screen behaviour does not automatically become ZeroDeck product behaviour.
 
+## Applicable decision review (completed before implementation)
+
+The following recorded decisions and constraints were checked against the implementation. Their authority and limits are preserved; this outcome does not convert reference behaviour or PM proposals into Owner-approved product policy.
+
+| Record | Authority / status | Application to outcome 2.7 |
+|---|---|---|
+| `ZD-SCOPE-001` (2026-11-27) | Product Owner-approved | Keep the first MVP to manual file security analysis, quarantine/file disposition, and website/link checking. Integrate only SCR-02–SCR-09 for those capabilities. Keep IP tracking/investigation and the listed admin, health, help, privacy-audit, automatic/background-protection and other independent capabilities out of this outcome. SCR-01 remains optional. |
+| `ZD-DEC-2026-11-27-02` | Product Owner-approved | Website/link checking remains in MVP scope but is Pro-gated and separately owner-activation-gated. Both server-authoritative gates must allow a request; no provider call is made for non-Pro users or while the owner switch is off. Pro does not imply unlimited usage. |
+| `ZD-ARCH-017` and `ZD-WF-DEC-2026-11-29-03` | Owner-directed interface/agent-handoff constraints | Reuse the pinned owner-supplied `lordwhitefire/Zerodek` screen source; preserve hierarchy, styles, assets and interaction patterns; adapt routing/platform bridges only. Do not rebuild the UI. Replace demo behaviour with real state or truthful unavailable states. |
+| `ZD-ARCH-016` and `ZD-WF-DEC-2026-11-29-03` | Owner-directed inherited stack baseline | Keep Expo/React Native/TypeScript for Android and a separate React/Next.js/TypeScript Web client, with shared TypeScript contracts where appropriate and the first-party backend boundary. No material stack deviation was made. |
+| `ZD-WF-DEC-2026-11-29-04` and `ZD-WF-DEC-2026-11-29-05` | Active Product Owner workflow/governance decisions | Consult the complete Software Rules collection; preserve Reference Software Rules (RSR) versus ZeroDeck Product Software Rules (ZPSR), provenance, authority and maturity. Reference-source behaviour is not automatically ZeroDeck policy. |
+| `ZD-ARCH-019` / account-deletion policy | Owner-approved policy, scoped to account deletion | No account-deletion schedule or quarantine-retention policy was inferred from it. The account-deletion schedule does not define quarantine retention. |
+
+**Open product decisions deliberately not invented by this UI task:** no production malware-analysis engine is selected; quarantine platform feasibility, cryptographic/key lifecycle and retention remain unresolved; no production URL reputation provider is selected or activated. Accordingly, the screens show unavailable/inconclusive states rather than claiming scans, quarantine, restore/delete, provider verdicts or secure erasure that have not been implemented and verified.
+
+## Verification boundary
+
+- CI run [46237070836](https://github.com/REMAREMA6/zero-deck/actions/runs/46237070836) completed successfully; its source-integrity step verified 51/51 pinned Git blob SHAs.
+- UI CI run [46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215) completed successfully. The job logs show the formatting, typecheck, unit-test, PostgreSQL integration, API/Web/Android build and browser-test steps completed successfully; Playwright reports 14/14 tests passed. The recorded workspace unit-test result includes 44 passed.
+- Native Android emulator/device screenshots and instrumentation were **not run**: the workflow has no emulator/device runner. Android typecheck/export and shared-flow integration were verified. This limitation is disclosed and is not represented as native-device test success; the Architect's verification wording requires Android instrumentation only "where available."
+
 ## Implementation risks and constraints
 
 1. **Pinned source integrity:** Never edit the preserved source snapshot. Adapt/copy into production-owned application paths and keep the pinned integrity check green.
