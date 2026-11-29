@@ -24,3 +24,20 @@ A **deliverable** is anything the owner designates as such. The owner — never 
 - Workspaces hold records of how and why (evidence, analysis, reasoning, plans); deliverable-worthy outputs stay put inside them until the owner points at them.
 - Distinguish deliverable code from tooling: code the owner asked for is a deliverable candidate; scripts that only generate documents or artifacts are tooling and stay in `scripts/` for re-running and patching.
 - Test applied to every output: "Has the owner designated this as a deliverable?" No → it stays in its workspace. Yes → hand over exactly what was named.
+
+## Rule 3 — Software Rules are shared context for every agent (added 2026-11-29, per owner)
+
+Every agent role must consult the **complete current `software-rules/` collection** before relevant work, regardless of who authored a record. This applies to Reverse Engineering, Product Management, OpenSpec Architecture and Development. No role may limit its review to records produced by itself or by the Reverse Engineering Agent.
+
+Keep two purposes distinct:
+
+- **Rules of the target software:** what a named reference product or ZeroDeck itself actually does, as established by source/runtime evidence. These are essential for replication, comparison and debugging.
+- **Rules used to build the software:** Product Manager proposals/inferences, Product Owner decisions, architecture/engineering choices, platform constraints and workflow decisions that shaped or constrain construction. These explain the build context and guide future work/debugging; they are not proof of actual runtime behaviour.
+
+Both purposes matter. Preserve target, provenance, evidence, authority, maturity and limitations. Do not conflate reference-software behaviour with ZeroDeck behaviour, or construction decisions with observed product behaviour.
+
+Software Rules are mandatory context for consideration, **not immutable law**. An agent may identify an error, unsuitable rule, outdated constraint or conflict. It must explain the evidence, impact and alternatives and raise the proposed change for discussion with the Product Owner. No agent may silently ignore, bypass, rewrite or independently override a rule. An Owner-authorized change must be recorded as a new/superseding decision, preserve history and be propagated to affected plans, architecture and implementation.
+
+The Architect must reconcile intended architecture with actual Developer implementation and verified evidence, update outcome-level tasks/statuses, and hand off. The Developer then decomposes the next eligible outcome, implements and verifies exactly one task per execution cycle, updates its own tracker and stops to report before starting another.
+
+**Decision record:** [ZD-WF-DEC-2026-11-29-04](developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md).
