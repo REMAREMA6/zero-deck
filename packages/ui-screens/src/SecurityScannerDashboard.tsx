@@ -503,12 +503,14 @@ export default function SecurityScannerDashboard({
                             autoCorrect={false}
                             keyboardType="url"
                             accessibilityLabel="Website URL to check"
+                            testID="dashboard-url-input"
                             style={s.urlInput}
                           />
                           <Pressable
                             onPress={checkUrl}
                             accessibilityRole="button"
                             accessibilityLabel="Check"
+                            testID="dashboard-url-check"
                             style={({ pressed }) => [s.checkButton, pressed && s.pressed]}
                           >
                             <Text style={s.checkButtonText}>Check</Text>
