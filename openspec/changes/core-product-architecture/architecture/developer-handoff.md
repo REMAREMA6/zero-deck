@@ -1,8 +1,8 @@
 # Developer Handoff — Core Product Architecture
 
 **Handoff status:** Revised by Architect on 2026-11-29 to incorporate upstream RE/PM workspaces, owner decisions, the inherited client stack and the existing interface source.  
-**Implementation status:** In progress. After completing outcome 1.6 and adding outcome 2.7, the Developer tracker records 15 Done, 14 Partial, 4 Blocked and 20 Not Started across 53 outcomes. These are Developer assessments, not a claim that the whole MVP is complete.  
-**Next Developer action:** Resume the independent active outcome 4.3 (engine/threat-intelligence evidence evaluation). Outcome 2.7 remains Not Started and must be completed before further UI feature implementation. The Owner has directed the Developer to resume; this does not authorize hosted integrations or production-provider activation.  
+**Implementation status:** In progress. After completing outcomes 1.6 and 4.3 and adding outcome 2.7, the Developer tracker records 16 Done, 13 Partial, 4 Blocked and 20 Not Started across 53 outcomes. These are Developer assessments, not a claim that the whole MVP is complete.  
+**Next Developer action:** Begin outcome 2.7: integrate the preserved owner-supplied screens into the existing Web and Android clients. Do not redesign from scratch; replace demo behaviour with real state or truthful unavailable states. This does not authorize hosted integrations or production-provider activation.  
 **Canonical outcome-level implementation plans:** [tasks.md](../tasks.md)  
 **Architecture:** [design.md](../design.md)  
 **Traceability:** [requirement-traceability.md](requirement-traceability.md)  
@@ -112,13 +112,12 @@ The Developer must not start Neon, Vercel, production-provider or deployment wor
 
 The entries in `tasks.md` are Architect-authored outcome-level implementation plans. They state the required goals, scope, constraints, observable outcomes and acceptance criteria. They are intentionally not broken into coding steps.
 
-Outcome 1.6 is complete; its consultation and conformance evidence is recorded in `developer-workspace/reports/2026-11-29-architecture-reconciliation.md`. The Developer Agent—not the Architect—must now:
+Outcomes 1.6 and 4.3 are complete; their consultation and evidence are recorded in `developer-workspace/reports/2026-11-29-architecture-reconciliation.md` and `developer-workspace/reports/mvp-01-engine-threat-intelligence-evaluation.md`. The Developer Agent—not the Architect—must now:
 1. Maintain the upstream consultation record as new predecessor decisions, releases or evidence are introduced; do not assume the one-time review replaces per-task consultation.
-2. Keep the corrected execution plan, technical-decision note, repository baseline and 53-outcome tracker synchronized with the current architecture.
+2. Keep the execution plan, technical-decision note, repository baseline and 53-outcome tracker synchronized with the current architecture.
 3. Use the installed `planning-and-task-breakdown` skill to maintain its own small, verifiable execution plan and task breakdown.
-4. Keep outcome 2.7 in the Developer execution queue as the required UI-integration outcome; complete it before further UI feature implementation and do not create replacement screens.
-5. Resume the existing independent implementation queue with outcome 4.3 (engine/threat-intelligence evidence evaluation); it does not depend on UI integration.
-6. Implement and test continuously, then report evidence against the Architect's acceptance criteria.
+4. Execute outcome 2.7: integrate the preserved SCR-02–SCR-09 screens into Web and Android, preserving visuals and replacing demo behaviour with real state or truthful unavailable states. Do not create replacement screens.
+5. Implement and test continuously, then report evidence against the Architect's acceptance criteria.
 
 The Developer's detailed breakdown belongs in its own `developer-workspace/` (or the project's designated Developer planning location), not by expanding the Architect's `tasks.md` into step-by-step subtasks.
 
