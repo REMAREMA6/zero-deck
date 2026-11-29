@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29  
 **Outcome:** Architect 2.7 — Integrate existing owner-supplied interface screens into Web and Android  
-**Status:** Implementation complete — SCR-02–SCR-09 integrated into Web and Android and verified in CI  
+**Status:** In progress — SCR-02–SCR-09 are integrated, but native Android emulator verification is required before completion  
 **Branch:** `main`
 
 ## Decision and scope
@@ -38,7 +38,7 @@ The following recorded decisions and constraints were checked against the implem
 
 - CI run [46237070836](https://github.com/REMAREMA6/zero-deck/actions/runs/46237070836) completed successfully; its source-integrity step verified 51/51 pinned Git blob SHAs.
 - UI CI run [46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215) completed successfully. The job logs show the formatting, typecheck, unit-test, PostgreSQL integration, API/Web/Android build and browser-test steps completed successfully; Playwright reports 14/14 tests passed. The recorded workspace unit-test result includes 44 passed.
-- Native Android emulator/device screenshots and instrumentation were **not run**: the workflow has no emulator/device runner. Android typecheck/export and shared-flow integration were verified. This limitation is disclosed and is not represented as native-device test success; the Architect's verification wording requires Android instrumentation only "where available."
+- The previous workflow did not run Android emulator/device instrumentation. That gap is now being closed with `.github/workflows/android-emulator-e2e.yml`, which builds the production APK and a test-flagged build of the same Android `App.tsx`, installs both on an API 35 GitHub-hosted emulator, and runs Maestro UI flows. The native run must pass and its logs/screenshots must be inspected before this report can be closed.
 
 ## Implementation risks and constraints
 
@@ -56,19 +56,19 @@ The following recorded decisions and constraints were checked against the implem
 |---|---|---|
 | A5.2 | Screen-runtime dependency and platform bridge foundation | Frozen-lockfile install, Web and Android typecheck/build |
 | A5.3 | SCR-02 Dashboard on Web | Route/component tests and responsive Playwright evidence |
-| A5.4 | SCR-02 Dashboard on Android | Android export and navigation/component tests |
+| A5.4 | SCR-02 Dashboard on Android | Production APK launch on Android emulator; authenticated workspace and native screen flow exercised |
 | A5.5 | SCR-03 File Selection on both clients | Adapter/UI tests for selection, cancellation, revoked/unreadable access, no read/upload |
 | A5.6 | SCR-04 Progress and SCR-05 File Result on both clients | Real lifecycle/result mapping, cancellation and failure tests |
 | A5.7 | SCR-06 Website/Link Input | Consent/validation/gate tests; denied cases have zero provider calls |
 | A5.8 | SCR-07 Link Result | Canonical result and outage/inconclusive mapping tests |
 | A5.9 | SCR-08 Quarantine List and SCR-09 Details | Empty/unavailable states and no fake operations; platform-policy gates respected |
-| A5.10 | Cross-platform responsive/visual/interaction verification | Phone/tablet/desktop visual and interaction artifacts; full CI |
+| A5.10 | Cross-platform responsive/visual/interaction verification | Web phone/tablet/desktop artifacts plus Android emulator launch, navigation and SCR-02–SCR-09 UI test artifacts; full CI |
 
 Detailed acceptance criteria, dependencies and verification steps are in `developer-workspace/tasks/todo.md` under A5.2–A5.10.
 
 ## Implementation result
 
-**Outcome 2.7: Done.** SCR-02–SCR-09 are now integrated using the preserved owner-supplied screen components, rather than replacement designs.
+**Implementation is present; Outcome 2.7 remains In Progress.** SCR-02–SCR-09 are integrated using the preserved owner-supplied screen components, rather than replacement designs. Completion is withheld until the production Android app and authenticated screen flow pass native emulator verification in GitHub Actions.
 
 | Screen | Web | Android | Product-state treatment |
 |---|---|---|---|
@@ -88,7 +88,7 @@ Detailed acceptance criteria, dependencies and verification steps are in `develo
 - Responsive coverage includes small phone, phone, tablet, 1440px, 1680px, 1920px and 2560px desktop.
 - The Web browser suite covers authenticated account navigation, unauthenticated redirect, metadata-only file selection, no-scan-started/unavailable analysis, URL consent, no browser destination fetch, denied/cancelled URL results, no-match/inconclusive result semantics and quarantine empty/unavailable states.
 - Android integration is present in apps/android/App.tsx: the authenticated app renders SecurityScannerFlow, uses the existing Android file-selection adapter and returns to account/session controls. Expo Android export and workspace typecheck passed in the same workflow.
-- **Verification limitation:** the configured GitHub Actions workflow has no Android emulator/instrumentation runner, so no Android device screenshots were captured. This is not represented as emulator-level evidence; the Android production bundle/export and shared screen-flow integration are verified.
+- **Native Android verification pending:** [Android Emulator E2E run 46261577759](https://github.com/REMAREMA6/zero-deck/actions/runs/46261577759) is building and testing on a GitHub-hosted runner. Earlier attempts failed during Java setup and were corrected by removing Gradle cache setup before Expo prebuild. Do not claim native runtime success until the corrected run passes and the artifacts are reviewed.
 
 ### Remaining product capability limitations (not Outcome 2.7 blockers)
 
@@ -99,5 +99,5 @@ Detailed acceptance criteria, dependencies and verification steps are in `develo
 
 ### Task closure
 
-A5.1–A5.10 are complete. Outcome 2.7 is **Done** for screen integration and verification; this does not mark the separate malware engine, quarantine service, production URL provider or Android emulator testing as delivered.
+A5.1–A5.9 implementation is present. A5.10 and Outcome 2.7 remain **In Progress** until the production APK launch and native SCR-02–SCR-09 emulator flow pass on the final implementation revision. This does not expand scope to the separate malware engine, quarantine service or production URL provider.
 
