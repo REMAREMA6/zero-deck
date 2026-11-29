@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
       'react-native': './src/rn-web/react-native-shim.ts',
       'expo-font': './src/rn-web/expo-font-stub.ts',
     },
+    rules: {
+      '*.ttf': {
+        loaders: ['./turbopack-loaders/ttf-url-loader.js'],
+        as: '*.js',
+      },
+    },
     resolveExtensions: [
       '.web.tsx',
       '.web.ts',
