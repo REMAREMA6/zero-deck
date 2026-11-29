@@ -81,7 +81,7 @@ jobs:
           set +e
           if [ "$TEST_RUNNER" = "playwright" ]; then
             export PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/standalone-test-result.json
-            pnpm --filter "$TEST_PACKAGE" exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=list,json
+            pnpm --filter "$TEST_PACKAGE" exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=list,json 2>&1 | tee /tmp/standalone-test-console.log
           else
             pnpm --filter "$TEST_PACKAGE" exec vitest run \
               --reporter=verbose \
@@ -90,7 +90,7 @@ jobs:
               "$TEST_FILE" \
               -t "$TEST_NAME"
           fi
-          test_exit=$?
+          test_exit=${PIPESTATUS[0]}
           set -e
           if [ ! -s /tmp/standalone-test-result.json ]; then
             echo "The selected test runner did not produce its machine-readable result." >&2
@@ -179,4 +179,5 @@ jobs:
             .ci/standalone-test.json
             /tmp/standalone-test-result.json
             /tmp/standalone-test-evidence.json
+            /tmp/standalone-test-console.log
             apps/web/test-results/**
