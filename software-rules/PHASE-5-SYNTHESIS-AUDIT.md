@@ -1,5 +1,7 @@
 # Phase 5 — Software Rules synthesis exit audit
 
+
+> **Provenance clarification recorded 2026-11-29:** This is a historical phase audit. For current interpretation of the records, see [Software Rules Origin, Ownership and Target Register](ORIGIN-AND-OWNERSHIP.md). The directory contains Reverse Engineering Agent reference-software/documentation evidence, Product Manager Agent inferred/planned product material, and Product Owner decisions. None of the reference-software or Product Manager records should be presented as rules observed from the ZeroDeck implementation. ZeroDeck's own runtime and source-code rules remain future capture categories.
 **Date:** 2026-11-27  
 **Result:** **EXIT GATE SATISFIED — synthesis deliverable ready for Phase 6 review**  
 **Product completeness:** **INCOMPLETE — not replication-sufficient**  
