@@ -97,3 +97,27 @@ Changed `gridNarrow` to set `alignItems: 'stretch'`.
 **Verification assertion added:** commit `c14fcf4f9d89daed64bc1bb71c7a8294c1cab627` adds a runtime check that no visible element extends beyond the horizontal viewport bounds. This checks actual element rectangles rather than relying only on document scroll width.
 
 **Focused verification run:** [46297400804](https://github.com/REMAREMA6/zero-deck/actions/runs/46297400804). It reruns the same 320px dashboard case against the correction and strengthened assertion. **Status at this update:** in progress; do not mark the clipping issue resolved until its runtime evidence is inspected.
+
+
+## 320px clipping fix — verified
+
+**Focused verification:** [Run 46297400804](https://github.com/REMAREMA6/zero-deck/actions/runs/46297400804)  
+**Evidence artifact:** [zerodeck-46297400804-1-evidence](https://github.com/REMAREMA6/zero-deck/actions/runs/46297400804/artifacts/15323669207)
+
+The same 320 × 720 Chromium test was rerun against the targeted correction and the stronger horizontal-bounds assertion.
+
+Runtime evidence now shows:
+
+- Test status: passed.
+- Document viewport and scroll width: 320px.
+- No visible element extends beyond the horizontal viewport; `overflowCandidates` contains no elements with left/right bounds outside the viewport.
+- The “Check” button is now at x=206 with width 75px, ending at x=281 (inside the 320px viewport).
+- The “Scan file” button is 242px wide and fits its card.
+- The full-page screenshot shows the cards and right-aligned labels fully within the viewport.
+- The browser recorded no console messages or page errors.
+
+**Conclusion:** The 320px horizontal clipping issue is resolved by the narrow-grid stretch correction, and the strengthened runtime assertion now detects this class of visible overflow. The issue is considered fixed for the tested 320px browser configuration.
+
+## Next focused batch
+
+The remaining 13 independently selectable Web Playwright cases are now authorized to run as separate CIs. They cover the other responsive viewports and the account, unauthenticated, file-selection, website-consent/result and quarantine UI flows. Each run will retain its own runtime evidence. The batch remains within the 30-run ceiling. Review the evidence and resolve the first new issue found before starting another investigation round.
