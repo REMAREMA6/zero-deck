@@ -70,5 +70,5 @@ No separately titled RE or PM software-release package was present in the reposi
 
 - Branch policy is direct work on `main`.
 - The Architect updated the architecture with the inherited client stack, existing UI baseline, account-deletion schedule, upstream consultation rule and two additional outcomes (1.6 and 2.7).
-- OpenSpec validation on `main` passed in GitHub Actions run [46235336581](https://github.com/REMAREMA6/zero-deck/actions/runs/46235336581).
+- OpenSpec validation on `main` passed in GitHub Actions run [46235484349](https://github.com/REMAREMA6/zero-deck/actions/runs/46235484349).
 - Developer must update its own execution plan and 53-outcome tracker and complete outcome 1.6 before continuing the implementation queue. Outcome 4.3 remains independent of UI integration; outcome 2.7 is required before further UI feature work.
