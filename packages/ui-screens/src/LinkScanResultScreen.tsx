@@ -30,7 +30,7 @@ const C = {
 type Props = {
   url?: string;
   checkedAt?: string;
-  verdict?: 'known_threat' | 'suspicious' | 'no_match' | 'inconclusive' | 'unavailable';
+  verdict?: 'known_threat' | 'suspicious' | 'no_match' | 'inconclusive' | 'blocked' | 'cancelled' | 'unavailable';
   explanation?: string;
   onBackHome?: () => void;
   onCheckAnotherLink?: () => void;

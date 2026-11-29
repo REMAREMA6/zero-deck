@@ -39,12 +39,12 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
   const [url, setUrl] = useState(initialUrl);
   const [attempted, setAttempted] = useState(false);
   const [consent, setConsent] = useState(false);
-  const [error, setError] = useState('Please enter a valid URL (e.g. https://example.com)');
+  const [error, setError] = useState('Enter a valid HTTP or HTTPS URL');
 
   const isValidUrl = (value: string) => {
     try {
       const parsed = new URL(value.trim());
-      return ['http:', 'https:'].includes(parsed.protocol) && parsed.hostname.includes('.');
+      return ['http:', 'https:'].includes(parsed.protocol) && !!parsed.hostname && !parsed.username && !parsed.password;
     } catch {
       return false;
     }
@@ -130,7 +130,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
               </Text>
             )}
             <Feather name="user" size={20} color={C.navy} />
-            <Text style={s.userText}>User</Text>
+            <Text style={s.userText}>Account</Text>
             <Feather name="chevron-down" size={16} color="#8CA0BC" />
           </View>
 
@@ -165,6 +165,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                   onChangeText={(value) => {
                     setUrl(value);
                     setConsent(false);
+                    setConsent(false);
                     if (attempted) {
                       setError(
                         isValidUrl(value)
@@ -173,7 +174,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                       );
                     }
                   }}
-                  placeholder="Paste a website link (e.g. https://example.com)"
+                  placeholder="Paste an HTTP or HTTPS URL"
                   placeholderTextColor="#7188AD"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -210,7 +211,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                 </Text>
               </View>
 
-              <Pressable style={s.checkButton} onPress={checkLink}>
+              <Pressable style={[s.checkButton, !consent && { opacity: 0.55 }]} disabled={!consent} onPress={checkLink}>
                 <Feather name="search" size={19} color={C.white} />
                 <Text style={s.checkButtonText}>Check link</Text>
               </Pressable>

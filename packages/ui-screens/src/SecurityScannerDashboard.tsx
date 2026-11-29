@@ -486,7 +486,7 @@ export default function SecurityScannerDashboard({
                           <TextInput
                             value={url}
                             onChangeText={setUrl}
-                            placeholder="https://example.com"
+                            placeholder="Paste an HTTP or HTTPS URL"
                             placeholderTextColor="#7187A7"
                             autoCapitalize="none"
                             autoCorrect={false}

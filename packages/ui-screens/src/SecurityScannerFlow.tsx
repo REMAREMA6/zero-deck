@@ -18,7 +18,7 @@ export type UrlCheckVerdict = 'known_threat' | 'suspicious' | 'no_match' | 'inco
 
 export type UrlCheckUiResult =
   | { status: 'completed'; verdict: UrlCheckVerdict; explanation: string }
-  | { status: 'unavailable'; explanation: string };
+  | { status: 'blocked' | 'cancelled' | 'unavailable'; explanation: string };
 
 type Screen =
   | 'dashboard'
