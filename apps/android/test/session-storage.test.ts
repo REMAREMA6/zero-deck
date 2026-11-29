@@ -64,5 +64,17 @@ describe('secure session storage adapter', () => {
   it('does not accept an empty session credential', async () => {
     const storage = createSessionStorage(fake.adapter);
     await expect(storage.write('')).rejects.toThrow('A session token is required.');
+    expect(fake.adapter.isAvailableAsync).not.toHaveBeenCalled();
+    expect(fake.adapter.setItemAsync).not.toHaveBeenCalled();
+    expect(fake.adapter.getItemAsync).not.toHaveBeenCalled();
+    expect(fake.adapter.deleteItemAsync).not.toHaveBeenCalled();
+    console.info('[CI-011 runtime]', JSON.stringify({
+      inputCredentialEmpty: true,
+      result: 'rejected_before_secure_storage_access',
+      availabilityChecks: fake.adapter.isAvailableAsync.mock.calls.length,
+      writes: fake.adapter.setItemAsync.mock.calls.length,
+      reads: fake.adapter.getItemAsync.mock.calls.length,
+      deletes: fake.adapter.deleteItemAsync.mock.calls.length,
+    }));
   });
 });
