@@ -1,11 +1,11 @@
 {
-  "id": "CI-026",
-  "purpose": "boundary",
-  "question": "Does an unconfirmed account-deletion request return a validation error without disabling the account, revoking its existing session or creating a deletion request?",
+  "id": "CI-024",
+  "purpose": "diagnostic",
+  "question": "When the account-deletion retention policy is not configured, does the request fail closed before changing account state, revoking sessions or creating a deletion request?",
   "package": "@zerodeck/api",
   "file": "test/account-deletion.integration.test.ts",
-  "testName": "rejects an unconfirmed deletion request without disabling the account",
-  "expectedObservation": "PostgreSQL runtime log reports HTTP 422, account status active, existing session still valid, and zero account_deletion_requests rows.",
+  "testName": "requires an explicit schedule and retention reason before changing account state",
+  "expectedObservation": "PostgreSQL-backed runtime log reports account status active, the pre-existing session still valid, and zero account_deletion_requests rows after AccountDeletionUnavailableError.",
   "runner": "vitest",
   "requiresDatabase": true
 }
