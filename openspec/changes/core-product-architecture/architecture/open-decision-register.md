@@ -1,8 +1,12 @@
 # Architecture Open-Decision Register
 
-**Status:** Open; no values or providers are selected by this register.  
-**Authority:** Phase 9 question disposition register and owner-decision register.  
-**Rule:** A deferred question is not an implied approval. Resolve it with evidence and the named authority before the affected release gate. Do not invent numeric defaults.
+**Status:** Open with explicit later resolutions recorded below; not all values or providers are selected.  
+**Authority:** Phase 9 question disposition register, owner-decision register, and later explicit Product Owner decisions.  
+**Rule:** A deferred question is not an implied approval. A later owner decision may supersede a Phase 9 deferral; retain the historical source and record the superseding decision. Resolve remaining questions with evidence and the named authority before the affected release gate.
+
+## Inherited stack baseline
+
+The PM platform/integration assessment and the Owner's 2026-11-29 direction establish the client baseline for this architecture: Expo/React Native/TypeScript for Android; separate React/Next.js/TypeScript for Web; shared TypeScript contracts/domain/validation. The architecture adopts this baseline. Backend framework/runtime and hosting remain open or Developer-selected where the PM/Owner did not decide them. PostgreSQL is required for core/CI; Neon remains the preferred later managed integration. Do not invent numeric defaults.
 
 ## AUTH — identity, authentication and account lifecycle
 
@@ -11,7 +15,6 @@
 | ZD-Q-AUTH-009 | Email normalization boundaries are recorded; challenge expiry, resend limits and delivery operations need the chosen workflow and security review | Architecture/security | Before recovery/verification release |
 | ZD-Q-AUTH-010 | Rate limits, progressive delays and temporary restrictions; numeric thresholds need security/usability testing | Architecture/security testing | Before public authentication release |
 | ZD-Q-AUTH-011 | Secure renewal rotation/replay handling is required; exact cadence and edge cases need architecture/tests | Architecture | Before session renewal release |
-| ZD-Q-AUTH-012 | Personal-data deletion schedule, statutory categories and justified retention exceptions | Architecture + qualified legal review | Before account deletion production release |
 | ZD-Q-AUTH-013 | Revocation propagation bounds and cancellation mechanics across clients and queued/dispatched work | Architecture + measured tests | Before protected async/provider work release |
 
 ## FILE — manual file analysis
@@ -97,6 +100,8 @@ The following are resolved at product-policy level and are not implementation de
 - `ZD-Q-SYS-003`: back up only necessary backend-managed data; file bytes and quarantine contents/keys excluded by default.
 - `ZD-Q-SYS-014`: standalone data export out of MVP unless a confirmed legal requirement applies.
 - `ZD-Q-SYS-016`: give advance notice of planned maintenance where practical.
+
+- `ZD-Q-AUTH-012` — **Resolved by later Owner decision** recorded in `developer-workspace/notes/account-deletion-retention-policy.md` (2026-11-28): disable access and revoke sessions immediately; delete personal account data 30 days after the confirmed request; retain only the minimal deletion security/audit record for 12 calendar months after personal-data deletion; automatically purge expired records through the daily 02:00 UTC worker. This supersedes the Phase 9 deferral for the initial policy. Applicable-market legal review and any legally required exceptions remain production gates. This policy applies to account data only; it does not resolve `ZD-Q-QUAR-008` quarantine retention.
 
 ## Resolution protocol
 
