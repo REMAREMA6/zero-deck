@@ -1,7 +1,7 @@
 # Plan — Software Rules Provenance and Ownership Restructuring
 
 **Plan ID:** ZD-WF-PLAN-2026-11-29-01  
-**Status:** In progress  
+**Status:** Complete  
 **Owner:** Developer Agent  
 **Governing decision:** [ZD-WF-DEC-2026-11-29-01](../decisions/2026-11-29-software-rules-provenance-and-agent-ownership.md)  
 **Tracker:** [Software Rules restructuring tracker](../tasks/software-rules-provenance-restructure-tracker.md)  
@@ -84,13 +84,24 @@ Out of scope:
 
 ## Acceptance criteria
 
-- [ ] Decision is committed and indexed for post-build review.
-- [ ] Software Rules entry point distinguishes agent, target, purpose, authority and evidence class.
-- [ ] Every currently identified RE rule group is listed with its IDs, target and original source artifact.
-- [ ] Runtime evidence from reference projects is clearly labelled as reference evidence, never ZeroDeck runtime.
-- [ ] Product Manager material is clearly attributed to PM Agent inference/planning and retains its existing source/maturity metadata.
-- [ ] Owner decisions remain distinct from both agent classes.
-- [ ] Missing sources remain explicitly unspecified; no new research was performed.
-- [ ] Existing machine capture is not falsely populated with ZeroDeck rules.
-- [ ] Cross-links and tracker are accurate.
-- [ ] Outcome 4.3 resumes only after this plan is complete.
+- [x] Decision is committed and indexed for post-build review.
+- [x] Software Rules entry point distinguishes agent, target, purpose, authority and evidence class.
+- [x] Every currently identified RE rule group is listed with its IDs, target and original source artifact.
+- [x] Runtime evidence from reference projects is clearly labelled as reference evidence, never ZeroDeck runtime.
+- [x] Product Manager material is clearly attributed to PM Agent inference/planning and retains its existing source/maturity metadata.
+- [x] Owner decisions remain distinct from both agent classes.
+- [x] Missing sources remain explicitly unspecified; no new research was performed.
+- [x] Existing machine capture is not falsely populated with ZeroDeck rules.
+- [x] Cross-links and tracker are accurate.
+- [x] Outcome 4.3 resumes only after this plan is complete.
+
+
+## Completion record — 2026-11-29
+
+The provenance restructure has been completed on `main`. The origin register cross-references the 42 identified reference-source rule records (31 Hypatia/HypatiaDatabases and 11 UI source rules), the Phase 7 reference runtime evidence groups, the DOC-01..03 documentation-derived constraints, 27 Product Manager Agent product-material statements, and the separately maintained Product Owner decisions. It also indexes other candidates already listed in Phase 3 and the 4.3 evaluation without inventing rule groups for them.
+
+The machine-readable capture was preserved unchanged: its 7 scenarios, 0 executions, 0 observations, 0 ZeroDeck runtime rules, 0 ZeroDeck source rules, 3 declared contracts, 14 evidence records and 15 facet coverage records remain intact.
+
+No new source research was performed to fill provenance gaps. Missing sources remain unspecified. Product Manager maturity labels and Owner authority remain separate.
+
+**Outcome:** SRP-01 through SRP-10 are complete. Architect outcome 4.3 may now resume under the existing task authority, while preserving the owner's correction that reference evidence is used to understand and reproduce capabilities—not to assume third-party products as ZeroDeck dependencies.
