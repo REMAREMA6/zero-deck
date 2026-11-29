@@ -21,6 +21,7 @@ This directory preserves explicit Product Owner decisions and workflow correctio
 | 2026-11-29 | Upstream decision inheritance and mandatory agent handoffs | Active | [Upstream decision inheritance and agent handoffs](2026-11-29-upstream-decision-inheritance-and-agent-handoffs.md) |
 | 2026-11-29 | Software Rules governance, classification and agent consideration | Active | [Software Rules governance, classification and agent consideration](2026-11-29-software-rules-governance-and-agent-consideration.md) |
 | 2026-11-29 | Explicit names for Reference Software Rules and ZeroDeck Product Software Rules | Active | [Software Rules classification names](2026-11-29-software-rules-classification-names.md) |
+| 2026-11-29 | Product-scoped rule families for future software projects | Active | [Software rule families are product-scoped](2026-11-29-software-rule-families-are-product-scoped.md) |
 
 ## Existing project decisions and policies to preserve
 
