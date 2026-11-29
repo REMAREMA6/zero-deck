@@ -16,6 +16,9 @@ This matrix maps the five canonical contracts to architecture responsibilities a
 6. PM stack recommendations and owner-directed technical preferences must be inspected and carried forward; "not final" does not mean "irrelevant" or "no guidance exists". The Architect must adopt, reject with reasons or return a conflict for owner review.
 7. The existing owner-supplied UI source is a direct implementation/design input. The UI-SRC rules are supplementary source evidence, not a prerequisite to invent or recreate the interface.
 
+8. Every agent must consult the complete Software Rules collection regardless of authorship. Preserve the distinction between target-software rules (what a named reference or ZeroDeck implementation actually does) and construction-context rules (decisions, requirements, proposals and engineering constraints used to build ZeroDeck).
+9. Software Rules are mandatory context for consideration, not immutable law. A perceived error or conflict must be raised with evidence, impact and alternatives for Product Owner discussion; no agent may silently ignore or unilaterally override a rule. See owner decision `ZD-WF-DEC-2026-11-29-04`.
+
 ## Inherited technical stack and existing interface source
 
 ### Product Management platform/integration baseline
