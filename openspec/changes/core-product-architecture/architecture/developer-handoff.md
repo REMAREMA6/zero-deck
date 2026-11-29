@@ -1,7 +1,8 @@
 # Developer Handoff — Core Product Architecture
 
-**Handoff status:** Prepared by Architect; awaiting Product Owner architecture approval and implementation authorization.  
-**Implementation status:** Not started.  
+**Handoff status:** Revised by Architect on 2026-11-29 to incorporate upstream RE/PM workspaces, owner decisions, the inherited client stack and the existing interface source.  
+**Implementation status:** In progress. The Developer tracker last recorded 14 Done, 14 Partial, 4 Blocked and 19 Not Started across 51 existing outcomes. These are Developer assessments; this updated architecture adds two outcomes that the Developer must add to its tracker.  
+**Next Developer action:** Complete outcome 1.6 (upstream/implementation reconciliation) before the next implementation slice. The Owner has directed the Developer to resume after this architecture update; this does not authorize hosted integrations or production-provider activation.  
 **Canonical outcome-level implementation plans:** [tasks.md](../tasks.md)  
 **Architecture:** [design.md](../design.md)  
 **Traceability:** [requirement-traceability.md](requirement-traceability.md)  
@@ -9,21 +10,32 @@
 
 ## What the Developer is being asked to build
 
-Build the owner-approved ZeroDeck MVP in the agreed sequence:
+Continue the existing first-party ZeroDeck implementation in the agreed sequence:
 
-1. Shared account identity and authentication across Web and Android.
-2. MVP-01 manual file security analysis, local/on-device by default.
-3. MVP-02 device-local quarantine and file disposition with explicit confirmation.
-4. MVP-03 website/link checking through a server-side provider boundary, using a deterministic fake provider during the core stage.
-5. Cross-cutting security, privacy, reliability, compatibility and testability.
+1. Reconcile the existing code, Developer plan and tracker against this updated architecture and all applicable upstream workspaces.
+2. Preserve the inherited client stack: separate React/Next.js + TypeScript Web client; Expo/React Native + TypeScript Android client; shared TypeScript contracts/domain/validation.
+3. Reuse the existing owner-supplied interface source for SCR-02–SCR-09 rather than designing replacement screens. Adapt routing, platform bridges and callbacks only as needed; replace demo behaviour with real state or truthful unavailable states.
+4. Complete shared account identity/authentication and the three owner-approved MVP capabilities: manual file security analysis, quarantine/file disposition, and gated website/link checking.
+5. Maintain cross-cutting security, privacy, reliability, compatibility and testability.
 
-The initial core product must be independently buildable and testable against PostgreSQL without Neon, Vercel, production providers, live email/billing services or external credentials.
+The initial core product must be independently buildable and testable against PostgreSQL without Neon, Vercel, production providers, live email/billing services or external credentials. Neon remains the preferred managed PostgreSQL integration for a later approved stage.
 
 ## Developer decision authority
 
-Within the approved architecture, the Developer chooses concrete implementation methods, code organization, programming language/framework, package selection, ORM/data-access technique, build tooling and engineering procedures.
+Within the approved architecture and inherited upstream constraints, the Developer chooses concrete implementation methods, internal code organization, backend runtime/framework and supporting packages where they are not already selected, ORM/data-access technique, build tooling and engineering procedures.
 
-Before locking a material technology choice, the Developer records:
+The following are not blank or freely replaceable Developer choices:
+- Android client baseline: Expo + React Native + TypeScript.
+- Web client baseline: separate React/Next.js + TypeScript.
+- Shared contracts/domain/validation baseline: TypeScript where shared.
+- First-party ZeroDeck backend and first-party authentication; no hosted identity provider by default.
+- PostgreSQL for core development/CI; Neon is the preferred managed database for the later integration stage.
+- Existing owner-supplied interface source is the starting UI implementation; do not rebuild it from scratch.
+- Owner-approved product scope, privacy/data-transfer boundaries, authorization gates, security invariants and retention decisions.
+
+The current Node.js 24 + Fastify backend and supporting package choices are Developer implementation decisions and may continue if the conformance review confirms they fit the architecture. Any material deviation from the inherited client stack, database sequence, first-party backend/auth boundary or existing UI baseline requires an Architect decision and Product Owner review.
+
+Before locking or materially changing a technology choice, the Developer records:
 - the problem it solves;
 - alternatives considered;
 - compatibility with the architecture and platform constraints;
@@ -32,6 +44,7 @@ Before locking a material technology choice, the Developer records:
 - any effect on later Neon/Vercel integration.
 
 The Developer does not unilaterally choose or change:
+- inherited client stack or other explicit upstream technical constraints;
 - product scope or user-visible policy;
 - identity, entitlement, owner-activation or consent gates;
 - whether file bytes, quarantine content, URLs or results are transferred or persisted;
@@ -64,12 +77,33 @@ Test failures are part of implementation work: investigate, fix, and rerun befor
 - Report completed task IDs, commits, workflow runs, test outcomes, known limitations and remaining open decisions.
 - Do not mark a capability complete based only on compilation or a happy-path demo.
 
+## Mandatory upstream consultation before implementation
+
+The Developer must inspect the relevant predecessor workspaces and artifacts, not only this handoff or the implementation plan.
+
+**Reverse Engineering inputs**
+- `software-rules/README.md`, `ORIGIN-AND-OWNERSHIP.md`, `EVIDENCE.md`, `RULE-TRACEABILITY.md`, `OWNER-RULES.md`, `PRODUCT-MATERIAL-RULES.md`, `OPEN-PROPERTIES.md`, `PROPERTY-INVENTORY.md`, `FACET-MAP.md`, `SCENARIOS.md` and applicable synthesis/completeness audits.
+- `re/zerodek-product-re/2026-11-27/PHASE-4-SOURCE-RULE-EXTRACTION.md`, `PHASE-6-INTERFACE-SOURCE-REVIEW.md`, `UI-SOURCE-DERIVED-RULES.md`, `SCREEN-INVENTORY.md`, `CAPABILITY-INVENTORY.md`, `CAPABILITY-FACET-MAPPING.md` and RE closeout/limitations.
+- The preserved owner-supplied interface source at `developer-workspace/reference-interface/lordwhitefire-Zerodek/`.
+
+**Product Management inputs**
+- `product-management/TRACKER.md` and `PLAN.md`.
+- `2026-11-27/10-PLATFORM-INTEGRATION-ARCHITECTURE.md` and `11-PM-AUTHORED-PRODUCT-RULES.md`.
+- `2026-11-28/17-AUTHENTICATION-OWNER-DECISIONS.md`, `35-PHASE-9-OWNER-DECISION-REGISTER.md`, `37-PHASE-9-QUESTION-DISPOSITION-REGISTER.md`, and `40-ARCHITECTURE-HANDOFF.md`.
+- All five canonical contracts under `product-management/product-rules/contracts/`, including each requirement's approval status and evidence labels.
+- Relevant PM screen/flow/design materials. The 2026-11-24 screen package is historical design context; current owner scope and later PM contracts govern policy.
+
+**Architect inputs**
+- This updated `design.md`, `tasks.md`, `decision-log.md`, `open-decision-register.md`, `requirement-traceability.md`, and relevant architecture/release deliverables.
+- Existing Developer plans, technical decisions, repository baseline, implementation tracker, task breakdown, code and CI evidence.
+
+The repository currently has no separately titled RE or PM software-release package. The artifacts above are the available substantive inputs; record the missing standalone package as a gap rather than pretending it exists. The prior decision on mandatory release consumption remains active.
+
+The Developer's task report must record which upstream artifacts/releases were consulted, the inherited constraints applied, and any conflict or missing material. A proposal must not be promoted to owner approval; an existing owner decision must not be reset to "open" because it was overlooked.
+
 ## Entry conditions
 
-Implementation may start only after:
-1. OpenSpec validation succeeds or any validation findings are resolved.
-2. The Product Owner reviews and approves the architecture and task plan.
-3. The Product Owner explicitly authorizes the Developer to begin core implementation.
+The Owner has directed the Developer to resume after this architecture update. Before the next implementation slice, the Developer must complete task 1.6 and update its own execution plan/tracker to reflect the revised architecture and the two added outcomes. This is not authorization for hosted integrations, production-provider activation or deployment.
 
 The Developer must not start Neon, Vercel, production-provider or deployment work under this handoff. Those require a later architecture update after the core product is implemented and tested.
 
@@ -78,13 +112,14 @@ The Developer must not start Neon, Vercel, production-provider or deployment wor
 
 The entries in `tasks.md` are Architect-authored outcome-level implementation plans. They state the required goals, scope, constraints, observable outcomes and acceptance criteria. They are intentionally not broken into coding steps.
 
-After the owner authorizes implementation, the Developer Agent—not the Architect—must:
-1. Select the authorized outcome-level plan and restate the intended outcome.
-2. Inspect the current repository and relevant project records.
-3. Use the installed `planning-and-task-breakdown` skill to create its own execution plan and small, verifiable task breakdown.
-4. Map dependencies, choose implementation order and checkpoints, and identify risks and unknowns.
-5. Decide the concrete engineering approach within the approved architecture.
-6. Implement and test continuously, then report evidence against the Architect's acceptance criteria.
+Before continuing implementation, the Developer Agent—not the Architect—must:
+1. Complete outcome 1.6: inspect predecessor workspaces, all relevant upstream decisions and the current Developer implementation.
+2. Correct its execution plan's inaccurate "empty application surface" assumption and record the existing owner-supplied screen source as a mandatory UI input.
+3. Reconcile the Developer technical decisions, repository baseline, task breakdown and 53-outcome tracker against the updated architecture. Preserve valid existing work; identify deviations and missing evidence rather than discarding or blindly accepting code.
+4. Use the installed `planning-and-task-breakdown` skill to update its own small, verifiable execution plan and task breakdown.
+5. Integrate the preserved screens through outcome 2.7, preserving visuals and replacing demo behaviour with real state or truthful unavailable states.
+6. Resume the existing implementation queue (including 4.3) only after the reconciliation and planning records are updated.
+7. Implement and test continuously, then report evidence against the Architect's acceptance criteria.
 
 The Developer's detailed breakdown belongs in its own `developer-workspace/` (or the project's designated Developer planning location), not by expanding the Architect's `tasks.md` into step-by-step subtasks.
 
