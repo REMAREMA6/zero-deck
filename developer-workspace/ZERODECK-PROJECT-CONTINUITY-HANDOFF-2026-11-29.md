@@ -280,10 +280,12 @@ Repomix files are read-only snapshots and may be stale relative to the active re
 ## 14. Immediate next actions
 
 1. CI-001 has been inspected. Its selected test passed, but the CI failed because the harness counted six skipped tests as part of the one-test isolation check and because the artifact name contained forbidden `/` characters. This does not establish an application defect or real Android device behaviour.
-2. Correct and verify those two harness defects before relying on another batch.
-3. Build the next focused investigation batch from the current known issue/uncertainty. Use no more than 30 independent CI runs; each must produce structured runtime evidence and relate to the same current investigation. Do not include unrelated tests.
-4. Review the batch evidence, establish the cause of the current issue, fix it, and verify the correction with runtime evidence before moving to another issue.
-5. Review CI-002 through CI-010 individually when their evidence is needed; do not assume their results match CI-001. Update the Round 001 record and inventory with actual observations.
+2. The standalone runner's two defects were corrected on `main` and verified in [run 46296702290](https://github.com/REMAREMA6/zero-deck/actions/runs/46296702290): the selected test was isolated correctly despite six skipped siblings, and the structured evidence artifact uploaded successfully.
+3. Browser E2E runtime instrumentation was added to capture event receipt, DOM mutations, final DOM/body state, interactive-element visibility/layout/occlusion, network activity, console/page errors, screenshots, video and Playwright traces. Generic instrumentation does not prove a specific application handler ran; add targeted spies/trace markers when that distinction matters.
+4. Focused Web runtime pilot [R002-WEB-001, run 46296879569](https://github.com/REMAREMA6/zero-deck/actions/runs/46296879569) is underway for the small-phone dashboard. Review this pilot before launching the remaining independent Playwright probes.
+5. If the pilot confirms the runner and evidence capture, run the remaining relevant Web E2E cases as separate CIs. The batch must remain focused on Outcome 2.7 UI behaviour and contain no more than 30 independent runs; do not include unrelated tests.
+6. Review the batch evidence, establish the cause of the first actual application issue, fix it, and verify the correction with runtime evidence before moving to another issue.
+7. Review CI-002 through CI-010 individually when their evidence is needed; do not assume their results match CI-001. Update the Round 001 record and inventory with actual observations.
 4. Separately, reconcile the discrepancies in §11 against the latest Developer tracker, Architect tasks/registry, current source and evidence. Do not rewrite historical records without preserving the reason and decision trail.
 5. Confirm the Product Owner's disposition of the reconciled architecture before resuming the normal Developer implementation queue, as required by the Architect registry/Owner handoff decision.
 6. Once the architecture handoff is accepted and the active test round is reviewed, select the next eligible Developer outcome/task from the live tracker/registry. Decompose it with the Developer planning skill, implement and verify exactly one task, update the Developer tracker/evidence, and stop to report.
@@ -302,6 +304,7 @@ Repomix files are read-only snapshots and may be stale relative to the active re
 - Runtime test strategy: https://github.com/REMAREMA6/zero-deck/blob/main/re/zerodek-product-re/2026-11-29/RUNTIME-INVESTIGATIVE-AND-VERIFICATION-TEST-STRATEGY.md
 - Runtime test inventory: https://github.com/REMAREMA6/zero-deck/blob/main/re/zerodek-product-re/2026-11-29/RUNTIME-TEST-INVENTORY.md
 - Round 001 record: https://github.com/REMAREMA6/zero-deck/blob/main/re/zerodek-product-re/2026-11-29/ROUND-001-TEN-INDEPENDENT-CI-RUNS.md
+- Runtime evidence / investigation-round decision: https://github.com/REMAREMA6/zero-deck/blob/main/developer-workspace/decisions/2026-11-29-runtime-evidence-first-testing-and-investigation-rounds.md
 
 ---
 
