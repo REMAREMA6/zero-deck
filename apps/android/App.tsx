@@ -14,7 +14,11 @@ import {
   View,
 } from 'react-native';
 import { createSessionStorage } from './src/session-storage';
-import { restoreSessionProfile, rotateSessionCredential } from './src/session-client';
+import {
+  restoreSessionProfile,
+  rotateSessionCredential,
+  SessionRotationError,
+} from './src/session-client';
 
 const sessionStorage = createSessionStorage(SecureStore);
 const fileSelection = createAndroidFileSelectionAdapter({
@@ -201,9 +205,13 @@ export default function App() {
       const profileResponse = await fetch(apiBase + '/v1/session', {
         headers: { authorization: 'Bearer ' + token },
       });
-      if (!profileResponse.ok) {
+      if (profileResponse.status === 401) {
         await sessionStorage.clear();
-        setError('The new session could not be verified.');
+        setError('The new session is no longer valid. Sign in again.');
+        return;
+      }
+      if (!profileResponse.ok) {
+        setError('The new session could not be verified because the account service is unavailable.');
         return;
       }
 
@@ -233,6 +241,13 @@ export default function App() {
       if (profile) setProfile({ ...profile, sessionId: rotated.sessionId });
       setNotice('Session credential rotated. The previous credential can no longer be used.');
     } catch (rotationError) {
+      if (
+        rotationError instanceof SessionRotationError &&
+        rotationError.reason !== 'unavailable'
+      ) {
+        setProfile(null);
+        setScreen('home');
+      }
       setError(
         rotationError instanceof Error
           ? rotationError.message
