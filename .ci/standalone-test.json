@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-007",
+  "branch": "ci/standalone/round-002c/web-dashboard-wide-desktop",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "At 2560px width, is the 1440px dashboard frame intentionally centered and what is actually visible?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "dashboard layout and empty state at wide-desktop-2560",
+  "expectedObservation": "The dashboard frame is 1440px wide and centered, no visible element extends horizontally beyond the viewport, and screenshot/runtime DOM evidence is retained."
+}
