@@ -62,7 +62,11 @@ export default function LinkScanResultScreen({
           ? 'No known match'
           : verdict === 'inconclusive'
             ? 'Could not decide'
-            : 'Check unavailable';
+            : verdict === 'blocked'
+              ? 'Check not authorized'
+              : verdict === 'cancelled'
+                ? 'Check cancelled'
+                : 'Check unavailable';
   const [copied, setCopied] = useState(false);
 
   const hostname = (() => {
