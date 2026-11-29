@@ -3,6 +3,7 @@
 import '../../src/rn-web/native-globals';
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useRouter } from 'next/navigation';
 import type { SelectedFileForScreen, UrlCheckUiResult } from '@zerodeck/ui-screens';
 import ScreenLoader from '../../src/rn-web/ScreenLoader';
@@ -189,7 +190,9 @@ export default function SecurityWorkspacePage() {
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
-      <ScreenLoader<FlowProps> load={loadScreen} screenProps={screenProps} />
+      <SafeAreaProvider>
+        <ScreenLoader<FlowProps> load={loadScreen} screenProps={screenProps} />
+      </SafeAreaProvider>
     </main>
   );
 }
