@@ -35,7 +35,7 @@ type FileRow = {
   tab: string;
 };
 
-const FILES: FileRow[] = []; /* Preview sample rows intentionally excluded from production. */
+const FILES: FileRow[] = [];
 
 const TABS = [
   { label: 'Recent files', icon: 'clock' as const },
@@ -114,8 +114,22 @@ export default function SecurityScannerFileSelectionScreen({
       } else {
         setMessage('File selection was cancelled. No file contents were read.');
       }
-    } catch {
-      setMessage('File access is unavailable. Check permissions and select the file again.');
+    } catch (error) {
+      const reason =
+        typeof error === 'object' && error !== null && 'reason' in error
+          ? String((error as { reason?: unknown }).reason)
+          : '';
+      if (reason === 'unavailable') {
+        setMessage('File access is unavailable or was revoked. Select the file again.');
+      } else if (reason === 'unreadable') {
+        setMessage('The selected file could not be read. No file content was uploaded.');
+      } else if (reason === 'changed') {
+        setMessage('The selected file changed after selection. Select it again.');
+      } else if (error instanceof Error) {
+        setMessage(error.message);
+      } else {
+        setMessage('File access is unavailable. Check permissions and select the file again.');
+      }
     }
   };
 

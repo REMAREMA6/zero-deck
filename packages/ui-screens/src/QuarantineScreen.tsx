@@ -79,29 +79,14 @@ export default function QuarantineScreen({
       );
   };
 
-  const removeFile = (file: QuarantineFile, action: 'delete' | 'restore') => {
-    const title = action === 'delete' ? 'Delete quarantined file?' : 'Restore file?';
-    const message =
+  const removeFile = (_file: QuarantineFile, action: 'delete' | 'restore') => {
+    setMenuFor(null);
+    Alert.alert(
+      'Unavailable',
       action === 'delete'
-        ? `Remove "${file.name}" from this unavailable list?`
-        : `Only restore "${file.name}" if you trust its source and understand the risk.`;
-    Alert.alert(title, message, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: action === 'delete' ? 'Delete' : 'Restore',
-        style: action === 'delete' ? 'destructive' : 'default',
-        onPress: () => {
-          setFiles((current) => current.filter((f) => f.id !== file.id));
-          setMenuFor(null);
-          if (action === 'restore') {
-            Alert.alert(
-              'Demo action',
-              'Removed from this sample list only. No real file was restored.',
-            );
-          }
-        },
-      },
-    ]);
+        ? 'Deletion is disabled because no verified quarantine service is configured. No file was deleted.'
+        : 'Restoration is disabled because no verified quarantine service is configured. No file was restored.',
+    );
   };
 
   return (
@@ -140,9 +125,9 @@ export default function QuarantineScreen({
             <View style={s.privacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
               <View style={{ flex: 1 }}>
-                <Text style={s.privacyTitle}>Files stay on your phone by default.</Text>
+                <Text style={s.privacyTitle}>No file content is read or uploaded by this quarantine screen.</Text>
                 <Text style={s.privacyCopy}>
-                  We don't upload your files without your permission.
+                  No file is stored, isolated, restored or deleted in this build.
                 </Text>
               </View>
             </View>

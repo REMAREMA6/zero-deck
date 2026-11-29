@@ -81,6 +81,31 @@ for (const viewport of viewports) {
   });
 }
 
+test('account and authentication navigation remain reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openDashboard(page);
+  await page.getByText('Account', { exact: true }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByRole('button', { name: 'Open security workspace' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open security workspace' }).click();
+  await expect(page.getByText('Your security', { exact: true })).toBeVisible();
+});
+
+test('unauthenticated users are redirected before the security workspace renders', async ({
+  page,
+}) => {
+  await page.route('**/api/session', (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'UNAUTHENTICATED' } }),
+    }),
+  );
+  await page.goto('/security');
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText('Your security', { exact: true })).toHaveCount(0);
+});
+
 test('file selection reads metadata only and reports the unavailable analysis state', async ({
   page,
 }) => {
@@ -92,6 +117,12 @@ test('file selection reads metadata only and reports the unavailable analysis st
   await page.getByRole('button', { name: 'Scan file', exact: true }).click();
   await expect(page.getByText('Choose a file to review', { exact: true })).toBeVisible();
 
+  const continueButton = page.getByRole('button', {
+    name: 'Continue to analysis status',
+    exact: true,
+  });
+  await expect(continueButton).toBeDisabled();
+
   const chooserPromise = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Browse device', exact: true }).click();
   const chooser = await chooserPromise;
@@ -102,10 +133,6 @@ test('file selection reads metadata only and reports the unavailable analysis st
   });
 
   await expect(page.getByText('Selected: review-only.txt', { exact: true })).toBeVisible();
-  const continueButton = page.getByRole('button', {
-    name: 'Continue to analysis status',
-    exact: true,
-  });
   await expect(continueButton).toBeEnabled();
   await continueButton.click();
 

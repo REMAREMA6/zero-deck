@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { createAnalysisFailureResult } from '@zerodeck/domain';
+import type { FileAnalysisPresentationInput } from './analysis-presentation';
 import SecurityScannerDashboard from './SecurityScannerDashboard';
 import SecurityScannerFileSelectionScreen from './SecurityScannerFileSelectionScreen';
 import SecurityScannerScanProgressScreen from './SecurityScannerScanProgressScreen';
@@ -34,6 +36,7 @@ type Props = {
   onBrowseFile: () => Promise<SelectedFileForScreen | null>;
   onCheckUrl: (url: string, consent: boolean) => Promise<UrlCheckUiResult>;
   onOpenAccount?: (() => void) | undefined;
+  analysisResult?: FileAnalysisPresentationInput | undefined;
 };
 
 function formatFileSize(bytes: number): string {
@@ -43,8 +46,9 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAccount }: Props) {
+export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAccount, analysisResult }: Props) {
   const [screen, setScreen] = useState<Screen>('dashboard');
+  const resolvedAnalysisResult = analysisResult ?? createAnalysisFailureResult();
   const [selectedFile, setSelectedFile] = useState<SelectedFileForScreen | null>(null);
   const [url, setUrl] = useState('');
   const [urlResult, setUrlResult] = useState<UrlCheckUiResult>({
@@ -121,6 +125,12 @@ export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAc
         fileSize={selectedFile ? formatFileSize(selectedFile.sizeBytes) : 'Size not reported'}
         scanDate="Not performed"
         scanTime=""
+        outcome={resolvedAnalysisResult.outcome}
+        lifecycle={resolvedAnalysisResult.lifecycle}
+        explanation={resolvedAnalysisResult.explanation}
+        completedAt={resolvedAnalysisResult.completedAt}
+        engineId={resolvedAnalysisResult.engineId}
+        engineVersion={resolvedAnalysisResult.engineVersion}
         onBackHome={() => setScreen('dashboard')}
         onViewQuarantine={() => setScreen('quarantine')}
         onScanAnother={() => setScreen('file-selection')}

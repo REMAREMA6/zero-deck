@@ -71,17 +71,23 @@ interface SessionProfile {
 async function checkWebsiteUrl(url: string, consent: boolean): Promise<UrlCheckUiResult> {
   if (!consent) {
     return {
-      status: 'unavailable',
+      status: 'blocked',
       explanation: 'No request was sent because explicit URL-sharing consent was not granted.',
     };
   }
 
   const token = await sessionStorage.read();
   const apiBase = getApiBaseUrl();
-  if (!token || !apiBase) {
+  if (!token) {
+    return {
+      status: 'blocked',
+      explanation: 'Sign in again before checking a website.',
+    };
+  }
+  if (!apiBase) {
     return {
       status: 'unavailable',
-      explanation: 'Sign in and connect the account service before checking a website.',
+      explanation: 'The account service is not configured on this device.',
     };
   }
 

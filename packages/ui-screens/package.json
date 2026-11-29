@@ -5,7 +5,8 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "peerDependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -18,6 +19,10 @@
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
-    "react-native": "0.88.0"
+    "react-native": "0.88.0",
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@zerodeck/domain": "workspace:*"
   }
 }

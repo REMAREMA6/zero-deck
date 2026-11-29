@@ -14,3 +14,7 @@ test-results
 
 # Generated React Native Web icon fonts
 apps/web/public/fonts/
+
+# Playwright run artifacts
+apps/web/test-results/
+apps/web/playwright-report/

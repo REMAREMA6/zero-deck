@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -7,10 +7,10 @@ import {
   StyleSheet,
   StatusBar,
   useWindowDimensions,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { presentFileAnalysisResult, type AnalysisLifecycle, type FileAnalysisOutcome } from './analysis-presentation';
 
 const C = {
   navy: '#192D47',
@@ -33,9 +33,14 @@ type Props = {
   fileSize?: string;
   scanDate?: string;
   scanTime?: string;
+  outcome?: FileAnalysisOutcome;
+  lifecycle?: AnalysisLifecycle;
+  explanation?: string;
+  completedAt?: string | null;
+  engineId?: string | null;
+  engineVersion?: string | null;
   onBackHome?: () => void;
   onViewQuarantine?: () => void;
-  onDeletePermanently?: () => void;
   onScanAnother?: () => void;
 };
 
@@ -45,20 +50,34 @@ export default function SecurityScannerResultScreen({
   fileSize = 'Size not reported',
   scanDate = 'Not performed',
   scanTime = '',
+  outcome = 'could_not_decide',
+  lifecycle = 'failed',
+  explanation = 'No analysis was performed because an approved local analysis engine is not configured. No scan was started.',
+  completedAt = null,
+  engineId = null,
+  engineVersion = null,
   onBackHome,
   onViewQuarantine,
-  onDeletePermanently,
   onScanAnother,
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1000;
-  const [deleted, setDeleted] = useState(false);
-
-  const confirmDelete = () =>
-    Alert.alert(
-      'Unavailable',
-      'File deletion is not available because no verified quarantine service is configured.',
-    );
+  const presentation = presentFileAnalysisResult({
+    outcome,
+    lifecycle,
+    explanation,
+    completedAt,
+    engineId,
+    engineVersion,
+  });
+  const resultDate = completedAt
+    ? new Date(completedAt).toLocaleString()
+    : scanTime
+      ? `${scanDate} • ${scanTime}`
+      : scanDate;
+  const engineLabel = engineId
+    ? `${engineId}${engineVersion ? ` (${engineVersion})` : ''}`
+    : 'Not configured';
 
   const navItems = [
     { label: 'Home', icon: 'home' as const },
@@ -129,32 +148,47 @@ export default function SecurityScannerResultScreen({
             </Pressable>
             <Text style={s.pageTitle}>Analysis status</Text>
             <Text style={s.pageSubtitle}>
-              The file was not scanned. No security verdict is available.
+              {presentation.lifecycleLabel}. {presentation.explanation}
             </Text>
 
             <View style={[s.columns, !desktop && s.columnsMobile]}>
               <View style={[s.mainColumn, !desktop && s.mainColumnMobile]}>
                 <View style={s.resultCard}>
-                  {false ? (
-                    <View style={s.deletedState}>
-                      <Feather name="check-circle" size={54} color={C.green} />
-                      <Text style={s.sectionTitle}>File deleted</Text>
-                      <Text style={s.bodyText}>{fileName} has been marked as deleted.</Text>
-                      <Text style={s.smallNote}>
-                        Connect the delete callback to your actual file storage.
-                      </Text>
-                    </View>
-                  ) : (
-                    <>
-                      <View style={s.threatBanner}>
-                        <View style={s.alertCircle}>
-                          <Text style={s.alertMark}>!</Text>
+                  
+                      <View
+                        style={[
+                          s.threatBanner,
+                          presentation.isNoKnownThreat && s.safeThreatBanner,
+                          !presentation.isThreatPositive &&
+                            !presentation.isNoKnownThreat &&
+                            s.neutralThreatBanner,
+                        ]}
+                      >
+                        <View
+                          style={[
+                            s.alertCircle,
+                            presentation.isNoKnownThreat && s.safeAlertCircle,
+                            !presentation.isThreatPositive &&
+                              !presentation.isNoKnownThreat &&
+                              s.neutralAlertCircle,
+                          ]}
+                        >
+                          <Feather
+                            name={
+                              presentation.isThreatPositive
+                                ? 'alert-circle'
+                                : presentation.isNoKnownThreat
+                                  ? 'check-circle'
+                                  : 'info'
+                            }
+                            size={38}
+                            color={C.white}
+                          />
                         </View>
                         <View style={{ flex: 1 }}>
                           <Text style={s.threatTitle}>Analysis unavailable</Text>
                           <Text style={s.threatDescription}>
-                            No scan was performed because an approved local analysis engine is not
-                            configured.
+                            {presentation.explanation}
                           </Text>
                         </View>
                       </View>
@@ -175,17 +209,33 @@ export default function SecurityScannerResultScreen({
                         <View style={s.metaItem}>
                           <Text style={s.metaLabel}>Scan date</Text>
                           <Text style={s.metaValue}>
-                            {scanDate} • {scanTime}
+                            {resultDate}
                           </Text>
                         </View>
                         <View style={s.metaItem}>
-                          <Text style={s.metaLabel}>Scan type</Text>
-                          <Text style={s.metaValue}>File scan</Text>
+                          <Text style={s.metaLabel}>Engine</Text>
+                          <Text style={s.metaValue}>{engineLabel}</Text>
                         </View>
                         <View style={s.metaItem}>
                           <Text style={s.metaLabel}>Result</Text>
                           <View style={s.resultValue}>
-                            <Feather name="alert-circle" size={18} color={C.red} />
+                            <Feather
+                              name={
+                                presentation.isThreatPositive
+                                  ? 'alert-circle'
+                                  : presentation.isNoKnownThreat
+                                    ? 'check-circle'
+                                    : 'info'
+                              }
+                              size={18}
+                              color={
+                                presentation.isThreatPositive
+                                  ? C.red
+                                  : presentation.isNoKnownThreat
+                                    ? C.green
+                                    : C.blue
+                              }
+                            />
                             <Text style={s.resultValueText}>Not performed</Text>
                           </View>
                         </View>
@@ -194,8 +244,7 @@ export default function SecurityScannerResultScreen({
                       <View style={s.whatHappened}>
                         <Text style={s.sectionTitle}>What happened?</Text>
                         <Text style={s.bodyText}>
-                          No analysis was performed. An approved local analysis engine is not
-                          configured, so there is no security verdict to interpret.
+                          {presentation.explanation}
                         </Text>
                       </View>
 
@@ -226,8 +275,7 @@ export default function SecurityScannerResultScreen({
                           <Text style={s.textButtonText}>Scan another file</Text>
                         </Pressable>
                       </View>
-                    </>
-                  )}
+                    
                 </View>
               </View>
 
@@ -240,14 +288,14 @@ export default function SecurityScannerResultScreen({
                     <Text style={s.sideTitle}>What this means</Text>
                   </View>
                   <Text style={s.sideBody}>
-                    No security verdict is available. No scan was performed because an approved
-                    local analysis engine is not configured.
+                    {presentation.explanation}
                   </Text>
                   <View style={s.tipBox}>
                     <MaterialCommunityIcons name="shield-check" size={30} color={C.blue} />
                     <Text style={s.tipText}>
-                      Quarantine storage and isolation are not configured. Do not assume this file
-                      has been quarantined.
+                      {presentation.isNoKnownThreat
+                        ? 'No known threat was found, but this is not a guarantee that the file is safe.'
+                        : 'Quarantine storage and isolation are not configured. Do not assume this file has been quarantined.'}
                     </Text>
                   </View>
                 </View>
@@ -260,9 +308,13 @@ export default function SecurityScannerResultScreen({
                     <Text style={s.sideTitle}>Next steps</Text>
                   </View>
                   {[
-                    'No scan has been performed on this file.',
-                    'No quarantine or deletion operation has taken place.',
-                    'The original file remains where it was. Return to file selection when ready.',
+                    presentation.lifecycleLabel + ': ' + presentation.outcomeLabel,
+                    presentation.isThreatPositive
+                      ? 'Do not open or use this file until a verified disposition is available.'
+                      : presentation.isNoKnownThreat
+                        ? 'A no-known-threat result is not a guarantee that the file is safe.'
+                        : 'No reliable verdict is available; do not treat this as a clean result.',
+                    'No quarantine or deletion operation has taken place. The original file remains where it was.',
                   ].map((item, index) => (
                     <View key={item} style={s.stepRow}>
                       <View style={s.stepNumber}>
@@ -386,7 +438,12 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  alertMark: { color: C.white, fontSize: 43, lineHeight: 48, fontWeight: '800' },
+  safeAlertCircle: { backgroundColor: '#248A50' },
+  neutralAlertCircle: { backgroundColor: '#55789D' },
+  safeThreatBanner: { backgroundColor: '#EAF8EF', borderColor: '#C4E8D0' },
+  neutralThreatBanner: { backgroundColor: '#F1F5FA', borderColor: '#D7E2EF' },
+  safeThreatTitle: { color: '#1E7844' },
+  neutralThreatTitle: { color: C.text },
   threatTitle: { color: '#D92F2F', fontSize: 28, lineHeight: 34, fontWeight: '800' },
   threatDescription: { color: C.muted, fontSize: 15, lineHeight: 23, marginTop: 4 },
   fileSummary: {

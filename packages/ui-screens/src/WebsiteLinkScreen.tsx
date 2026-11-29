@@ -61,7 +61,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
     const value = url.trim();
 
     if (!isValidUrl(value)) {
-      setError('Please enter a valid URL (e.g. https://example.com)');
+      setError('Enter a valid HTTP or HTTPS URL');
       return;
     }
 
@@ -120,7 +120,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
               <View style={{ flex: 1 }}>
                 <Text style={s.privacyTitle}>Files stay on your phone by default.</Text>
                 <Text style={s.privacyCopy}>
-                  We don't upload your files without your permission.
+                  A URL is shared only after explicit consent and server-side access checks.
                 </Text>
               </View>
             </View>

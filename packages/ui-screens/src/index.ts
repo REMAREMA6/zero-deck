@@ -12,3 +12,5 @@ export { default as WebsiteLinkScreen } from './WebsiteLinkScreen';
 export { default as LinkScanResultScreen } from './LinkScanResultScreen';
 export { default as QuarantineScreen } from './QuarantineScreen';
 export { default as QuarantineDetailsScreen } from './QuarantineDetailsScreen';
+
+export * from './analysis-presentation';
