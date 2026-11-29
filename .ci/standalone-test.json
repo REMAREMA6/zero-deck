@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-010",
+  "branch": "ci/standalone/round-002c/web-file-selection-flow",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "What does the browser show and request during file selection, continuation and unavailable-analysis handling?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "file selection reads metadata only and reports the unavailable analysis state",
+  "expectedObservation": "The selected file name is displayed, continuation state changes correctly, analysis is honestly unavailable, and no unexpected API request or byte upload occurs; runtime evidence is retained."
+}
