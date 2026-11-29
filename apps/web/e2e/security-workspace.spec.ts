@@ -76,6 +76,12 @@ for (const viewport of viewports) {
       document: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
     }));
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+    if (viewport.name === 'wide-desktop-2560') {
+      const frame = page.getByTestId('security-workspace-frame');
+      const bounds = await frame.boundingBox();
+      expect(bounds?.width).toBe(1440);
+      expect(Math.abs((bounds!.x + bounds!.width / 2) - 1280)).toBeLessThanOrEqual(1);
+    }
 
     await page.screenshot({
       path: testInfo.outputPath(`dashboard-${viewport.name}.png`),

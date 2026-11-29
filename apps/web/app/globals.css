@@ -667,3 +667,46 @@ h3 {
   src: url('/fonts/MaterialCommunityIcons.ttf') format('truetype');
   font-display: block;
 }
+
+/* Keep the owner-supplied 1440px workspace intentional on ultra-wide displays. */
+.security-workspace-canvas {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.security-workspace-frame {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.security-workspace-frame > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+@media (min-width: 1921px) {
+  .security-workspace-canvas {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 24px;
+    background: #eaf0f8;
+  }
+
+  .security-workspace-frame {
+    box-sizing: border-box;
+    flex: 0 1 1440px;
+    width: 1440px;
+    max-width: calc(100vw - 48px);
+    height: calc(100vh - 48px);
+    min-height: 0;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid #d7e2ef;
+    border-radius: 18px;
+    background: #f6f9fd;
+    box-shadow: 0 24px 72px rgba(20, 44, 75, 0.12);
+  }
+}

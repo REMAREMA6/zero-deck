@@ -3,7 +3,6 @@
 import '../../src/rn-web/native-globals';
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useRouter } from 'next/navigation';
 import type { SelectedFileForScreen, UrlCheckUiResult } from '@zerodeck/ui-screens';
 import ScreenLoader from '../../src/rn-web/ScreenLoader';
@@ -182,7 +181,7 @@ export default function SecurityWorkspacePage() {
   }
 
   return (
-    <main style={{ minHeight: '100vh', display: 'flex' }}>
+    <main className="security-workspace-canvas">
       <input
         ref={fileInput}
         type="file"
@@ -190,9 +189,9 @@ export default function SecurityWorkspacePage() {
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
-      <SafeAreaProvider>
+      <div className="security-workspace-frame" data-testid="security-workspace-frame">
         <ScreenLoader<FlowProps> load={loadScreen} screenProps={screenProps} />
-      </SafeAreaProvider>
+      </div>
     </main>
   );
 }
