@@ -76,6 +76,15 @@ jobs:
           test -f packages/domain/dist/index.js
           pnpm --filter "$TEST_PACKAGE" build
 
+      - name: Build shared workspace packages for API tests
+        if: env.TEST_PACKAGE == '@zerodeck/api'
+        shell: bash
+        run: |
+          pnpm --filter @zerodeck/contracts build
+          pnpm --filter @zerodeck/domain build
+          test -f packages/contracts/dist/index.js
+          test -f packages/domain/dist/index.js
+
       - name: Start isolated PostgreSQL for this integration test
         if: env.TEST_REQUIRES_DATABASE == 'true'
         shell: bash
