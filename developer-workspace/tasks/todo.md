@@ -380,6 +380,29 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 **Likely files:** Web analysis routes/components, Android analysis screens, tests.  
 **Estimated scope:** Large; split Web and Android slices.
 
+### C5. Engine and threat-intelligence evaluation (Architect outcome 4.3)
+
+**Status: Partial — evidence-led comparison recorded in [MVP-01 engine and threat-intelligence evaluation](../reports/mvp-01-engine-threat-intelligence-evaluation.md). No production engine/source is selected or enabled.**
+
+**Description:** Evaluate local engine and intelligence-source candidates across detection quality, licensing/redistribution, update trust, privacy, Web/Android support, resource use and cost. Preserve the owner-approved local-by-default boundary and require explicit owner approval before production selection.
+
+**Completed**
+- [x] Compare ClamAV/libclamav, YARA-X, Hypatia Android prior art and Play Protect scope.
+- [x] Compare ClamAV CVD, MalwareBazaar, ThreatFox, VirusTotal and HypatiaDatabases source/terms/update/privacy constraints.
+- [x] Record public evidence, provenance limits, license risks, platform gaps, known feed failure and cost unknowns.
+- [x] Define empirical detection, platform/resource, update-trust and cost evaluation protocols.
+- [x] Keep fake engine test-only; do not add a real engine, feed, provider, cloud path or sample upload.
+
+**Outstanding**
+- [ ] Obtain owner/security approval for an isolated lab and lawful labelled benign/malicious corpus; run held-out detection-quality evaluation and independent result review.
+- [ ] Obtain approved browser/Android target matrix and resource budgets; benchmark scan latency, CPU, memory, battery, bundle/database size and update costs.
+- [ ] Complete qualified license/redistribution review and obtain commercial terms/quotes where needed.
+- [ ] Obtain explicit owner approval of the engine, rule/signature sources, update trust policy, detection criteria and any external hash/IOC disclosure before production selection.
+
+**Verification:** Source-backed comparison and evaluation protocol are recorded in the report. Existing Phase 7 upstream CI observations are labelled as reference-project evidence, not ZeroDeck detection results. No malware was executed and no sample/API call was made.  
+**Dependencies:** 4.2 engine port; owner/security approval for lab, corpus, platform matrix and release policy.  
+**Estimated scope:** Large; split empirical detection, platform/resource and supply-chain/license reviews after approvals.
+
 ## Phase D — MVP-02 quarantine and disposition
 
 ### D1. Platform feasibility experiments
