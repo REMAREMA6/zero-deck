@@ -47,7 +47,7 @@ type Props = {
   onScanFile?: () => void;
   onViewDetails?: (file: QuarantineFile) => void;
   onOpenDetails?: () => void;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (() => void) | undefined;
 };
 
 export default function QuarantineScreen({
