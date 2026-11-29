@@ -189,9 +189,21 @@ export default function LinkScanResultScreen({
                   <View style={s.warningBox}>
                     <Feather name="alert-triangle" size={19} color={C.red} />
                     <View style={s.warningCopy}>
-                      <Text style={s.warningTitle}>{verdict === 'known_threat' ? 'Do not open this link.' : verdict === 'suspicious' ? 'Treat this link with caution.' : verdict === 'no_match' ? 'No known match is not a safety guarantee.' : 'No reliable result is available.'}</Text>
+                      <Text style={s.warningTitle}>
+                        {verdict === 'known_threat'
+                          ? 'Do not open this link.'
+                          : verdict === 'suspicious'
+                            ? 'Treat this link with caution.'
+                            : verdict === 'no_match'
+                              ? 'No known match is not a safety guarantee.'
+                              : 'No reliable result is available.'}
+                      </Text>
                       <Text style={s.warningText}>
-                        {verdict === 'known_threat' || verdict === 'suspicious' ? explanation : verdict === 'no_match' ? 'The provider returned no known match. New or unreported threats may still exist.' : 'No provider verdict was available. Do not interpret this as a safe result.'}
+                        {verdict === 'known_threat' || verdict === 'suspicious'
+                          ? explanation
+                          : verdict === 'no_match'
+                            ? 'The provider returned no known match. New or unreported threats may still exist.'
+                            : 'No provider verdict was available. Do not interpret this as a safe result.'}
                       </Text>
                     </View>
                   </View>
@@ -200,7 +212,9 @@ export default function LinkScanResultScreen({
                 <View style={s.checkedCard}>
                   <View style={s.checkedHeading}>
                     <MaterialCommunityIcons name="shield-check" size={22} color={C.green} />
-                    <Text style={s.checkedTitle}>{verdict === "unavailable" ? "Provider unavailable" : "Provider response"}</Text>
+                    <Text style={s.checkedTitle}>
+                      {verdict === 'unavailable' ? 'Provider unavailable' : 'Provider response'}
+                    </Text>
                   </View>
                   <View style={s.checkedItem}>
                     <Feather name="info" size={16} color={C.blue} />
@@ -240,7 +254,9 @@ export default function LinkScanResultScreen({
                     <Text style={s.detailValueDark}>URL check</Text>
                     <Text style={[s.detailLabel, { marginTop: 18 }]}>What was checked</Text>
                     <Text style={s.description}>
-                      Only the submitted HTTP/HTTPS URL is checked by the approved server-side provider, when one is available. ZeroDeck does not open or crawl the destination.
+                      Only the submitted HTTP/HTTPS URL is checked by the approved server-side
+                      provider, when one is available. ZeroDeck does not open or crawl the
+                      destination.
                     </Text>
                   </View>
                 </View>

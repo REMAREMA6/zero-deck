@@ -38,7 +38,9 @@ export default function SecurityWorkspacePage() {
         if (!response.ok) {
           if (active) {
             setAccess('unavailable');
-            setAccessMessage('Your session could not be verified. No security action is available.');
+            setAccessMessage(
+              'Your session could not be verified. No security action is available.',
+            );
           }
           return;
         }
@@ -46,7 +48,9 @@ export default function SecurityWorkspacePage() {
       } catch {
         if (active) {
           setAccess('unavailable');
-          setAccessMessage('The account service could not be reached. No security action is available.');
+          setAccessMessage(
+            'The account service could not be reached. No security action is available.',
+          );
         }
       }
     }
@@ -78,49 +82,47 @@ export default function SecurityWorkspacePage() {
     pendingBrowse.current = null;
   }
 
-  const checkUrl = useCallback(
-    async (url: string, consent: boolean): Promise<UrlCheckUiResult> => {
-      if (!consent) {
+  const checkUrl = useCallback(async (url: string, consent: boolean): Promise<UrlCheckUiResult> => {
+    if (!consent) {
+      return {
+        status: 'unavailable',
+        explanation: 'No request was sent because explicit URL-sharing consent was not granted.',
+      };
+    }
+    try {
+      const response = await fetch('/api/url-checks', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ url, consent }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (
+        response.ok &&
+        URL_VERDICTS.includes(payload?.verdict) &&
+        typeof payload?.explanation === 'string'
+      ) {
         return {
-          status: 'unavailable',
-          explanation: 'No request was sent because explicit URL-sharing consent was not granted.',
+          status: 'completed',
+          verdict: payload.verdict,
+          explanation: payload.explanation,
         };
       }
-      try {
-        const response = await fetch('/api/url-checks', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          cache: 'no-store',
-          body: JSON.stringify({ url, consent }),
-        });
-        const payload = await response.json().catch(() => null);
-        if (
-          response.ok &&
-          URL_VERDICTS.includes(payload?.verdict) &&
-          typeof payload?.explanation === 'string'
-        ) {
-          return {
-            status: 'completed',
-            verdict: payload.verdict,
-            explanation: payload.explanation,
-          };
-        }
-        return {
-          status: 'unavailable',
-          explanation:
-            typeof payload?.error?.message === 'string'
-              ? payload.error.message
-              : 'The website-check service did not return an available result.',
-        };
-      } catch {
-        return {
-          status: 'unavailable',
-          explanation: 'The website-check service could not be reached. No completed result is available.',
-        };
-      }
-    },
-    [],
-  );
+      return {
+        status: 'unavailable',
+        explanation:
+          typeof payload?.error?.message === 'string'
+            ? payload.error.message
+            : 'The website-check service did not return an available result.',
+      };
+    } catch {
+      return {
+        status: 'unavailable',
+        explanation:
+          'The website-check service could not be reached. No completed result is available.',
+      };
+    }
+  }, []);
 
   const screenProps: FlowProps = {
     onBrowseFile: browseFile,

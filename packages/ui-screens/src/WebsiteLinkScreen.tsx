@@ -205,8 +205,8 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                   thumbColor={consent ? C.blue : '#FFFFFF'}
                 />
                 <Text style={s.consentText}>
-                  I agree to send this URL to the approved reputation provider for this check.
-                  Do not submit links containing private tokens or sensitive information.
+                  I agree to send this URL to the approved reputation provider for this check. Do
+                  not submit links containing private tokens or sensitive information.
                 </Text>
               </View>
 
@@ -233,7 +233,13 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
 }
 
 const s = StyleSheet.create({
-  consentRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, marginBottom: 8 },
+  consentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 18,
+    marginBottom: 8,
+  },
   consentText: { flex: 1, color: C.muted, fontSize: 13, lineHeight: 19 },
   safe: { flex: 1, backgroundColor: C.bg },
   app: { flex: 1, flexDirection: 'row', backgroundColor: C.bg },

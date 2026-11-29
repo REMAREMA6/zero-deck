@@ -593,10 +593,7 @@ export default function SecurityScannerDashboard({
                 onCloseNotice={() => setNotice('')}
               />
             ) : screen === 'Quarantine' ? (
-              <QuarantineScreen
-                notice={notice}
-                onCloseNotice={() => setNotice('')}
-              />
+              <QuarantineScreen notice={notice} onCloseNotice={() => setNotice('')} />
             ) : (
               <SettingsScreen
                 notice={notice}

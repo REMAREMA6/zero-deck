@@ -192,12 +192,17 @@ export default function SecurityScannerResultScreen({
                       <View style={s.whatHappened}>
                         <Text style={s.sectionTitle}>What happened?</Text>
                         <Text style={s.bodyText}>
-                          No analysis was performed. An approved local analysis engine is not configured, so there is no security verdict to interpret.
+                          No analysis was performed. An approved local analysis engine is not
+                          configured, so there is no security verdict to interpret.
                         </Text>
                       </View>
 
                       <View style={s.quarantinedBanner}>
-                        <MaterialCommunityIcons name="shield-alert-outline" size={40} color={C.green} />
+                        <MaterialCommunityIcons
+                          name="shield-alert-outline"
+                          size={40}
+                          color={C.green}
+                        />
                         <View style={{ flex: 1 }}>
                           <Text style={s.quarantinedTitle}>Quarantine is unavailable.</Text>
                           <Text style={s.quarantinedText}>
@@ -233,12 +238,14 @@ export default function SecurityScannerResultScreen({
                     <Text style={s.sideTitle}>What this means</Text>
                   </View>
                   <Text style={s.sideBody}>
-                    No security verdict is available. No scan was performed because an approved local analysis engine is not configured.
+                    No security verdict is available. No scan was performed because an approved
+                    local analysis engine is not configured.
                   </Text>
                   <View style={s.tipBox}>
                     <MaterialCommunityIcons name="shield-check" size={30} color={C.blue} />
                     <Text style={s.tipText}>
-                      Quarantine storage and isolation are not configured. Do not assume this file has been quarantined.
+                      Quarantine storage and isolation are not configured. Do not assume this file
+                      has been quarantined.
                     </Text>
                   </View>
                 </View>

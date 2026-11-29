@@ -63,7 +63,10 @@ export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAc
     setUrl(value);
     setScreen('link-result');
     if (!consent) {
-      setUrlResult({ status: 'unavailable', explanation: 'No request was sent because explicit URL-sharing consent was not granted.' });
+      setUrlResult({
+        status: 'unavailable',
+        explanation: 'No request was sent because explicit URL-sharing consent was not granted.',
+      });
       return;
     }
     setUrlResult({

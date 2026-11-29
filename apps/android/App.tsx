@@ -51,7 +51,14 @@ const capabilities = [
   },
 ];
 
-type Screen = 'home' | 'register' | 'login' | 'account' | 'file-analysis' | 'security-workspace' | 'deletion-scheduled';
+type Screen =
+  | 'home'
+  | 'register'
+  | 'login'
+  | 'account'
+  | 'file-analysis'
+  | 'security-workspace'
+  | 'deletion-scheduled';
 
 interface SessionProfile {
   accountId: string;
@@ -62,13 +69,19 @@ interface SessionProfile {
 
 async function checkWebsiteUrl(url: string, consent: boolean): Promise<UrlCheckUiResult> {
   if (!consent) {
-    return { status: 'unavailable', explanation: 'No request was sent because explicit URL-sharing consent was not granted.' };
+    return {
+      status: 'unavailable',
+      explanation: 'No request was sent because explicit URL-sharing consent was not granted.',
+    };
   }
 
   const token = await sessionStorage.read();
   const apiBase = getApiBaseUrl();
   if (!token || !apiBase) {
-    return { status: 'unavailable', explanation: 'Sign in and connect the account service before checking a website.' };
+    return {
+      status: 'unavailable',
+      explanation: 'Sign in and connect the account service before checking a website.',
+    };
   }
 
   try {
@@ -103,7 +116,8 @@ async function checkWebsiteUrl(url: string, consent: boolean): Promise<UrlCheckU
   } catch {
     return {
       status: 'unavailable',
-      explanation: 'The website-check service could not be reached. No completed result is available.',
+      explanation:
+        'The website-check service could not be reached. No completed result is available.',
     };
   }
 }
