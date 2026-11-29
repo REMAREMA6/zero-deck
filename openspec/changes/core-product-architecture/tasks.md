@@ -1,7 +1,7 @@
 # Outcome-Level Implementation Plans
 
 > **Plan type:** Architect-authored, outcome-level implementation plans. These are goals and acceptance contracts, not Developer execution breakdowns or step-by-step coding tasks.
-> **Execution status:** The Developer implementation is already in progress. The revised plan contains 53 outcomes. Outcomes 1.6 (upstream/implementation reconciliation) and 4.3 (reference-derived capability/rule extraction) are complete. Outcome 2.7 (existing UI integration) is Not Started and is the next Developer task under the Owner's 2026-11-29 direction.
+> **Execution status (Architect reconciliation, 2026-11-29):** The plan contains 53 outcomes. The Developer tracker independently reports 16 Done, 13 Partial, 4 Blocked and 20 Not Started. The 16 completed outcomes are 1.6, 2.2, 2.4, 3.1–3.9 and 4.1–4.4. The next eligible Developer outcome remains 2.7 (integrate the preserved owner-supplied UI), subject to its Developer-owned decomposition and dependency review. The checkbox state below reflects only outcomes the Developer tracker marks Done; partial or blocked work remains open.
 > **Decomposition ownership:** For each authorized plan, the Developer Agent—not the Architect—uses its planning-and-task-breakdown skill, inspects the repository, and creates its own small executable tasks, dependency graph, sequence and checkpoints. The Developer chooses the implementation method within the approved architecture.
 >
 > **Developer rule:** The Developer owns detailed task decomposition, engineering execution planning, implementation and continuous testing. Every delivered outcome must have verification evidence; there is no separate routine testing agent or final catch-all testing phase.
@@ -95,3 +95,28 @@ The numbered entries above are the Architect's implementation plans. Each entry 
 When the owner authorizes implementation, the Developer Agent selects an outcome-level plan, studies its requirements and current repository state, and performs the detailed breakdown using the installed `planning-and-task-breakdown` skill. That Developer-owned breakdown must identify implementable slices, dependencies, order, checkpoints and tests. The Developer determines the concrete engineering approach within the inherited PM/RE/Owner constraints without changing the approved outcome or architecture. The Developer must reuse the existing UI source rather than independently redesigning it.
 
 The Architect must not expand this document into a step-by-step Developer work queue. If implementation evidence reveals an architectural gap, the Developer reports it and the Architect updates the architecture or relevant outcome-level plan.
+
+## Current implementation reconciliation (2026-11-29)
+
+The checkbox state above is reconciled against the Developer-owned [implementation tracker](../../../developer-workspace/tasks/implementation-tracker.md), the [architecture reconciliation report](../../../developer-workspace/reports/2026-11-29-architecture-reconciliation.md), implementation source and cited GitHub Actions evidence. The Developer tracker remains the detailed evidence/status authority for implementation progress; these Architect checkboxes record which outcome-level acceptance contracts the Developer currently reports as Done.
+
+| Developer-reported status | Count | Architect plan treatment |
+|---|---:|---|
+| Done | 16 | Checked above: 1.6, 2.2, 2.4, 3.1–3.9, 4.1–4.4 |
+| Partial | 13 | Remain unchecked; acceptance criteria still have material gaps |
+| Blocked | 4 | Remain unchecked; dependent on unresolved owner/security/platform/provider decisions |
+| Not started | 20 | Remain unchecked |
+
+**Partial outcomes:** 1.1, 1.2, 1.3, 2.1, 2.3, 2.5, 2.6, 6.1, 6.2, 6.3, 6.7, 6.8, 6.9.
+
+**Blocked outcomes:** 4.5, 5.2, 6.5, 6.6. Their blockers and release gates remain in the Developer tracker and architecture open-decision register.
+
+**Not-started outcomes:** 1.4, 1.5, 2.7, 4.6, 4.7, 5.1, 5.3–5.8, 6.4, 7.1–7.7.
+
+This reconciliation does not mean that all completed outcomes are independently approved as production-ready. Completion means the Developer's recorded acceptance evidence supports the scoped outcome. Production engine/provider selection, platform capability proof, legal review, numeric limits and release gates remain separate where stated.
+
+## Software Rules and decision governance
+
+Apply [ZD-WF-DEC-2026-11-29-04](../../../developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md): all roles consult the full Software Rules collection regardless of authorship; distinguish target-software rules from construction-context rules; preserve authority, maturity and evidence; and raise proposed rule changes to the Product Owner rather than silently overriding them.
+
+The Architect has considered the rule categories and Developer implementation evidence together. The plan must continue to represent intended outcomes, verified implementation already delivered, and remaining work. The Developer owns the detailed decomposition and executes one task per work cycle after this architecture handoff.
