@@ -132,8 +132,10 @@ describe('policy-gated account deletion with PostgreSQL', () => {
         personalDataDeleted: false,
       });
 
-      expect(await sessions.authenticateToken(issued!.sessionToken)).toBeNull();
-      expect(await sessions.authenticate(email, 'current-password')).toBeNull();
+      const sessionAfterRequest = await sessions.authenticateToken(issued!.sessionToken);
+      expect(sessionAfterRequest).toBeNull();
+      const passwordLoginAfterRequest = await sessions.authenticate(email, 'current-password');
+      expect(passwordLoginAfterRequest).toBeNull();
 
       const requestRow = await pool.query<{
         status: string;
@@ -211,7 +213,8 @@ describe('policy-gated account deletion with PostgreSQL', () => {
         wrongPasswordStatus: wrongPassword.statusCode,
         requestStatus: request.statusCode,
         requestBody: request.json(),
-        sessionAfterRequestValid: false,
+        sessionAfterRequestValid: sessionAfterRequest !== null,
+        passwordLoginAfterRequestValid: passwordLoginAfterRequest !== null,
         accountBeforeDueRows: accountBeforeDue.rowCount,
         dueExecution: executed,
         accountAfterDueRows: accountAfterDue.rowCount,
