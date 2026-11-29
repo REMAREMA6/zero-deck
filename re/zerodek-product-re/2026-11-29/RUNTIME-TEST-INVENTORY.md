@@ -106,3 +106,6 @@ A runtime evidence hook has now been added to these browser tests. For each test
 The evidence explicitly states that generic browser event capture does not prove a particular application handler function was invoked. A targeted spy or application trace marker is still required when that distinction is material.
 
 The standalone CI runner now supports one Playwright test per independent workflow run and retains the browser evidence directory. The first pilot exposed a setup failure before the browser test ran: the workflow had not built the shared `@zerodeck/contracts` and `@zerodeck/domain` workspace packages before the Next.js production build. That setup sequence has been corrected; the focused pilot retry is in progress. **Do not count this pilot as a browser test result until the selected Playwright test actually executes and its evidence artifact is reviewed.**
+
+
+Round 002 Web runtime pilot: [ROUND-002-WEB-UI-RUNTIME-PILOT.md](./ROUND-002-WEB-UI-RUNTIME-PILOT.md). The first actual 320px browser test passed but its screenshot/runtime evidence exposed a likely right-edge clipping issue that the existing document-width assertion missed. A targeted rerun is collecting ancestor geometry before any further Web tests are launched.
