@@ -344,3 +344,16 @@ CI-002 has been investigated and closed. The exact adapter implementation, app w
 - No production code change was warranted. This establishes the adapter contract with a controlled file handle; it is not represented as a native Android provider instrumentation test.
 
 **Mandatory stop:** Do not begin CI-003 or native Android emulator work automatically. Report the next single item and wait for the Owner to continue.
+
+
+## 18. CI-003 investigation closed — 2026-11-29
+
+CI-003 asked whether the Android document adapter reads selected bytes locally without crossing the network boundary. The implementation inspection found no product defect: `readBytes()` reads the selected document handle via `arrayBuffer()` only on explicit invocation, and the app's selection handler does not initiate that read.
+
+The test `reads selected bytes locally without initiating a network request` was strengthened to assert that no read occurs during selection, the global `fetch` mock receives no calls before or after `readBytes()`, the returned bytes equal `[1, 2, 3]`, and the handle's `arrayBuffer()` is called exactly once. The standalone runner correction previously verified during CI-002 was applied to this branch.
+
+Verification run [46301150288](https://github.com/REMAREMA6/zero-deck/actions/runs/46301150288) completed successfully. The exact selected assertion passed (1 passed, 6 skipped; zero failures), and artifact `zerodeck-46301150288-1-evidence` uploaded successfully. No production code was changed.
+
+Scope limitation: this is a mocked adapter-level test. It does not constitute native Android document-provider instrumentation and its `fetch` assertion does not establish that no other possible network mechanism exists elsewhere in the application.
+
+**Mandatory stop:** CI-003 is closed. CI-004 is the next standalone investigation. Do not begin it until the Owner is told the next item and authorizes continuation.
