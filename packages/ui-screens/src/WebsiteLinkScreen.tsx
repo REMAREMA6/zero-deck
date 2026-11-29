@@ -34,7 +34,12 @@ type Props = {
   onOpenAccount?: () => void;
 };
 
-export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl = '', onOpenAccount }: Props) {
+export default function WebsiteLinkScreen({
+  onBackHome,
+  onCheckLink,
+  initialUrl = '',
+  onOpenAccount,
+}: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
   const [url, setUrl] = useState(initialUrl);
