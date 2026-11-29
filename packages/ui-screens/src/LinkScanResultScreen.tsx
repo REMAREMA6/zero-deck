@@ -41,7 +41,7 @@ type Props = {
   explanation?: string;
   onBackHome?: () => void;
   onCheckAnotherLink?: () => void;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (() => void) | undefined;
 };
 
 export default function LinkScanResultScreen({
