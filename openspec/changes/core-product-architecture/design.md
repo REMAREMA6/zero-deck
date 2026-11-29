@@ -43,7 +43,7 @@ The current upstream consultation record is [ZD-WF-DEC-2026-11-29-03](../../../d
 - Selecting a production malware engine, threat-intelligence feed, URL reputation provider, billing provider, or email delivery provider in this change.
 - Introducing cloud file analysis, remote quarantine, arbitrary URL fetching, crawling, or unapproved redirect following.
 - Building an admin portal, device privacy audit, scan-history feature, browser extension, automatic/background protection, or IP investigation.
-- Defining legal conclusions, numeric abuse limits, retention durations, SLOs, RTO/RPO, or provider spend ceilings without evidence and required owner/specialist approval.
+- Defining legal conclusions, numeric abuse limits, unresolved quarantine-retention durations, SLOs, RTO/RPO, or provider spend ceilings without evidence and required owner/specialist approval.
 - Deploying to Neon or Vercel during the core build.
 - Rebuilding the existing interface from scratch or implementing all 17/18 reference screens as though they were all in the approved MVP.
 - Selecting a production malware engine, threat-intelligence feed, URL provider, billing provider, production hosting target or cryptographic quarantine policy without the required evidence and approval.
