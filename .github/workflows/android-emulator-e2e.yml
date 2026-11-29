@@ -74,9 +74,11 @@ jobs:
         run: |
           pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
           cd apps/android/android
+          build_succeeded=false
           for attempt in 1 2 3; do
             if ./gradlew assembleRelease --no-daemon --refresh-dependencies --stacktrace; then
-              exit 0
+              build_succeeded=true
+              break
             fi
             if [ "$attempt" -eq 3 ]; then
               echo "Gradle release build failed after 3 attempts." >&2
@@ -85,6 +87,7 @@ jobs:
             echo "Gradle dependency/build attempt $attempt failed; retrying after 20 seconds." >&2
             sleep 20
           done
+          test "$build_succeeded" = true
           cp app/build/outputs/apk/release/app-release.apk /tmp/zerodeck-product-release.apk
           mkdir -p ../e2e/artifacts
           cp /tmp/zerodeck-product-release.apk ../e2e/artifacts/zerodeck-product-release.apk
@@ -95,7 +98,8 @@ jobs:
         run: |
           pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
           cd apps/android/android
-          ./gradlew assembleRelease --no-daemon
+          mkdir -p ../e2e/artifacts
+          ./gradlew assembleRelease --no-daemon --refresh-dependencies --stacktrace
           cp app/build/outputs/apk/release/app-release.apk /tmp/zerodeck-ui-e2e-release.apk
           cp /tmp/zerodeck-ui-e2e-release.apk ../e2e/artifacts/zerodeck-native-e2e-release.apk
 
