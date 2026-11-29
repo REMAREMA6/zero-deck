@@ -14,33 +14,34 @@
 - **Partial** means some implementation or tests exist, but at least one material acceptance criterion or verification item remains.
 - **Blocked** means progress depends on an unresolved owner/security/platform/provider decision. Safe preparatory work may still proceed.
 - **Not started** means no meaningful implementation/evidence has been verified yet.
-- All 51 numbered outcomes in the Architect's plan are tracked as Developer work. The first five are included; they are not excluded as Architect-only references.
+- All 53 numbered outcomes in the revised Architect's plan are tracked as Developer work. The first six are included; they are not excluded as Architect-only references.
 
 ## Current reconciliation
 
-These counts cover **all 51 numbered Architect outcomes (1.1–7.7)**. They are Developer's independent assessment of implementation evidence, not a transcription of the Architect's checkbox state.
+These counts cover **all 53 numbered Architect outcomes (1.1–7.7 plus 1.6 and 2.7)**. They are the Developer's independent assessment of implementation evidence, not a transcription of the Architect's checkbox state.
 
 | Status | Count |
 |---|---:|
-| Done | 14 |
+| Done | 15 |
 | Partial | 14 |
 | Blocked | 4 |
-| Not started | 19 |
-| **Total Architect outcomes tracked** | **51** |
+| Not started | 20 |
+| **Total Architect outcomes tracked** | **53** |
 
-**Important:** Fourteen outcomes currently meet the Done definition: 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2 and 4.4. Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. The 51 are all Architect-defined implementation outcomes; none are excluded from Developer tracking.
+**Important:** Fifteen outcomes currently meet the Done definition: 1.6, 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2 and 4.4. Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. All 53 are Architect-defined implementation outcomes; none are excluded from Developer tracking.
 
 ## Section 1 — Architecture baseline and requirement authority
 
-These are the first five of the 51 Architect-defined outcomes. The Architect's source document remains untouched. Existing architecture artifacts provide partial evidence, but the Developer must verify traceability, convert relevant decisions into implementation constraints and record its own evidence.
+These are the first six of the 53 Architect-defined outcomes. The Architect's source document remains untouched. The Developer verifies traceability, consumes inherited decisions and records its own evidence.
 
 | ID | Outcome | Status | Implementation / verification evidence and remaining work |
 |---|---|---|---|
 | 1.1 | Requirement-authority and traceability matrix across five contracts | **Partial** | Architecture traceability artifacts exist under `openspec/` and product-management contracts. Developer still needs to verify every requirement maps to a module/work package/test or is explicitly unresolved/out of scope, and link that evidence in the Developer workspace. |
-| 1.2 | Reconcile Phase 9 dispositions with open-decision register | **Partial** | Phase 9 disposition and architecture decision/open-question records exist. Developer must verify all 15 resolved and 49 deferred questions have consistent authority, owner/stage and release gates, without inventing values. |
+| 1.2 | Reconcile Phase 9 dispositions with open-decision register | **Partial** | Phase 9 baseline was 15 resolved and 49 deferred; later Owner policy supersedes `ZD-Q-AUTH-012` for account deletion, leaving 48 questions open. Verify current authority, owner/stage and release gates; quarantine retention remains open. |
 | 1.3 | Architecture decision log with alternatives and evidence | **Partial** | Architecture decision log and handoff artifacts exist. Developer must verify the decisions relevant to implementation cite authority, alternatives and limitations, and preserve unresolved decisions as blockers. |
 | 1.4 | Supported-platform investigation plan and reproducible experiments | **Not started** | No Developer-owned experiment plan/evidence records verified for file access, permissions, quarantine, key protection, cancellation and storage persistence on Web and Android. |
-| 1.5 | Product Owner review and disposition of architecture conflicts | **Not started** | No explicit recorded Product Owner review/disposition verified in the Developer workspace. Do not infer approval from implementation authorization. |
+| 1.5 | Product Owner review and disposition of architecture conflicts | **Not started** | The Owner directed the architecture update and Developer resumption, but the revised architecture has not yet received an explicit approval/review disposition. Do not infer architecture approval from the instruction to update it. |
+| 1.6 | Upstream workspace/decision inheritance and existing implementation reconciliation | **Done** | Consulted RE Software Rules and interface source review; PM five contracts, owner decisions, platform/integration assessment, Phase 9 registers and architecture handoff; updated Architect design/tasks/traceability/decision/open-question/handoff; reviewed current code/CI and owner-supplied UI source. Corrected this plan, technical decisions and repository baseline. Evidence: `developer-workspace/reports/2026-11-29-architecture-reconciliation.md`; preserved source manifest confirms 51 exact Git blob matches. |
 
 ## Section 2 — Core repository and backend foundation
 
@@ -52,6 +53,7 @@ These are the first five of the 51 Architect-defined outcomes. The Architect's s
 | 2.4 | Repeatable GitHub Actions CI with real PostgreSQL | **Done** | `.github/workflows/core-ci.yml` completed a clean end-to-end run [46145316979](https://github.com/REMAREMA6/zero-deck/actions/runs/46145316979): frozen dependency install, formatting, typecheck, unit tests, PostgreSQL 17 integration tests and API/Web/Android builds all passed. The URL-check test fixture now uses an idempotent feature-control upsert. |
 | 2.5 | Deterministic adapters and fixtures for external boundaries | **Partial** | Fake email delivery and injected URL-check provider/test doubles exist. Full deterministic adapters/fixtures for every external boundary and proof of no live calls remain. |
 | 2.6 | Module contracts, CI-based development and environment documentation | **Partial** | Workspace README, Developer execution plan and migration notes exist. Reproducible module/API/environment documentation and independent handover validation remain. |
+| 2.7 | Integrate existing owner-supplied interface screens into Web and Android | **Not started** | 51 source files are preserved at `developer-workspace/reference-interface/lordwhitefire-Zerodek/` and verified SHA-identical to the pinned owner repository. Current `apps/web` and `apps/android` shells do not yet integrate these screens. Reuse SCR-02–SCR-09; replace demo behaviour with real state/truthful unavailable states. |
 
 ## Section 3 — Identity and authorization
 
