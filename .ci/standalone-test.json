@@ -1,10 +1,10 @@
 {
-  "id": "CI-022",
-  "purpose": "verification",
-  "question": "Does the approved account-deletion policy schedule personal-data deletion 30 days after request and retain minimal audit evidence for 12 calendar months after deletion?",
+  "id": "CI-023",
+  "purpose": "boundary",
+  "question": "Does the approved account-deletion policy clamp month-end calendar retention dates instead of overflowing into the following month?",
   "package": "@zerodeck/api",
   "file": "test/account-deletion-policy.test.ts",
-  "testName": "deletes personal data 30 days after request and retains minimal audit evidence for 12 calendar months after deletion",
-  "expectedObservation": "For the fixed request timestamp, deletion is due exactly 30 days later; audit retention is exactly 12 calendar months after deletion; purpose and reason identify the approved account-deletion audit.",
+  "testName": "clamps month-end retention dates instead of overflowing into the following month",
+  "expectedObservation": "For a 2026-01-29 request, the 30-day deletion date is 2026-02-28 and the 12-calendar-month audit retention date is 2027-02-28, both at 00:00 UTC; no March overflow occurs.",
   "runner": "vitest"
 }
