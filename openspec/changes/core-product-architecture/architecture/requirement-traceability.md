@@ -86,7 +86,7 @@ The following eight decisions are owner-approved; they do not approve unrelated 
 - Website/link checking: `ZD-Q-WEB-001`, `002`, `004`, `006`, `013`, `014`, `017`, `018`.
 - Cross-cutting: `ZD-Q-SYS-003`, `014`, `016`.
 
-**Deferred (49):** see [open-decision-register.md](open-decision-register.md) for all IDs, next-stage owners and release gates.
+**Deferred at the Phase 9 baseline (49):** one later Owner decision supersedes `ZD-Q-AUTH-012` for the initial account-deletion schedule. The remaining 48 questions are still open; see [open-decision-register.md](open-decision-register.md) for current IDs, next-stage owners and release gates.
 
 ## Out-of-scope and non-adopted material
 
