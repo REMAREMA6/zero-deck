@@ -200,3 +200,30 @@ The Architect hands the Developer an outcome-level plan with clear goals and acc
 If the outcome-level plan is not sufficiently clear to decompose safely, the Developer raises a focused clarification or architectural decision request. It does not silently reinterpret the goal.
 
 This role boundary supersedes any earlier wording in this agreement or other project planning records that could imply that the Architect owns detailed task breakdown.
+
+## 15. Shared Software Rules consultation, classification and discussion
+
+This section records the Product Owner's decision [ZD-WF-DEC-2026-11-29-04](../developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md) and applies across all role handoffs.
+
+### Complete collection is mandatory context
+
+Reverse Engineering, Product Management, OpenSpec Architecture and Development must consult the complete current `software-rules/` collection before relevant work, regardless of who authored each record. The requirement is not limited to Reverse Engineering-authored rules. Each role considers relevant records with their actual target, provenance, evidence, authority, maturity and limitations.
+
+### Two different rule purposes
+
+- **Rules of the software / target-software rules** describe what a named reference product or ZeroDeck itself actually does, supported by source/runtime evidence. They are essential for replication, comparison and debugging.
+- **Rules used to build the software / construction-context rules** describe Product Manager proposals and inferences, Product Owner decisions, architecture and engineering choices, platform constraints and workflow decisions used to shape or constrain ZeroDeck. They help explain the product's construction and guide future work/debugging, but they do not prove actual runtime behaviour.
+
+Both are important. Keep them distinct in documentation and reasoning. A rule about a reference target is not automatically a ZeroDeck requirement; a construction decision is not an observation of implemented behaviour.
+
+### Rules can be challenged through discussion
+
+Software Rules are mandatory context for consideration, not immutable law. An agent that believes a rule is wrong, unsuitable, outdated or conflicting must present the affected rule, evidence, impact and alternatives for discussion with the Product Owner. It must not silently ignore, bypass, rewrite or independently override the rule. Once the Owner authorizes a change, record a new/superseding decision, preserve the previous record and update affected architecture, requirements, tasks and implementation.
+
+### Architect and Developer sequence
+
+The Architect must inspect the full applicable Software Rules collection and the actual Developer implementation, tests, CI evidence, reports and trackers. Architecture must represent intended design, verified work already implemented and remaining work. The Architect updates existing outcome-level tasks, closes only verified completed outcomes, and adds or revises tasks where genuine gaps or changed acceptance criteria exist.
+
+After the Architect's handoff, the Developer inspects the updated plan, performs its own small-task decomposition, implements and verifies exactly one task in that execution cycle, updates its tracker/evidence, then stops and reports before starting another task.
+
+Agent names represent sequential roles and instructions, not a requirement for separate underlying models or people. The same model may perform the roles sequentially while preserving their distinct responsibilities and handoffs.
