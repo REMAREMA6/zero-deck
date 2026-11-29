@@ -1,0 +1,10 @@
+{
+  "id": "CI-008",
+  "branch": "ci/standalone/round-001/ci-008-secure-store-cycle",
+  "purpose": "verification",
+  "question": "Does the secure session storage adapter write, read, and clear an opaque credential through its adapter boundary?",
+  "package": "@zerodeck/android",
+  "file": "test/session-storage.test.ts",
+  "testName": "writes, reads and clears an opaque session credential",
+  "expectedObservation": "The opaque token is persisted under SESSION_STORAGE_KEY, read back unchanged, and absent after clear."
+}
