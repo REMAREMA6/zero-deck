@@ -57,7 +57,7 @@ export default function QuarantineScreen({
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 950;
-  const [files, setFiles] = useState(INITIAL_FILES);
+  const [files] = useState(INITIAL_FILES);
   const [search, setSearch] = useState('');
   const [menuFor, setMenuFor] = useState<string | null>(null);
 
