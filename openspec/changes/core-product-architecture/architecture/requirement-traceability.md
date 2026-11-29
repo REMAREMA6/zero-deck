@@ -13,6 +13,30 @@ This matrix maps the five canonical contracts to architecture responsibilities a
 3. Every contract's own requirement-status/evidence labels remain controlling. A PM-proposed requirement is not upgraded to owner-approved merely because it appears in a canonical contract.
 4. Product-material requirements are adopted only to the extent Phase 9 records their adoption. Prior-art and platform/provider evidence can inform mechanisms but does not automatically become ZeroDeck policy.
 5. Unknown, unavailable, unobserved or conflicting properties remain explicit unknowns until supported by evidence or owner decision.
+6. PM stack recommendations and owner-directed technical preferences must be inspected and carried forward; "not final" does not mean "irrelevant" or "no guidance exists". The Architect must adopt, reject with reasons or return a conflict for owner review.
+7. The existing owner-supplied UI source is a direct implementation/design input. The UI-SRC rules are supplementary source evidence, not a prerequisite to invent or recreate the interface.
+
+## Inherited technical stack and existing interface source
+
+### Product Management platform/integration baseline
+
+The Architect has consumed `product-management/2026-11-27/10-PLATFORM-INTEGRATION-ARCHITECTURE.md`, the PM tracker, the Phase 9 owner decisions and the PM architecture handoff. The inherited baseline is:
+- Android: Expo + React Native + TypeScript.
+- Web: separate React/Next.js + TypeScript.
+- Shared: TypeScript domain types, API contracts, validation and non-platform business rules where useful.
+- Backend/authentication: first-party ZeroDeck backend and first-party authentication, using mature security/protocol libraries.
+- Database: PostgreSQL for core development/CI; Neon is the preferred managed PostgreSQL service for the later integration stage.
+- No cloud quarantine bucket or nonessential hosted service by default; Sanity, Cloudinary, billing-provider selection and production hosting remain deferred.
+
+The PM assessment labels the client stack as a leading recommendation, not a final approved implementation architecture. The Owner's 2026-11-29 direction requires the Architect to carry it forward as the architecture baseline. The current Developer implementation's Node.js 24 + Fastify backend is a Developer implementation choice within the first-party backend boundary; it is not a PM-selected framework or a new owner decision.
+
+### Owner-supplied interface baseline
+
+The owner-supplied source is pinned at `lordwhitefire/Zerodek@86908bff1aa1bbf85a231ba0d47b8fe9fff148c6` and preserved under `developer-workspace/reference-interface/lordwhitefire-Zerodek/`. The source contains Expo/React Native screens and a Next.js preview layer. The exact copied text files have matching Git blob identifiers.
+
+Use SCR-02–SCR-09 as the interface starting point for the three approved MVP capabilities. SCR-01 Welcome is an entry-screen reference whose exact MVP inclusion is not established. The current implementation must preserve the existing visual structure and interaction patterns while replacing sample data, fake progress and demo actions with real application state or truthful unavailable states.
+
+The existing `UI-SRC-001..011` rules describe source-level patterns and limitations. They do not prove runtime behaviour. No new unrelated-software reverse engineering or additional UI rule extraction is required before reusing the existing screen code. Runtime verification of the actual ZeroDeck UI remains a Developer responsibility.
 
 ## Contract mapping
 
@@ -37,7 +61,7 @@ The exact acceptance criterion text and per-requirement authority label remain i
 - MVP-02 quarantine requires explicit user confirmation. Automatic quarantine is not enabled. Ask before attempting to remove the original. Do not promise secure/forensic erasure. Quarantine contents and keys are excluded from backend backup by default.
 - MVP-03 accepts HTTP/HTTPS only, uses a provider lookup boundary rather than destination fetching/crawling, does not follow arbitrary destination redirects, requires disclosure/consent before provider disclosure, and does not persist raw URLs/results by default.
 - Ordinary diagnostics exclude passwords, secrets, file contents and sensitive URL components.
-- Account deletion disables access and revokes sessions immediately; personal data follows a documented schedule and retained records require a justified purpose, reason and period.
+- Account deletion disables access and revokes sessions immediately; personal account data is deleted 30 days after the confirmed request; only the minimal deletion security/audit record is retained for 12 calendar months after personal-data deletion and then purged by the daily 02:00 UTC worker. This is the owner-approved account policy, not a quarantine-retention policy. Applicable-market legal review remains a production gate.
 
 ## Authentication decision trace
 
@@ -70,7 +94,8 @@ The following eight decisions are owner-approved; they do not approve unrelated 
 - Do not add standalone account/admin portal, scan history, automatic/background protection, browser extension, device privacy audit, threat-indicator administration, help CMS or health/audit dashboard without separate owner approval.
 - Authentication candidate additions ZD-AUTH-022–024 and the separate Behaviour facet-reference amendment are not approved by the eight authentication decisions.
 - Requirements in `WEBSITE-LINK-CHECKING.md` marked PM-proposed are not blanket owner-approved. Only the exact Phase 9 adopted/resolved decisions and explicit owner rules may be treated as owner policy.
-- No production malware engine, threat-intelligence source, URL provider, billing provider, email provider, cryptographic algorithm, framework, ORM, hosting topology or numeric resource threshold is selected by this matrix.
+- No production malware engine, threat-intelligence source, URL provider, billing provider, email provider, quarantine cryptographic policy, ORM, production hosting topology or numeric resource threshold is selected by this matrix.
+- The client stack baseline is inherited as described above. Backend runtime/framework and supporting packages remain Developer implementation choices where upstream material leaves them open; the current implementation uses Node.js 24 and Fastify. Hosting remains open, and Neon is deferred to the later integration stage.
 
 ## Change control
 
