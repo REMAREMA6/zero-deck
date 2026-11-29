@@ -2,7 +2,7 @@ name: Read OpenSpec architecture artifact instructions
 
 on:
   push:
-    branches: [automation/openspec-bootstrap]
+    branches: [main]
     paths: [.github/workflows/openspec-architecture-instructions.yml]
   workflow_dispatch:
 
