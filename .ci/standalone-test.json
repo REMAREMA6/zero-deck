@@ -1,0 +1,10 @@
+{
+  "id": "CI-001-RUNNER-VERIFY",
+  "branch": "ci/standalone/runner-fix/ci-001-picker-cancelled",
+  "purpose": "verification",
+  "question": "Does the corrected standalone CI runner isolate the selected picker-cancellation assertion and preserve a valid evidence artifact?",
+  "package": "@zerodeck/android",
+  "file": "test/file-selection.test.ts",
+  "testName": "treats picker cancellation as no selection",
+  "expectedObservation": "Exactly one selected assertion is reported as passed; skipped sibling tests do not cause an isolation error; evidence artifact uploads successfully."
+}
