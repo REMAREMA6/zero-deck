@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-014",
+  "branch": "ci/standalone/round-002c/web-quarantine-unavailable",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "What does the running UI show when quarantine data is unavailable and a user opens list/details?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "quarantine list and details show unavailable states without invented records",
+  "expectedObservation": "The UI reports quarantine unavailable, shows no invented items, and displays truthful unavailable details with route/DOM/visibility evidence."
+}
