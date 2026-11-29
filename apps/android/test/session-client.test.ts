@@ -184,4 +184,44 @@ describe('Android session rotation client', () => {
     expect(storage.clear).not.toHaveBeenCalled();
   });
 
+  it('restores a valid server-authoritative session profile', async () => {
+    const { storage } = createStorage();
+    const profile = {
+      accountId: 'account-1',
+      sessionId: 'session-1',
+      email: 'person@example.test',
+      emailVerified: true,
+    };
+
+    await expect(
+      restoreSessionProfile(
+        'https://api.example.test/',
+        'valid-token',
+        storage,
+        vi.fn(async (url, init) => {
+          expect(url).toBe('https://api.example.test/v1/session');
+          expect(new Headers(init?.headers).get('authorization')).toBe('Bearer valid-token');
+          return new Response(JSON.stringify(profile), { status: 200 });
+        }),
+      ),
+    ).resolves.toEqual(profile);
+  });
+
+  it('does not clear a possibly valid credential when rotation is temporarily unavailable', async () => {
+    const { storage, values } = createStorage();
+    values.set('session', 'possibly-valid-token');
+
+    await expect(
+      rotateSessionCredential(
+        'https://api.example.test',
+        'possibly-valid-token',
+        storage,
+        vi.fn(async () => new Response(null, { status: 503 })),
+      ),
+    ).rejects.toMatchObject({ reason: 'unavailable' });
+
+    expect(values.get('session')).toBe('possibly-valid-token');
+    expect(storage.clear).not.toHaveBeenCalled();
+  });
+
 });
