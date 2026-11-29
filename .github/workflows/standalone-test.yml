@@ -60,6 +60,7 @@ jobs:
             'TEST_NAME=' + manifest.testName,
             'TEST_QUESTION=' + manifest.question,
             'TEST_EXPECTED_OBSERVATION=' + manifest.expectedObservation,
+            'TEST_REQUIRES_DATABASE=' + String(manifest.requiresDatabase === true),
           ].join('\n') + '\n');
           console.log(JSON.stringify(manifest, null, 2));
           NODE
@@ -74,6 +75,25 @@ jobs:
           test -f packages/contracts/dist/index.js
           test -f packages/domain/dist/index.js
           pnpm --filter "$TEST_PACKAGE" build
+
+      - name: Start isolated PostgreSQL for this integration test
+        if: env.TEST_REQUIRES_DATABASE == 'true'
+        shell: bash
+        run: |
+          docker run --detach --name zerodeck-standalone-postgres \
+            --env POSTGRES_DB=zerodeck_test \
+            --env POSTGRES_USER=zerodeck \
+            --env POSTGRES_PASSWORD=zerodeck_ci_only \
+            --publish 5432:5432 postgres:17
+          for attempt in $(seq 1 60); do
+            if docker exec zerodeck-standalone-postgres pg_isready -U zerodeck -d zerodeck_test; then
+              break
+            fi
+            sleep 1
+          done
+          docker exec zerodeck-standalone-postgres pg_isready -U zerodeck -d zerodeck_test
+          echo 'DATABASE_URL=postgresql://zerodeck:zerodeck_ci_only@localhost:5432/zerodeck_test' >> "$GITHUB_ENV"
+          echo 'NODE_ENV=test' >> "$GITHUB_ENV"
 
       - name: Execute exactly the selected test case
         shell: bash
