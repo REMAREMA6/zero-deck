@@ -130,11 +130,21 @@ export default function SecurityScannerScanProgressScreen({
               <View style={s.track}>
                 <View style={[s.fill, { width: `${progress}%` }]} />
               </View>
-              <Pressable onPress={onCancel} style={s.cancelButton}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Back to file selection"
+                onPress={onCancel}
+                style={s.cancelButton}
+              >
                 <Text style={s.cancelText}>Back to file selection</Text>
               </Pressable>
               {!!onShowResult && (
-                <Pressable onPress={onShowResult} style={[s.cancelButton, { marginTop: 12 }]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="View analysis status"
+                  onPress={onShowResult}
+                  style={[s.cancelButton, { marginTop: 12 }]}
+                >
                   <Text style={s.cancelText}>View analysis status</Text>
                 </Pressable>
               )}
