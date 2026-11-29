@@ -169,6 +169,41 @@ test.afterEach(async ({ page }, testInfo) => {
               : null,
         };
       });
+      const overflowCandidates = Array.from(document.querySelectorAll('body *'))
+        .map((node) => {
+          const element = node as HTMLElement;
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          const ancestors: Array<Record<string, unknown>> = [];
+          let parent = element.parentElement;
+          while (parent && ancestors.length < 7) {
+            const parentRect = parent.getBoundingClientRect();
+            const parentStyle = getComputedStyle(parent);
+            ancestors.push({
+              tag: parent.tagName.toLowerCase(),
+              id: parent.id || null,
+              className: typeof parent.className === 'string' ? parent.className.slice(0, 240) : '',
+              bounds: { x: parentRect.x, y: parentRect.y, width: parentRect.width, height: parentRect.height, right: parentRect.right },
+              clientWidth: parent.clientWidth,
+              scrollWidth: parent.scrollWidth,
+              overflowX: parentStyle.overflowX,
+            });
+            parent = parent.parentElement;
+          }
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || null,
+            className: typeof element.className === 'string' ? element.className.slice(0, 240) : '',
+            text: (element.innerText || element.textContent || '').trim().slice(0, 160),
+            bounds: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, right: rect.right },
+            clientWidth: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            overflowX: style.overflowX,
+            ancestors,
+          };
+        })
+        .filter((item) => item.bounds.x < -1 || item.bounds.right > window.innerWidth + 1 || item.scrollWidth > item.clientWidth + 1)
+        .slice(0, 60);
       return {
         url: location.href,
         title: document.title,
@@ -183,6 +218,7 @@ test.afterEach(async ({ page }, testInfo) => {
         bodyText: (document.body?.innerText || '').slice(0, 12000),
         domSnapshot: (document.body?.innerHTML || '').slice(0, 60000),
         interactiveElements: interactive,
+        overflowCandidates,
         eventTrace:
           (window as Window & { __zdRuntimeEvidence?: Array<Record<string, unknown>> })
             .__zdRuntimeEvidence ?? [],
