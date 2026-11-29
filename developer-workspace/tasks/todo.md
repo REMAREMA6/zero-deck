@@ -290,7 +290,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### B8. Authentication/authorization abuse and cross-platform security verification
 
-**Status: Implementation and focused tests added on `main`; full Core CI verification pending.** This slice closes the 3.9 verification gaps without inventing security thresholds or weakening the server-authoritative identity model.
+**Status: Complete — implementation and focused tests passed full Core CI run [46225238669](https://github.com/REMAREMA6/zero-deck/actions/runs/46225238669) on `main` at commit `2148c4ba1b335b01eaa1f2f1af3c548309fce332`.** This slice closes the 3.9 verification gaps without inventing security thresholds or weakening the server-authoritative identity model.
 
 **Abuse and security cases**
 - [x] Account enumeration: registration duplicates return the same generic acceptance response; unknown-account and wrong-password sign-in return the same status and response body.
@@ -310,7 +310,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 - No login/recovery rate limit, lockout count, abuse-scoring threshold, resend cadence, or alert threshold has been selected without Product Owner/security approval. Existing challenge lifetimes remain explicit injected configuration; no production default is invented.
 - The tests verify fail-closed behavior and credential boundaries, not a production abuse-detection service. These numeric policy choices remain an explicit owner/security disposition before production reliance; they must not be silently inferred from test fixtures.
 
-**Verification command:** full GitHub Actions Core CI (formatting, typecheck, unit tests, PostgreSQL integration tests, and API/Web/Android builds). Record the successful run here before marking Architect outcome 3.9 Done.
+**Verification:** full GitHub Actions Core CI [46225238669](https://github.com/REMAREMA6/zero-deck/actions/runs/46225238669) passed formatting, typecheck, unit tests, PostgreSQL integration tests and API/Web/Android builds. The run includes the new API/Web/Android tests and passed against the CI PostgreSQL 17 service.
 
 ### C1. File access and capability adapters
 
