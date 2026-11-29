@@ -297,20 +297,20 @@ export default function LinkScanResultScreen({
 
               <View style={[s.actions, !desktop && s.actionsMobile]}>
                 <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Check another link"
-              style={s.primaryButton}
-              onPress={onCheckAnotherLink}
-            >
+                  accessibilityRole="button"
+                  accessibilityLabel="Check another link"
+                  style={s.primaryButton}
+                  onPress={onCheckAnotherLink}
+                >
                   <Feather name="rotate-cw" size={17} color={C.white} />
                   <Text style={s.primaryButtonText}>Check another link</Text>
                 </Pressable>
                 <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back to dashboard"
-              style={s.secondaryButton}
-              onPress={onBackHome}
-            >
+                  accessibilityRole="button"
+                  accessibilityLabel="Back to dashboard"
+                  style={s.secondaryButton}
+                  onPress={onBackHome}
+                >
                   <Feather name="home" size={17} color={C.blue} />
                   <Text style={s.secondaryButtonText}>Back to Home</Text>
                 </Pressable>
