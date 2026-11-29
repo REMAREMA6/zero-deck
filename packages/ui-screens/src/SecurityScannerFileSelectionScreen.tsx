@@ -263,6 +263,8 @@ export default function SecurityScannerFileSelectionScreen({
 
               <View style={s.actions}>
                 <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Continue to analysis status"
                   style={[s.scanButton, !deviceFile && { opacity: 0.55 }]}
                   disabled={!deviceFile}
                   onPress={() =>
@@ -274,11 +276,21 @@ export default function SecurityScannerFileSelectionScreen({
                   <Text style={s.scanText}>Continue to analysis status</Text>
                   <Feather name="arrow-right" size={19} color={C.white} />
                 </Pressable>
-                <Pressable style={s.browseButton} onPress={browse}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Browse device"
+                  style={s.browseButton}
+                  onPress={browse}
+                >
                   <Feather name="folder" size={17} color={C.blue} />
                   <Text style={s.browseText}>Browse device</Text>
                 </Pressable>
-                <Pressable style={s.cancelButton} onPress={() => navigate('Home')}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Cancel"
+                  style={s.cancelButton}
+                  onPress={() => navigate('Home')}
+                >
                   <Text style={s.cancelText}>Cancel</Text>
                 </Pressable>
               </View>
