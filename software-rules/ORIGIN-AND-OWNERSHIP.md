@@ -1,0 +1,118 @@
+# Software Rules — Origin, Ownership and Target Register
+
+**Status:** Active provenance register  
+**Decision:** [ZD-WF-DEC-2026-11-29-01](../developer-workspace/decisions/2026-11-29-software-rules-provenance-and-agent-ownership.md)  
+**Purpose:** Make the creator, target, evidence type, source and intended use of every existing rule group explicit.
+
+## 1. The three things this directory must never conflate
+
+1. **Reference-software behaviour:** what another, named software actually does, as supported by source inspection or runtime evidence.
+2. **Product Manager inference/planning:** what the Product Manager Agent researched, inferred, proposed or planned that ZeroDeck should do.
+3. **ZeroDeck implementation behaviour:** what the actual ZeroDeck application does, captured from its own runtime or source code after implementation.
+
+The first two are inputs used to build ZeroDeck. They are not rules of the ZeroDeck implementation. The third category is the one that describes ZeroDeck itself.
+
+## 2. Reverse Engineering Agent — source-code rule groups
+
+These records are extracted from inspected source code. Their target is the named reference project, not ZeroDeck.
+
+| Rule IDs | Count | Reference target | Existing source/provenance | Classification |
+|---|---:|---|---|---|
+| `HYP-FILE-001..011` | 11 | MaintainTeam/Hypatia | Repository `https://github.com/MaintainTeam/Hypatia`, revision `c0f98977be935e58849726313635a2459cac3892`; inspected file paths, blob SHAs and code locations are in Phase 4 §2–3. | Reference Software Source Code Rules |
+| `HYP-DB-001..010` | 10 | MaintainTeam/Hypatia | Same pinned repository/revision; `Database.kt` and `GPGDetachedSignatureVerifier.java` source locations are recorded in Phase 4. | Reference Software Source Code Rules |
+| `HYP-GEN-001..010` | 10 | MaintainTeam/HypatiaDatabases | Repository `https://github.com/MaintainTeam/HypatiaDatabases`, revision `3c35f52e1a847caed46d8e1ad34968bfa3c8b10a`; README, `App.java`, workflow and script blob SHAs/locations are in Phase 4 §2–3. | Reference Software Source Code Rules |
+| `UI-SRC-001..011` | 11 | `lordwhitefire/Zerodek` UI source in the owner's fork | Repository `https://github.com/lordwhitefire/Zerodek`, revision `86908bff1aa1bbf85a231ba0d47b8fe9fff148c6`; inspected source paths and blob SHAs are listed in [UI source-derived rules](../re/zerodek-product-re/2026-11-27/UI-SOURCE-DERIVED-RULES.md). | Reference Software Source Code Rules |
+
+**Important UI target distinction:** the `lordwhitefire/Zerodek` repository is a reference/fork containing product-intent UI source. The actual ZeroDeck product repository is `REMAREMA6/zero-deck`. UI-SRC rules describe the inspected reference UI source; they are not proof of ZeroDeck's runtime behaviour or a requirement to copy every implementation detail.
+
+**Count:** 42 source-code-derived rule records are explicitly identified above (31 Hypatia/HypatiaDatabases and 11 UI source rules).
+
+## 3. Reverse Engineering Agent — reference runtime/build/test evidence
+
+These records report executions or test/build outcomes from reference projects. They are runtime evidence about those reference projects; they are not ZeroDeck runtime observations.
+
+| Evidence IDs | Target | Existing source/provenance | Classification and limit |
+|---|---|---|---|
+| `RT-HYP-001`, `RT-HYP-002` | MaintainTeam/Hypatia | [Phase 7 runtime observation map](../re/zerodek-product-re/2026-11-27/PHASE-7-RUNTIME-OBSERVATION-MAP.md); pinned revision `c0f98977be935e58849726313635a2459cac3892`. | Reference-project build/CI evidence. Does not establish ZeroDeck runtime behaviour or detailed scanner behaviour beyond what the recorded logs support. |
+| `RT-HDB-001..005` | MaintainTeam/HypatiaDatabases | Same Phase 7 map; pinned revision `3c35f52e1a847caed46d8e1ad34968bfa3c8b10a`. | Reference-project generator execution, feed/fixture processing, artifact generation/publication and failure evidence. |
+| `RT-CLAM-001..003` | Cisco-Talos/ClamAV | Same Phase 7 map; pinned revision `cad7b18a3e6505195fe08db1412449a18fc9f012`. | Reference-project build/test and example-case evidence. Not ZeroDeck execution or a selected dependency. |
+
+The authoritative details, run identifiers, workflow commits, test counts, skipped paths and limitations remain in the Phase 7 reports. Do not summarize a successful upstream build/test as proof of detection efficacy or ZeroDeck conformance.
+
+## 4. Reverse Engineering Agent — documentation-derived constraints
+
+These are not source-code rules and not runtime observations. They are constraints/contracts extracted from official documentation.
+
+| IDs | Document/target | Source already recorded | Classification |
+|---|---|---|---|
+| `DOC-01` | Android storage and Storage Access Framework | Official pages `https://developer.android.com/training/data-storage` and `https://developer.android.com/guide/topics/providers/document-provider`; accessed 2026-11-27; sections listed in Phase 4 §2. | Reference Documentation-Derived Constraints |
+| `DOC-02` | Android Keystore | Official page `https://developer.android.com/privacy-and-security/keystore`; accessed 2026-11-27; sections listed in Phase 4 §2. | Reference Documentation-Derived Constraints |
+| `DOC-03` | Google Web Risk Lookup API | Official Lookup, REST, ThreatType, caching and pricing pages; URLs and access date 2026-11-27 listed in Phase 4 §2. | Reference Documentation-Derived Constraints |
+
+These records constrain or inform possible designs. They do not establish which platform/provider ZeroDeck has selected or what ZeroDeck currently implements.
+
+## 5. Product Manager Agent — inferred/planned product material
+
+The following 27 statements were produced as Product Manager Agent product material. They are product research, synthesis, inference and workflow planning, not rules extracted from a software runtime or software source code.
+
+| Rule IDs | Count | Intended product area | Existing source | Classification |
+|---|---:|---|---|---|
+| `PM-FILE-001..008` | 8 | Manual file analysis | `lordwhitefire/Zerodek/upload/android_security_scanner_product_decisions.txt`, revision `86908bff1aa1bbf85a231ba0d47b8fe9fff148c6`, blob `c0b247ab3ba990890f5ebce2e161fed08fc801f3`; source is labelled working draft. | Product Manager Agent inferred/planned product material |
+| `PM-QUAR-001..013` | 13 | Quarantine and file disposition | Same working-draft product-decision document. | Product Manager Agent inferred/planned product material |
+| `PM-LINK-001..006` | 6 | Website/link checking | Same working-draft product-decision document. | Product Manager Agent inferred/planned product material |
+
+Preserve the maturity/status of every statement. Some entries are explicitly proposed, planned, open, or unresolved. The presence of a rule ID does not mean the Product Owner approved it. The source is product material, not software evidence. This register does not add any source beyond the one already specified in the original file.
+
+## 6. Product Owner — explicit decisions
+
+These are owner decisions, not rules extracted by either agent.
+
+| IDs | Count | Existing source | Classification |
+|---|---:|---|---|
+| `ZD-OWNER-001..006` | 6 | [Owner-declared rules](OWNER-RULES.md), with decision references to `ZD-SCOPE-001` and `ZD-DEC-2026-11-27-02`. | Product Owner decisions / declared product contracts |
+| `ZD-LINK-OWNER-001..005` | 5 | Phase 4 §5.3 and [Pro-gated link-check decision](../re/zerodek-product-re/2026-11-27/PRO-GATED-LINK-CHECK-DECISION.md). | Product Owner decisions / declared product intent |
+
+These owner rules are intentionally separate from the Product Manager Agent's 27 product-material statements and from reference-software evidence.
+
+## 7. ZeroDeck's own rules — future capture after implementation
+
+The following categories are reserved for evidence about the actual `REMAREMA6/zero-deck` product:
+
+| Category | Producer | Required target/evidence | Current state |
+|---|---|---|---|
+| ZeroDeck Runtime Rules | Reverse Engineering Agent | Actual ZeroDeck build/version, environment, scenario, execution, observation and supporting evidence. | No ZeroDeck runtime rules captured in the current machine capture. |
+| ZeroDeck Source Code Rules | Reverse Engineering Agent | ZeroDeck repository revision, source file, code location and supporting evidence. | No ZeroDeck source rules captured in the current machine capture. |
+
+These categories must not be populated with Hypatia, HypatiaDatabases, ClamAV, the UI reference fork, platform/provider documentation, or Product Manager inference. After implementation, the Reverse Engineering Agent can inspect ZeroDeck itself and create these records with first-party provenance.
+
+## 8. Machine-readable capture boundary
+
+The current `software-rules/capture.json` has:
+- 7 investigation scenarios;
+- 0 executions;
+- 0 observations;
+- 0 `runtimeRules`;
+- 0 `sourceRules`;
+- 3 declared contracts;
+- 14 evidence records;
+- 15 facet coverage records.
+
+The empty runtime/source rule collections mean no rules about ZeroDeck's own runtime or source have been captured in that machine capture. They do **not** mean that no reference-software investigation, source extraction, Product Manager planning, or owner decisions exist elsewhere in the repository.
+
+The current machine capture must not be populated by relabelling reference-project or Product Manager material as ZeroDeck rules. Preserve its governing schema and the evidence distinctions it already models.
+
+## 9. Provenance rules for future records
+
+For every future record, capture where applicable:
+- unique rule/evidence ID;
+- producing agent or decision owner;
+- rule category and evidence class;
+- target software/product/document;
+- source repository/document URL;
+- immutable repository revision and blob SHA, or document access date and section;
+- file path and code line/symbol, or runtime scenario/execution/observation locator;
+- exact statement supported by the evidence;
+- limitations, uncertainty and inference status;
+- whether the statement is merely reference knowledge, a proposed ZeroDeck requirement, an owner-approved contract, or an observed ZeroDeck implementation fact.
+
+If the source was not supplied or cannot be identified from the existing record, say so. Do not invent or research a replacement source during provenance cleanup.
