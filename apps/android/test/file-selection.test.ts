@@ -54,7 +54,13 @@ describe('Android document access adapter', () => {
         pickFileAsync: vi.fn(async () => ({ canceled: false as const, result: handle })),
       });
       const selected = await adapter.select();
-      await selected!.readBytes();
+      expect(handle.arrayBuffer).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      const bytes = await selected!.readBytes();
+
+      expect(bytes).toEqual(new Uint8Array([1, 2, 3]));
+      expect(handle.arrayBuffer).toHaveBeenCalledOnce();
       expect(fetchMock).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
