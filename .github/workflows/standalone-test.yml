@@ -67,7 +67,7 @@ jobs:
 
       - name: Check formatting of the selected test and runner manifest
         shell: bash
-        run: pnpm exec prettier --check "$TEST_FILE" .ci/standalone-test.json .github/workflows/standalone-test.yml
+        run: pnpm exec prettier --check apps/android/test/session-client.test.ts apps/api/test/account-deletion-policy.test.ts apps/api/test/account-deletion.integration.test.ts .ci/standalone-test.json .github/workflows/standalone-test.yml
 
       - name: Prepare Playwright browser runtime
         if: env.TEST_RUNNER == 'playwright'
