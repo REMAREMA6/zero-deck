@@ -155,15 +155,15 @@ These are the first six of the 53 Architect-defined outcomes. The Architect's so
 Update this tracker in the same implementation increment that changes status. Every transition to **Done** must cite product source paths and passing GitHub Actions evidence. Every **Blocked** item must state the decision/evidence needed to unblock it. Do not use Architect checklist checkbox state as a proxy for Developer implementation progress.
 
 
-## Active flaw investigation — CI-002 (2026-11-29)
+## Resolved flaw investigation — CI-002 (2026-11-29)
 
-**Status: Investigating — no product change authorized or made.** This is the active one-problem-at-a-time work item. Do not start CI-003 or another unrelated task until CI-002 is understood, any confirmed defect is fixed, and the fix is verified with evidence.
+**Status: Closed — no Android product defect found; standalone CI harness/evidence-delivery defects corrected and verified.**
 
-- **Run:** [46292066104](https://github.com/REMAREMA6/zero-deck/actions/runs/46292066104)
-- **Test:** `apps/android/test/file-selection.test.ts` — `keeps selection metadata only until explicit readBytes is called`.
-- **Question:** Does selecting a document return metadata only, without reading its contents, until the caller explicitly invokes `readBytes()`?
-- **Expected observation:** Before explicit read, selection reports `supportStatus: not_evaluated` and the file handle's `arrayBuffer()` has not been called; after explicit read, it is called once.
-- **What the old run actually showed:** The selected Vitest case passed (1 passed, 6 skipped). The job failed afterward because the runner incorrectly expected `numTotalTests === 1` even though Vitest counted skipped siblings, and artifact upload separately rejected the slash-containing artifact name. Those are harness/evidence-delivery failures, not proof of an application defect.
-- **Current classification:** Application behaviour is **not yet independently established** by this mocked adapter unit test. No app defect has been confirmed. Need inspect the adapter implementation and test setup, then determine whether a real Android document-picker/runtime probe is required to answer the question.
-- **Required next action:** Read the exact implementation and test; trace the selection call and byte-read call; add/run a focused runtime probe only if the existing test cannot establish the behaviour. Capture the before/after read-call count and returned metadata. Make no speculative production edits.
-- **Stop condition:** After the investigation, record the evidence and diagnosis. If a product defect is confirmed, fix only that defect and verify it. If the behaviour is correct, record that with evidence and close CI-002. Then update this tracker and report the next single flaw. Do not proceed automatically.
+- **Original run:** [46292066104](https://github.com/REMAREMA6/zero-deck/actions/runs/46292066104) failed after the selected test passed. Vitest reported 1 passed and 6 skipped; the old runner incorrectly required `numTotalTests === 1`, and artifact upload rejected the branch-derived name because it contained `/`.
+- **Implementation inspected:** `apps/android/src/file-selection.ts`. `select()` awaits the picker, validates metadata and returns `name`, `sizeBytes`, `declaredType` and `supportStatus: 'not_evaluated'`. It does not call `handle.arrayBuffer()`. The returned `readBytes()` method performs the availability check and only then calls `arrayBuffer()`, validating the byte length before returning a `Uint8Array`.
+- **Native app wiring inspected:** `apps/android/App.tsx` passes Expo's `File.pickFileAsync()` to the adapter. The selection handler stores the returned metadata object and reports that no content has been read; it does not call `readBytes()`.
+- **Test inspected:** `apps/android/test/file-selection.test.ts` uses a controlled handle and explicitly asserts zero `arrayBuffer()` calls after selection and one call after explicit `readBytes()`; it also checks the metadata and `supportStatus`.
+- **Correction:** No production code was changed. The CI-002 branch was updated with the verified standalone runner from `main`. Isolation now checks the exact selected assertion rather than Vitest's collected total, and the artifact name is a safe run-ID-based value.
+- **Verification:** [46299820017](https://github.com/REMAREMA6/zero-deck/actions/runs/46299820017) completed successfully. Evidence confirms one selected assertion, status `passed`, zero failures, and successful artifact upload `zerodeck-46299820017-1-evidence`.
+- **Diagnosis/limits:** CI-002 is an adapter-contract test and proves the adapter boundary with a controlled file handle. It is not claimed as a native Android document-provider instrumentation test. The inspected Expo File wiring does not introduce a content read in the selection handler. No evidence supports a product-code change.
+- **Stop point:** CI-002 is closed. Do not start CI-003 or native Android emulator work until the Owner is told the next single item and authorizes continuation.
