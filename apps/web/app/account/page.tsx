@@ -158,6 +158,9 @@ export default function AccountPage() {
               {profile.emailVerified ? 'EMAIL VERIFIED' : 'EMAIL NOT VERIFIED'}
             </span>
             <div className="account-actions">
+              <button type="button" disabled={busy} onClick={() => router.push('/security')}>
+                Open security workspace
+              </button>
               <button type="button" disabled={busy} onClick={rotateSession}>
                 {busy ? 'Updating…' : 'Rotate session credential'}
               </button>

@@ -1,0 +1,164 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import type { SelectedFileForScreen, UrlCheckUiResult } from '@zerodeck/ui-screens';
+import ScreenLoader from '../../src/rn-web/ScreenLoader';
+import { summarizeSelectedFile } from '../../lib/file-selection';
+
+type FlowProps = {
+  onBrowseFile: () => Promise<SelectedFileForScreen | null>;
+  onCheckUrl: (url: string, consent: boolean) => Promise<UrlCheckUiResult>;
+  onOpenAccount: () => void;
+};
+
+const URL_VERDICTS = ['known_threat', 'suspicious', 'no_match', 'inconclusive'] as const;
+
+export default function SecurityWorkspacePage() {
+  const router = useRouter();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const pendingBrowse = useRef<((file: SelectedFileForScreen | null) => void) | null>(null);
+  const [access, setAccess] = useState<'checking' | 'ready' | 'unavailable'>('checking');
+  const [accessMessage, setAccessMessage] = useState('Checking your ZeroDeck session…');
+
+  const loadScreen = useCallback(async () => {
+    const screens = await import('@zerodeck/ui-screens');
+    return { default: screens.SecurityScannerFlow };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function verifySession() {
+      try {
+        const response = await fetch('/api/session', { cache: 'no-store' });
+        if (response.status === 401) {
+          router.replace('/login');
+          return;
+        }
+        if (!response.ok) {
+          if (active) {
+            setAccess('unavailable');
+            setAccessMessage('Your session could not be verified. No security action is available.');
+          }
+          return;
+        }
+        if (active) setAccess('ready');
+      } catch {
+        if (active) {
+          setAccess('unavailable');
+          setAccessMessage('The account service could not be reached. No security action is available.');
+        }
+      }
+    }
+    void verifySession();
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  const browseFile = useCallback(
+    () =>
+      new Promise<SelectedFileForScreen | null>((resolve) => {
+        const input = fileInput.current;
+        if (!input) {
+          resolve(null);
+          return;
+        }
+        pendingBrowse.current = resolve;
+        input.value = '';
+        input.click();
+      }),
+    [],
+  );
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.item(0) ?? null;
+    const metadata = summarizeSelectedFile(file);
+    pendingBrowse.current?.(metadata);
+    pendingBrowse.current = null;
+  }
+
+  const checkUrl = useCallback(
+    async (url: string, consent: boolean): Promise<UrlCheckUiResult> => {
+      if (!consent) {
+        return {
+          status: 'unavailable',
+          explanation: 'No request was sent because explicit URL-sharing consent was not granted.',
+        };
+      }
+      try {
+        const response = await fetch('/api/url-checks', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          cache: 'no-store',
+          body: JSON.stringify({ url, consent }),
+        });
+        const payload = await response.json().catch(() => null);
+        if (
+          response.ok &&
+          URL_VERDICTS.includes(payload?.verdict) &&
+          typeof payload?.explanation === 'string'
+        ) {
+          return {
+            status: 'completed',
+            verdict: payload.verdict,
+            explanation: payload.explanation,
+          };
+        }
+        return {
+          status: 'unavailable',
+          explanation:
+            typeof payload?.error?.message === 'string'
+              ? payload.error.message
+              : 'The website-check service did not return an available result.',
+        };
+      } catch {
+        return {
+          status: 'unavailable',
+          explanation: 'The website-check service could not be reached. No completed result is available.',
+        };
+      }
+    },
+    [],
+  );
+
+  const screenProps: FlowProps = {
+    onBrowseFile: browseFile,
+    onCheckUrl: checkUrl,
+    onOpenAccount: () => router.push('/account'),
+  };
+
+  if (access !== 'ready') {
+    return (
+      <main className="shell auth-shell">
+        <section className="auth-card" role={access === 'unavailable' ? 'alert' : 'status'}>
+          <p className="eyebrow">ZERO DECK · SECURITY WORKSPACE</p>
+          <h1>{access === 'checking' ? 'One moment.' : 'Workspace unavailable.'}</h1>
+          <p className="auth-copy">{accessMessage}</p>
+          {access === 'unavailable' ? (
+            <button className="auth-submit" type="button" onClick={() => router.replace('/login')}>
+              Return to sign in
+            </button>
+          ) : null}
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main style={{ minHeight: '100vh', display: 'flex' }}>
+      <input
+        ref={fileInput}
+        type="file"
+        aria-label="Choose one file for local review"
+        style={{ display: 'none' }}
+        onChange={handleFileChange}
+        onCancel={() => {
+          pendingBrowse.current?.(null);
+          pendingBrowse.current = null;
+        }}
+      />
+      <ScreenLoader<FlowProps> load={loadScreen} screenProps={screenProps} />
+    </main>
+  );
+}

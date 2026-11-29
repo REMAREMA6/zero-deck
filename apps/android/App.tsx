@@ -15,6 +15,11 @@ import {
 } from 'react-native';
 import { createSessionStorage } from './src/session-storage';
 import {
+  SecurityScannerFlow,
+  type SelectedFileForScreen,
+  type UrlCheckUiResult,
+} from '@zerodeck/ui-screens';
+import {
   restoreSessionProfile,
   rotateSessionCredential,
   SessionRotationError,
@@ -46,13 +51,61 @@ const capabilities = [
   },
 ];
 
-type Screen = 'home' | 'register' | 'login' | 'account' | 'file-analysis' | 'deletion-scheduled';
+type Screen = 'home' | 'register' | 'login' | 'account' | 'file-analysis' | 'security-workspace' | 'deletion-scheduled';
 
 interface SessionProfile {
   accountId: string;
   sessionId: string;
   email: string;
   emailVerified: boolean;
+}
+
+async function checkWebsiteUrl(url: string, consent: boolean): Promise<UrlCheckUiResult> {
+  if (!consent) {
+    return { status: 'unavailable', explanation: 'No request was sent because explicit URL-sharing consent was not granted.' };
+  }
+
+  const token = await sessionStorage.read();
+  const apiBase = getApiBaseUrl();
+  if (!token || !apiBase) {
+    return { status: 'unavailable', explanation: 'Sign in and connect the account service before checking a website.' };
+  }
+
+  try {
+    const response = await fetch(apiBase + '/v1/url-checks', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer ' + token,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ url, consent }),
+    });
+    const payload = await response.json().catch(() => null);
+    const allowedVerdicts = ['known_threat', 'suspicious', 'no_match', 'inconclusive'];
+    if (
+      response.ok &&
+      allowedVerdicts.includes(payload?.verdict) &&
+      typeof payload?.explanation === 'string'
+    ) {
+      return {
+        status: 'completed',
+        verdict: payload.verdict as 'known_threat' | 'suspicious' | 'no_match' | 'inconclusive',
+        explanation: payload.explanation,
+      };
+    }
+    return {
+      status: 'unavailable',
+      explanation:
+        typeof payload?.error?.message === 'string'
+          ? payload.error.message
+          : 'The website-check service did not return an available result.',
+    };
+  } catch {
+    return {
+      status: 'unavailable',
+      explanation: 'The website-check service could not be reached. No completed result is available.',
+    };
+  }
 }
 
 function getApiBaseUrl(): string | null {
@@ -494,6 +547,26 @@ export default function App() {
     );
   }
 
+  if (screen === 'security-workspace' && profile) {
+    const browseFile = async (): Promise<SelectedFileForScreen | null> => {
+      const selected = await fileSelection.select();
+      if (!selected) return null;
+      return {
+        name: selected.name,
+        sizeBytes: selected.sizeBytes,
+        declaredType: selected.declaredType,
+      };
+    };
+
+    return (
+      <SecurityScannerFlow
+        onBrowseFile={browseFile}
+        onCheckUrl={checkWebsiteUrl}
+        onOpenAccount={() => setScreen('account')}
+      />
+    );
+  }
+
   if (screen === 'file-analysis') {
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -566,10 +639,10 @@ export default function App() {
           </View>
           <Pressable
             accessibilityRole="button"
-            onPress={() => setScreen('file-analysis')}
+            onPress={() => setScreen('security-workspace')}
             style={styles.fileHomeAction}
           >
-            <Text style={styles.fileHomeActionText}>Open file analysis</Text>
+            <Text style={styles.fileHomeActionText}>Open security workspace</Text>
           </Pressable>
           {error ? (
             <Text accessibilityRole="alert" style={styles.errorMessage}>

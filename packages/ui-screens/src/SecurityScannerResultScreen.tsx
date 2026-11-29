@@ -69,7 +69,7 @@ export default function SecurityScannerResultScreen({
 
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={C.navy} />
+      <StatusBar barStyle="light-content" />
       <View style={s.app}>
         {desktop && (
           <View style={s.sidebar}>
@@ -133,7 +133,7 @@ export default function SecurityScannerResultScreen({
             <View style={[s.columns, !desktop && s.columnsMobile]}>
               <View style={[s.mainColumn, !desktop && s.mainColumnMobile]}>
                 <View style={s.resultCard}>
-                  {deleted ? (
+                  {false ? (
                     <View style={s.deletedState}>
                       <Feather name="check-circle" size={54} color={C.green} />
                       <Text style={s.sectionTitle}>File deleted</Text>
@@ -192,17 +192,16 @@ export default function SecurityScannerResultScreen({
                       <View style={s.whatHappened}>
                         <Text style={s.sectionTitle}>What happened?</Text>
                         <Text style={s.bodyText}>
-                          The file contains known malicious content (e.g., suspicious scripts) that
-                          could harm your device or steal your data.
+                          No analysis was performed. An approved local analysis engine is not configured, so there is no security verdict to interpret.
                         </Text>
                       </View>
 
                       <View style={s.quarantinedBanner}>
-                        <MaterialCommunityIcons name="shield-minus" size={40} color={C.green} />
+                        <MaterialCommunityIcons name="shield-alert-outline" size={40} color={C.green} />
                         <View style={{ flex: 1 }}>
-                          <Text style={s.quarantinedTitle}>This file has been quarantined.</Text>
+                          <Text style={s.quarantinedTitle}>Quarantine is unavailable.</Text>
                           <Text style={s.quarantinedText}>
-                            It's isolated and won’t run or be accessible from your device.
+                            No file has been moved, isolated or stored by ZeroDeck.
                           </Text>
                         </View>
                       </View>
@@ -212,9 +211,9 @@ export default function SecurityScannerResultScreen({
                           <MaterialCommunityIcons name="shield-check" size={21} color={C.white} />
                           <Text style={s.primaryButtonText}>View quarantine</Text>
                         </Pressable>
-                        <Pressable style={s.outlineButton} onPress={confirmDelete}>
+                        <Pressable style={[s.outlineButton, { opacity: 0.55 }]} disabled>
                           <Feather name="trash-2" size={19} color={C.blue} />
-                          <Text style={s.outlineButtonText}>Delete permanently</Text>
+                          <Text style={s.outlineButtonText}>Delete unavailable</Text>
                         </Pressable>
                         <Pressable style={s.textButton} onPress={onScanAnother}>
                           <Text style={s.textButtonText}>Scan another file</Text>
@@ -234,13 +233,12 @@ export default function SecurityScannerResultScreen({
                     <Text style={s.sideTitle}>What this means</Text>
                   </View>
                   <Text style={s.sideBody}>
-                    This file may be dangerous. It could try to install unwanted software, steal
-                    information, or damage your device.
+                    No security verdict is available. No scan was performed because an approved local analysis engine is not configured.
                   </Text>
                   <View style={s.tipBox}>
                     <MaterialCommunityIcons name="shield-check" size={30} color={C.blue} />
                     <Text style={s.tipText}>
-                      Quarantining keeps it isolated so it can’t harm your device.
+                      Quarantine storage and isolation are not configured. Do not assume this file has been quarantined.
                     </Text>
                   </View>
                 </View>
@@ -253,9 +251,9 @@ export default function SecurityScannerResultScreen({
                     <Text style={s.sideTitle}>Next steps</Text>
                   </View>
                   {[
-                    "Keep the file quarantined unless you're sure it's safe.",
-                    'If you need the file, only restore it if you trust the source and understand the risk.',
-                    "If you're unsure, delete it permanently.",
+                    'No scan has been performed on this file.',
+                    'No quarantine or deletion operation has taken place.',
+                    'The original file remains where it was. Return to file selection when ready.',
                   ].map((item, index) => (
                     <View key={item} style={s.stepRow}>
                       <View style={s.stepNumber}>

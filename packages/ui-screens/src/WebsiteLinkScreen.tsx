@@ -29,7 +29,7 @@ const C = {
 
 type Props = {
   onBackHome?: () => void;
-  onCheckLink?: (url: string) => void;
+  onCheckLink?: (url: string, consent: boolean) => void;
   initialUrl?: string;
 };
 
@@ -67,13 +67,14 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
       return;
     }
     setError('');
-    onCheckLink?.(value);
+    onCheckLink?.(value, consent);
   };
 
   const pasteLink = async () => {
     const value = await Clipboard.getStringAsync();
     if (value) {
       setUrl(value.trim());
+      setConsent(false);
       setAttempted(false);
       setError('');
     }
@@ -81,7 +82,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
 
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={C.navy} />
+      <StatusBar barStyle="light-content" />
       <View style={s.app}>
         {desktop && (
           <View style={s.sidebar}>
@@ -163,6 +164,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                   value={url}
                   onChangeText={(value) => {
                     setUrl(value);
+                    setConsent(false);
                     if (attempted) {
                       setError(
                         isValidUrl(value)
@@ -194,6 +196,20 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                 </View>
               )}
 
+              <View style={s.consentRow}>
+                <Switch
+                  value={consent}
+                  onValueChange={setConsent}
+                  accessibilityLabel="Consent to sharing this URL with the approved reputation provider"
+                  trackColor={{ false: '#C8D4E5', true: '#8DBBFA' }}
+                  thumbColor={consent ? C.blue : '#FFFFFF'}
+                />
+                <Text style={s.consentText}>
+                  I agree to send this URL to the approved reputation provider for this check.
+                  Do not submit links containing private tokens or sensitive information.
+                </Text>
+              </View>
+
               <Pressable style={s.checkButton} onPress={checkLink}>
                 <Feather name="search" size={19} color={C.white} />
                 <Text style={s.checkButtonText}>Check link</Text>
@@ -217,6 +233,8 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
 }
 
 const s = StyleSheet.create({
+  consentRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 18, marginBottom: 8 },
+  consentText: { flex: 1, color: C.muted, fontSize: 13, lineHeight: 19 },
   safe: { flex: 1, backgroundColor: C.bg },
   app: { flex: 1, flexDirection: 'row', backgroundColor: C.bg },
   sidebar: {

@@ -74,7 +74,7 @@ export default function LinkScanResultScreen({
 
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={C.navy} />
+      <StatusBar barStyle="light-content" />
       <View style={s.app}>
         {desktop && (
           <View style={s.sidebar}>
@@ -171,7 +171,7 @@ export default function LinkScanResultScreen({
                       onPress={() =>
                         Alert.alert(
                           'Caution',
-                          'This link was flagged as potentially dangerous. It has not been opened.',
+                          'External navigation is disabled here. Copy the address if you want to inspect it outside ZeroDeck.',
                         )
                       }
                     >
@@ -189,10 +189,9 @@ export default function LinkScanResultScreen({
                   <View style={s.warningBox}>
                     <Feather name="alert-triangle" size={19} color={C.red} />
                     <View style={s.warningCopy}>
-                      <Text style={s.warningTitle}>We recommend you don't open this link.</Text>
+                      <Text style={s.warningTitle}>{verdict === 'known_threat' ? 'Do not open this link.' : verdict === 'suspicious' ? 'Treat this link with caution.' : verdict === 'no_match' ? 'No known match is not a safety guarantee.' : 'No reliable result is available.'}</Text>
                       <Text style={s.warningText}>
-                        It may lead to a fake website, try to steal your information, or install
-                        harmful software.
+                        {verdict === 'known_threat' || verdict === 'suspicious' ? explanation : verdict === 'no_match' ? 'The provider returned no known match. New or unreported threats may still exist.' : 'No provider verdict was available. Do not interpret this as a safe result.'}
                       </Text>
                     </View>
                   </View>
@@ -201,19 +200,16 @@ export default function LinkScanResultScreen({
                 <View style={s.checkedCard}>
                   <View style={s.checkedHeading}>
                     <MaterialCommunityIcons name="shield-check" size={22} color={C.green} />
-                    <Text style={s.checkedTitle}>What we checked</Text>
+                    <Text style={s.checkedTitle}>{verdict === "unavailable" ? "Provider unavailable" : "Provider response"}</Text>
                   </View>
-                  {[
-                    'Known malicious domains',
-                    'Phishing indicators',
-                    'Suspicious patterns',
-                    'Reputation data',
-                  ].map((item) => (
-                    <View key={item} style={s.checkedItem}>
-                      <Feather name="check-circle" size={16} color={C.green} />
-                      <Text style={s.checkedText}>{item}</Text>
-                    </View>
-                  ))}
+                  <View style={s.checkedItem}>
+                    <Feather name="info" size={16} color={C.blue} />
+                    <Text style={s.checkedText}>
+                      {verdict === 'unavailable'
+                        ? 'No approved provider response was available. No page was opened or crawled.'
+                        : explanation}
+                    </Text>
+                  </View>
                 </View>
               </View>
 
@@ -235,7 +231,7 @@ export default function LinkScanResultScreen({
                       </View>
                     </View>
                     <View style={s.detailRow}>
-                      <Text style={s.detailLabel}>Checked on</Text>
+                      <Text style={s.detailLabel}>Request time</Text>
                       <Text style={s.detailValue}>{checkedAt}</Text>
                     </View>
                   </View>
@@ -244,7 +240,7 @@ export default function LinkScanResultScreen({
                     <Text style={s.detailValueDark}>URL check</Text>
                     <Text style={[s.detailLabel, { marginTop: 18 }]}>What was checked</Text>
                     <Text style={s.description}>
-                      The link's domain, reputation and known malicious indicators.
+                      Only the submitted HTTP/HTTPS URL is checked by the approved server-side provider, when one is available. ZeroDeck does not open or crawl the destination.
                     </Text>
                   </View>
                 </View>

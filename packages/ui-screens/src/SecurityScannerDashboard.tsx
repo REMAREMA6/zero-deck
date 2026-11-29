@@ -181,7 +181,7 @@ function HistoryScreen({
             <Feather name="inbox" size={34} color="#7E94B2" />
             <Text style={s.emptyTitle}>Nothing here yet</Text>
             <Text style={s.emptyBody}>
-              Scans you run will show up in this list. Use the All filter to see everything.
+              Completed results will appear here only when a real analysis service records them.
             </Text>
           </View>
         ) : (
@@ -195,7 +195,7 @@ function HistoryScreen({
             {filtered.map((item, i) => (
               <Pressable
                 key={`${item.name}-${i}`}
-                onPress={() => onNotice('Full scan details aren’t saved in this preview yet.')}
+                onPress={() => onNotice('Full scan details are unavailable in this build.')}
                 style={({ pressed }) => [s.tableRow, pressed && s.rowPressed]}
               >
                 <View style={[s.tableItem, s.itemCol]}>
@@ -268,7 +268,7 @@ function SettingsScreen({
   notice: string;
   onNotice: (m: string) => void;
   onCloseNotice: () => void;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (() => void) | undefined;
 }) {
   return (
     <>
@@ -324,7 +324,7 @@ type DashboardProps = {
   onSelectFile?: () => void;
   onCheckLink?: (url: string) => void;
   onOpenQuarantine?: () => void;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (() => void) | undefined;
 };
 
 export default function SecurityScannerDashboard({
@@ -362,7 +362,7 @@ export default function SecurityScannerDashboard({
 
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={C.navy} />
+      <StatusBar barStyle="light-content" />
       <View style={s.app}>
         {desktop && (
           <View style={s.sidebar}>
@@ -595,7 +595,6 @@ export default function SecurityScannerDashboard({
             ) : screen === 'Quarantine' ? (
               <QuarantineScreen
                 notice={notice}
-                onNotice={setNotice}
                 onCloseNotice={() => setNotice('')}
               />
             ) : (

@@ -83,7 +83,7 @@ export default function QuarantineScreen({
     const title = action === 'delete' ? 'Delete quarantined file?' : 'Restore file?';
     const message =
       action === 'delete'
-        ? `Remove "${file.name}" from this demo list?`
+        ? `Remove "${file.name}" from this unavailable list?`
         : `Only restore "${file.name}" if you trust its source and understand the risk.`;
     Alert.alert(title, message, [
       { text: 'Cancel', style: 'cancel' },
@@ -106,7 +106,7 @@ export default function QuarantineScreen({
 
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={C.navy} />
+      <StatusBar barStyle="light-content" />
       <View style={s.app}>
         {desktop && (
           <View style={s.sidebar}>

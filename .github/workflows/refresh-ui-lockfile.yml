@@ -6,6 +6,11 @@ on:
     paths:
       - 'package.json'
       - 'apps/*/package.json'
+      - 'apps/**/*.ts'
+      - 'apps/**/*.tsx'
+      - 'packages/**/*.ts'
+      - 'packages/**/*.tsx'
+      - 'scripts/**/*.mjs'
       - 'packages/*/package.json'
       - '.github/workflows/refresh-ui-lockfile.yml'
       - 'pnpm-workspace.yaml'

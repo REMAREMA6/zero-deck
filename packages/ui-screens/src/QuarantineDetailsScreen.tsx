@@ -30,11 +30,11 @@ import {
 } from 'lucide-react-native';
 
 type Props = {
-  onBack?: () => void;
-  onHome?: () => void;
-  onHistory?: () => void;
-  onSettings?: () => void;
-  onOpenQuarantine?: () => void;
+  onBack?: (() => void) | undefined;
+  onHome?: (() => void) | undefined;
+  onHistory?: (() => void) | undefined;
+  onSettings?: (() => void) | undefined;
+  onOpenQuarantine?: (() => void) | undefined;
 };
 
 const BLUE = '#0878F9';
@@ -111,7 +111,7 @@ function Sidebar({
               <Text style={styles.navText}>{item.label}</Text>
               {item.active && (
                 <View style={styles.countBadge}>
-                  <Text style={styles.countText}>2</Text>
+                  <Text style={styles.countText}>0</Text>
                 </View>
               )}
             </TouchableOpacity>

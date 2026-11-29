@@ -33,7 +33,7 @@ type Screen =
 type Props = {
   onBrowseFile: () => Promise<SelectedFileForScreen | null>;
   onCheckUrl: (url: string, consent: boolean) => Promise<UrlCheckUiResult>;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (() => void) | undefined;
 };
 
 function formatFileSize(bytes: number): string {
@@ -59,15 +59,19 @@ export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAc
     return selected;
   }
 
-  async function checkLink(value: string): Promise<void> {
+  async function checkLink(value: string, consent: boolean): Promise<void> {
     setUrl(value);
     setScreen('link-result');
+    if (!consent) {
+      setUrlResult({ status: 'unavailable', explanation: 'No request was sent because explicit URL-sharing consent was not granted.' });
+      return;
+    }
     setUrlResult({
       status: 'unavailable',
       explanation: 'Submitting the consented URL to the ZeroDeck website-check service.',
     });
     try {
-      const result = await onCheckUrl(value, true);
+      const result = await onCheckUrl(value, consent);
       setUrlResult(result);
       setCheckedAt(new Date().toLocaleString());
     } catch {
@@ -126,7 +130,7 @@ export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAc
       <WebsiteLinkScreen
         initialUrl={url}
         onBackHome={() => setScreen('dashboard')}
-        onCheckLink={(value) => void checkLink(value)}
+        onCheckLink={(value, consent) => void checkLink(value, consent)}
       />
     );
   }
