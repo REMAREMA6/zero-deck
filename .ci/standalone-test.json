@@ -1,0 +1,10 @@
+{
+  "id": "CI-004",
+  "branch": "ci/standalone/round-001/ci-004-missing-handle",
+  "purpose": "diagnostic",
+  "question": "How does selection behave when the provider reports that the document handle is already unavailable?",
+  "package": "@zerodeck/android",
+  "file": "test/file-selection.test.ts",
+  "testName": "reports a revoked or missing document handle without reading it",
+  "expectedObservation": "Selection rejects with AndroidFileAccessError reason unavailable and does not read the handle."
+}
