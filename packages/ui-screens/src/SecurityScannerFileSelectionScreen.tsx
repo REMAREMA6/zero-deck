@@ -125,7 +125,7 @@ export default function SecurityScannerFileSelectionScreen({
 
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={C.navy} />
+      <StatusBar barStyle="light-content" />
       <View style={s.app}>
         {desktop && <Sidebar onNavigate={navigate} />}
         <View style={s.content}>
