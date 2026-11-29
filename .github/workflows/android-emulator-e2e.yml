@@ -1,0 +1,121 @@
+name: ZeroDeck Android Emulator E2E
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/android/**'
+      - 'packages/ui-screens/**'
+      - 'packages/domain/**'
+      - 'packages/contracts/**'
+      - 'pnpm-lock.yaml'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/android-emulator-e2e.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/android/**'
+      - 'packages/ui-screens/**'
+      - 'packages/domain/**'
+      - 'packages/contracts/**'
+      - 'pnpm-lock.yaml'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/android-emulator-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zerodeck-android-emulator-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-native-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.0.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify preserved owner-supplied interface source
+        run: node scripts/verify-reference-interface.mjs
+
+      - name: Prebuild and compile the production Android app
+        run: |
+          pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
+          cd apps/android/android
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/zerodeck-product-debug.apk
+
+      - name: Prebuild and compile the native screen-flow test app
+        env:
+          ZD_ANDROID_E2E: '1'
+        run: |
+          pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
+          cd apps/android/android
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/zerodeck-ui-e2e-debug.apk
+
+      - name: Install Maestro UI automation
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Boot Android emulator and exercise native app/screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: Pixel_2
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: |
+            set -euo pipefail
+            mkdir -p apps/android/e2e/artifacts
+
+            adb install /tmp/zerodeck-product-debug.apk
+            maestro test --format junit --output apps/android/e2e/artifacts/product-app-smoke.xml apps/android/e2e/maestro/product-app-smoke.yaml
+            adb shell screencap -p /sdcard/zerodeck-product-smoke.png
+            adb pull /sdcard/zerodeck-product-smoke.png apps/android/e2e/artifacts/zerodeck-product-smoke.png
+            adb uninstall com.zerodeck.app
+
+            adb install /tmp/zerodeck-ui-e2e-debug.apk
+            maestro test --format junit --output apps/android/e2e/artifacts/security-workspace.xml apps/android/e2e/maestro/security-workspace.yaml
+            adb shell screencap -p /sdcard/zerodeck-security-workspace.png
+            adb pull /sdcard/zerodeck-security-workspace.png apps/android/e2e/artifacts/zerodeck-security-workspace.png
+
+      - name: Upload native Android verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerodeck-android-emulator-e2e
+          if-no-files-found: warn
+          path: |
+            apps/android/e2e/artifacts/**
+            apps/android/android/app/build/outputs/apk/debug/app-debug.apk
