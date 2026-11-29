@@ -129,18 +129,50 @@ All 13 remaining cases were launched on 2026-11-29. Each run selects exactly one
 
 | Test ID | Focus | Workflow run | Initial status |
 |---|---|---:|---|
-| R002-WEB-002 | Phone viewport | [46297580510](https://github.com/REMAREMA6/zero-deck/actions/runs/46297580510) | In progress |
-| R002-WEB-003 | Tablet viewport | [46297583619](https://github.com/REMAREMA6/zero-deck/actions/runs/46297583619) | In progress |
-| R002-WEB-004 | 1440px desktop | [46297586288](https://github.com/REMAREMA6/zero-deck/actions/runs/46297586288) | In progress |
-| R002-WEB-005 | 1680px desktop | [46297589056](https://github.com/REMAREMA6/zero-deck/actions/runs/46297589056) | In progress |
-| R002-WEB-006 | 1920px desktop | [46297591732](https://github.com/REMAREMA6/zero-deck/actions/runs/46297591732) | In progress |
-| R002-WEB-007 | 2560px wide desktop | [46297594361](https://github.com/REMAREMA6/zero-deck/actions/runs/46297594361) | In progress |
-| R002-WEB-008 | Account navigation | [46297596741](https://github.com/REMAREMA6/zero-deck/actions/runs/46297596741) | In progress |
-| R002-WEB-009 | Unauthenticated redirect | [46297600423](https://github.com/REMAREMA6/zero-deck/actions/runs/46297600423) | In progress |
-| R002-WEB-010 | File-selection flow | [46297603396](https://github.com/REMAREMA6/zero-deck/actions/runs/46297603396) | In progress |
-| R002-WEB-011 | Website consent flow | [46297605961](https://github.com/REMAREMA6/zero-deck/actions/runs/46297605961) | In progress |
-| R002-WEB-012 | Website denied/cancelled states | [46297609541](https://github.com/REMAREMA6/zero-deck/actions/runs/46297609541) | In progress |
-| R002-WEB-013 | No-known-match/inconclusive results | [46297612684](https://github.com/REMAREMA6/zero-deck/actions/runs/46297612684) | Queued |
-| R002-WEB-014 | Quarantine unavailable state | [46297616082](https://github.com/REMAREMA6/zero-deck/actions/runs/46297616082) | Queued |
+| R002-WEB-002 | Phone viewport | [46297580510](https://github.com/REMAREMA6/zero-deck/actions/runs/46297580510) | Success — evidence uploaded |
+| R002-WEB-003 | Tablet viewport | [46297583619](https://github.com/REMAREMA6/zero-deck/actions/runs/46297583619) | Success — evidence uploaded |
+| R002-WEB-004 | 1440px desktop | [46297586288](https://github.com/REMAREMA6/zero-deck/actions/runs/46297586288) | Success — evidence uploaded |
+| R002-WEB-005 | 1680px desktop | [46297589056](https://github.com/REMAREMA6/zero-deck/actions/runs/46297589056) | Success — evidence uploaded |
+| R002-WEB-006 | 1920px desktop | [46297591732](https://github.com/REMAREMA6/zero-deck/actions/runs/46297591732) | Success — evidence uploaded |
+| R002-WEB-007 | 2560px wide desktop | [46297594361](https://github.com/REMAREMA6/zero-deck/actions/runs/46297594361) | Success — evidence uploaded |
+| R002-WEB-008 | Account navigation | [46297596741](https://github.com/REMAREMA6/zero-deck/actions/runs/46297596741) | Success — evidence uploaded |
+| R002-WEB-009 | Unauthenticated redirect | [46297600423](https://github.com/REMAREMA6/zero-deck/actions/runs/46297600423) | Success — evidence uploaded |
+| R002-WEB-010 | File-selection flow | [46297603396](https://github.com/REMAREMA6/zero-deck/actions/runs/46297603396) | Success — evidence uploaded |
+| R002-WEB-011 | Website consent flow | [46297605961](https://github.com/REMAREMA6/zero-deck/actions/runs/46297605961) | Success — evidence uploaded |
+| R002-WEB-012 | Website denied/cancelled states | [46297609541](https://github.com/REMAREMA6/zero-deck/actions/runs/46297609541) | Success — evidence uploaded |
+| R002-WEB-013 | No-known-match/inconclusive results | [46297612684](https://github.com/REMAREMA6/zero-deck/actions/runs/46297612684) | Success — evidence uploaded |
+| R002-WEB-014 | Quarantine unavailable state | [46297616082](https://github.com/REMAREMA6/zero-deck/actions/runs/46297616082) | Success — evidence uploaded |
 
 Do not interpret these initial statuses as feature outcomes. Review the selected test execution and its uploaded runtime evidence for each run.
+
+
+## Final results — all 13 remaining Web cases
+
+All 13 independent workflow runs completed successfully, each with exactly one selected Playwright test and its own uploaded evidence artifact.
+
+| Test ID | Runtime result | Evidence artifact |
+|---|---|---|
+| R002-WEB-002 — 390px phone | Passed; 390px document width; no horizontal overflow, console messages or page errors | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297580510/artifacts/15323789078) |
+| R002-WEB-003 — 768px tablet | Passed; 768px document width; no horizontal overflow, console messages or page errors | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297583619/artifacts/15324443926) |
+| R002-WEB-004 — 1440px desktop | Passed; 1440px document width; no horizontal overflow, console messages or page errors | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297586288/artifacts/15325015213) |
+| R002-WEB-005 — 1680px desktop | Passed; 1680px document width; no horizontal overflow, console messages or page errors | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297589056/artifacts/15324339661) |
+| R002-WEB-006 — 1920px desktop | Passed; 1920px document width; no horizontal overflow, console messages or page errors | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297591732/artifacts/15324573448) |
+| R002-WEB-007 — 2560px wide desktop | Passed; no horizontal overflow or page errors. Screenshot shows the 1440px application frame centered in the wider environment | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297594361/artifacts/15324303089) |
+| R002-WEB-008 — Account navigation | Passed; browser navigated to `/account` and returned to `/security`; no console messages or page errors | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297596741/artifacts/15324299694) |
+| R002-WEB-009 — Unauthenticated redirect | Passed; `GET /api/session` returned 401 and the browser ended on `/login`; no page errors. The 401 console message is the expected unauthenticated response | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297600423/artifacts/15325055189) |
+| R002-WEB-010 — File selection | Passed; the final UI reports analysis unavailable, no scan performed and no quarantine/deletion. Network evidence contains no file-upload or file-content endpoint request | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297603396/artifacts/15324023864) |
+| R002-WEB-011 — Website consent | Passed; the user entered a URL, consent was toggled and the app sent `POST /api/url-checks`; the test service returned 503 and the UI showed “Check unavailable” / provider unavailable. All observed requests were to the local test server; no destination was opened or fetched. The 503 console message is the expected unavailable-provider response | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297605961/artifacts/15323928830) |
+| R002-WEB-012 — Denied/cancelled states | Passed; the two API responses were 403 and 409, and the UI displayed the distinct cancellation state with no page errors. These are expected mocked authorization outcomes | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297609541/artifacts/15324209988) |
+| R002-WEB-013 — No-known-match/inconclusive | Passed; the test observed the no-known-match warning and then the separate “Could not decide” state. Both outcomes avoid claiming the URL is safe | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297612684/artifacts/15324533655) |
+| R002-WEB-014 — Quarantine unavailable | Passed; the UI showed quarantine unavailable and no invented records; the flow then returned to Account as specified by the test. No console messages or page errors | [Artifact](https://github.com/REMAREMA6/zero-deck/actions/runs/46297616082/artifacts/15324895646) |
+
+### Batch interpretation
+
+- All 13 selected Playwright tests passed and all 13 evidence artifacts uploaded.
+- All six responsive viewport cases (320px pilot/fix verification, 390px, 768px, 1440px, 1680px, 1920px and 2560px) show no visible horizontal overflow after the narrow-grid correction. The 320px result is separately evidenced by run 46297400804.
+- No browser page errors or failed network transport requests were recorded in the 13-run batch.
+- The 401, 503, 403 and 409 HTTP responses and their corresponding console messages were expected outcomes exercised by the tests; the UI handled them with explicit login/provider-unavailable/cancelled states. They are not evidence of a new app defect in this batch.
+- The file-selection run made no file-upload/content request. The website-check runs contacted only the local test API; they did not fetch the submitted destination.
+- Every run retained runtime event traces, DOM/body snapshots, interactive-element bounds/visibility evidence, network activity, screenshots, video and Playwright traces.
+
+**Round 002 conclusion:** One real 320px layout clipping defect was discovered from runtime evidence, corrected and verified. The remaining 13 Web browser cases passed with evidence and did not reveal another unexpected Web runtime defect. This batch tests Chromium Web behaviour only; it does not establish Android emulator or physical-device behaviour.
