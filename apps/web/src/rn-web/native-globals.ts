@@ -6,12 +6,11 @@
  * does not define it. Import this module BEFORE any react-native library
  * import so the global exists when those modules evaluate.
  */
-import MaterialCommunityIconsGlyphMap from "@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json";
-import IoniconsGlyphMap from "@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json";
+import MaterialCommunityIconsGlyphMap from '@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json';
+import IoniconsGlyphMap from '@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json';
 
-if (typeof globalThis.__DEV__ === "undefined") {
-  (globalThis as { __DEV__?: boolean }).__DEV__ =
-    process.env.NODE_ENV !== "production";
+if (typeof globalThis.__DEV__ === 'undefined') {
+  (globalThis as { __DEV__?: boolean }).__DEV__ = process.env.NODE_ENV !== 'production';
 }
 
 /**
@@ -28,11 +27,11 @@ if (typeof globalThis.__DEV__ === "undefined") {
  * glyphs WITHOUT touching the byte-identical screen code.
  */
 const mciGlyphMap = MaterialCommunityIconsGlyphMap as Record<string, number>;
-if (!mciGlyphMap["file-archive"]) {
-  mciGlyphMap["file-archive"] = mciGlyphMap["zip-box"];
+if (!mciGlyphMap['file-archive']) {
+  mciGlyphMap['file-archive'] = mciGlyphMap['zip-box'];
 }
-if (!mciGlyphMap["shield-minus"]) {
-  mciGlyphMap["shield-minus"] = mciGlyphMap["shield-remove"];
+if (!mciGlyphMap['shield-minus']) {
+  mciGlyphMap['shield-minus'] = mciGlyphMap['shield-remove'];
 }
 
 /**
@@ -52,11 +51,11 @@ if (!mciGlyphMap["shield-minus"]) {
  * code.
  */
 const ioniconsGlyphMap = IoniconsGlyphMap as Record<string, number>;
-if (!ioniconsGlyphMap["bold"]) {
-  ioniconsGlyphMap["bold"] = ioniconsGlyphMap["text"];
+if (!ioniconsGlyphMap['bold']) {
+  ioniconsGlyphMap['bold'] = ioniconsGlyphMap['text'];
 }
-if (!ioniconsGlyphMap["italic"]) {
-  ioniconsGlyphMap["italic"] = ioniconsGlyphMap["text-outline"];
+if (!ioniconsGlyphMap['italic']) {
+  ioniconsGlyphMap['italic'] = ioniconsGlyphMap['text-outline'];
 }
 
 /**
@@ -71,33 +70,27 @@ if (!ioniconsGlyphMap["italic"]) {
  * `import { Alert } from 'react-native'` sees the same patched class
  * static, and the byte-identical screen code stays untouched.
  */
-import AlertModule from "react-native-web/dist/exports/Alert";
+import AlertModule from 'react-native-web/dist/exports/Alert';
 
 type AlertButton = {
   text?: string;
-  style?: "default" | "cancel" | "destructive";
+  style?: 'default' | 'cancel' | 'destructive';
   onPress?: () => void;
 };
 
 const webAlert = AlertModule as unknown as {
-  alert: (
-    title?: string,
-    message?: string,
-    buttons?: AlertButton[],
-  ) => void;
+  alert: (title?: string, message?: string, buttons?: AlertButton[]) => void;
 };
 
 webAlert.alert = (title, message, buttons) => {
-  if (typeof window === "undefined" || typeof window.confirm !== "function") {
+  if (typeof window === 'undefined' || typeof window.confirm !== 'function') {
     return;
   }
-  const accepted = window.confirm(
-    [title, message].filter(Boolean).join("\n\n"),
-  );
+  const accepted = window.confirm([title, message].filter(Boolean).join('\n\n'));
   if (!accepted) return;
   const handler =
-    buttons?.find(button => button.style === "destructive") ??
-    buttons?.find(button => button.style !== "cancel");
+    buttons?.find((button) => button.style === 'destructive') ??
+    buttons?.find((button) => button.style !== 'cancel');
   handler?.onPress?.();
 };
 

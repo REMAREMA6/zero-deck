@@ -66,12 +66,7 @@ function AppButton({
       ]}
     >
       {icon}
-      <Text
-        style={[
-          styles.buttonText,
-          variant === 'outline' && styles.outlineButtonText,
-        ]}
-      >
+      <Text style={[styles.buttonText, variant === 'outline' && styles.outlineButtonText]}>
         {label}
       </Text>
     </TouchableOpacity>
@@ -138,13 +133,7 @@ function Sidebar({
   );
 }
 
-function DetailRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.detailRow}>
       <Text style={styles.detailLabel}>{label}</Text>
@@ -322,7 +311,14 @@ const styles = StyleSheet.create({
     borderColor: '#FFDDE0',
     backgroundColor: '#FFF5F5',
   },
-  redCircle: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#FF454B', alignItems: 'center', justifyContent: 'center' },
+  redCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#FF454B',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   redBannerTitle: { color: '#D9272D', fontWeight: '700', fontSize: 13 },
   redBannerText: { color: MUTED, fontSize: 12, marginTop: 3, lineHeight: 17 },
   metadataCard: {
@@ -395,11 +391,31 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF6F6',
   },
   actionCardHeading: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 10 },
-  blueActionIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: BLUE, alignItems: 'center', justifyContent: 'center' },
-  redActionIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#FF3E45', alignItems: 'center', justifyContent: 'center' },
+  blueActionIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: BLUE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  redActionIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#FF3E45',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   scanActionTitle: { flex: 1, color: '#0349AD', fontSize: 15, fontWeight: '800' },
   deleteActionTitle: { flex: 1, color: '#F12E35', fontSize: 15, fontWeight: '800' },
-  actionDescription: { color: '#4E70A5', fontSize: 12, lineHeight: 21, marginLeft: 66, marginBottom: 17 },
+  actionDescription: {
+    color: '#4E70A5',
+    fontSize: 12,
+    lineHeight: 21,
+    marginLeft: 66,
+    marginBottom: 17,
+  },
   button: {
     minHeight: 42,
     borderRadius: 7,
@@ -425,7 +441,14 @@ const styles = StyleSheet.create({
     borderColor: '#FFE2A0',
     backgroundColor: '#FFFAED',
   },
-  warningIcon: { width: 35, height: 35, borderRadius: 18, backgroundColor: '#FFB83E', alignItems: 'center', justifyContent: 'center' },
+  warningIcon: {
+    width: 35,
+    height: 35,
+    borderRadius: 18,
+    backgroundColor: '#FFB83E',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   warningTitle: { color: '#183357', fontSize: 12, fontWeight: '800', marginBottom: 5 },
   warningText: { color: MUTED, fontSize: 12, lineHeight: 18 },
   historyPanel: {
@@ -445,12 +468,29 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   historyEntryCompact: { flexWrap: 'wrap' },
-  historySearchIcon: { width: 39, height: 39, borderRadius: 20, backgroundColor: '#E8F3FF', alignItems: 'center', justifyContent: 'center' },
+  historySearchIcon: {
+    width: 39,
+    height: 39,
+    borderRadius: 20,
+    backgroundColor: '#E8F3FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   historyDescription: { flex: 1, minWidth: 170 },
   historyTitle: { color: '#365787', fontSize: 12, fontWeight: '700', marginBottom: 5 },
   historySubtitle: { color: MUTED, fontSize: 12 },
   historyDate: { color: MUTED, fontSize: 12 },
-  threatPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#FFF0F0', borderColor: '#FFD9DC', borderWidth: 1, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7 },
+  threatPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#FFF0F0',
+    borderColor: '#FFD9DC',
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
   threatPillText: { color: '#F12F36', fontSize: 11, fontWeight: '700' },
   helpBar: {
     flexDirection: 'row',

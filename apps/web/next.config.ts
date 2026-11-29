@@ -17,7 +17,18 @@ const nextConfig: NextConfig = {
       'react-native': './src/rn-web/react-native-shim.ts',
       'expo-font': './src/rn-web/expo-font-stub.ts',
     },
-    resolveExtensions: ['.web.tsx', '.web.ts', '.web.jsx', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.mjs', '.json'],
+    resolveExtensions: [
+      '.web.tsx',
+      '.web.ts',
+      '.web.jsx',
+      '.web.js',
+      '.tsx',
+      '.ts',
+      '.jsx',
+      '.js',
+      '.mjs',
+      '.json',
+    ],
   },
   webpack: (config) => {
     config.resolve.alias = {
@@ -25,7 +36,13 @@ const nextConfig: NextConfig = {
       'react-native$': path.resolve(__dirname, 'src/rn-web/react-native-shim.ts'),
       'expo-font$': path.resolve(__dirname, 'src/rn-web/expo-font-stub.ts'),
     };
-    config.resolve.extensions = ['.web.tsx', '.web.ts', '.web.jsx', '.web.js', ...(config.resolve.extensions ?? [])];
+    config.resolve.extensions = [
+      '.web.tsx',
+      '.web.ts',
+      '.web.jsx',
+      '.web.js',
+      ...(config.resolve.extensions ?? []),
+    ];
     return config;
   },
 };

@@ -17,8 +17,7 @@ type ScreenLoaderProps<P extends object> = {
   backgroundColor?: string;
 };
 
-const FONT =
-  'system-ui, -apple-system, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+const FONT = 'system-ui, -apple-system, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif';
 
 /**
  * Client-side loader for the React Native hand-off screens.
@@ -46,7 +45,7 @@ export default function ScreenLoader<P extends object>({
     setTimedOut(false);
     setScreen(null);
     load().then(
-      mod => {
+      (mod) => {
         if (alive) setScreen(() => mod.default);
       },
       () => {
@@ -68,7 +67,7 @@ export default function ScreenLoader<P extends object>({
     return () => clearTimeout(timer);
   }, [Screen, failed, attempt]);
 
-  const retry = React.useCallback(() => setAttempt(value => value + 1), []);
+  const retry = React.useCallback(() => setAttempt((value) => value + 1), []);
 
   // Fire once per loaded screen (including the self-healing late arrival).
   // The screen's DOM is committed when this effect runs.
@@ -114,13 +113,10 @@ export default function ScreenLoader<P extends object>({
         >
           !
         </div>
-        <div style={{ color: '#172B49', fontSize: 16, fontWeight: 700 }}>
-          Screen could not load
-        </div>
+        <div style={{ color: '#172B49', fontSize: 16, fontWeight: 700 }}>Screen could not load</div>
         <div style={{ color: '#60779A', fontSize: 13, lineHeight: '20px', maxWidth: 380 }}>
-          The screen is taking unusually long to load. The preview server may
-          have restarted, or a code chunk is stuck on the network. Reload the
-          page to reconnect.
+          The screen is taking unusually long to load. The preview server may have restarted, or a
+          code chunk is stuck on the network. Reload the page to reconnect.
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
           <button

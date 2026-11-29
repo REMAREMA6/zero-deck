@@ -73,7 +73,8 @@ export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAc
     } catch {
       setUrlResult({
         status: 'unavailable',
-        explanation: 'The website-check service could not be reached. No completed result is available.',
+        explanation:
+          'The website-check service could not be reached. No completed result is available.',
       });
       setCheckedAt(new Date().toLocaleString());
     }

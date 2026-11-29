@@ -6,9 +6,7 @@
  * (see `src/app/globals.css`), so the stub only needs to report that
  * fonts are "already loaded" and never touch the network or native modules.
  */
-export async function loadAsync(
-  _source?: unknown,
-): Promise<Record<string, unknown>> {
+export async function loadAsync(_source?: unknown): Promise<Record<string, unknown>> {
   return {};
 }
 
@@ -21,7 +19,5 @@ export async function renderToImageAsync(): Promise<{
   width: number;
   height: number;
 }> {
-  throw new Error(
-    "expo-font.renderToImageAsync is not supported in this web preview",
-  );
+  throw new Error('expo-font.renderToImageAsync is not supported in this web preview');
 }

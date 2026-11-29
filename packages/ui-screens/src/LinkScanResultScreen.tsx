@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import {
-  Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View,
+  Alert,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,10 +14,17 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 
 const C = {
-  navy: '#192D47', text: '#172B49', blue: '#0878F9',
-  paleBlue: '#EAF3FF', bg: '#F6FAFF', white: '#FFFFFF',
-  muted: '#5D759B', border: '#DFEAF9', red: '#F83F43',
-  paleRed: '#FFF6F6', green: '#1EB578',
+  navy: '#192D47',
+  text: '#172B49',
+  blue: '#0878F9',
+  paleBlue: '#EAF3FF',
+  bg: '#F6FAFF',
+  white: '#FFFFFF',
+  muted: '#5D759B',
+  border: '#DFEAF9',
+  red: '#F83F43',
+  paleRed: '#FFF6F6',
+  green: '#1EB578',
 };
 
 type Props = {
@@ -33,7 +46,16 @@ export default function LinkScanResultScreen({
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
-  const resultTitle = verdict === 'known_threat' ? 'Known threat' : verdict === 'suspicious' ? 'Suspicious' : verdict === 'no_match' ? 'No known match' : verdict === 'inconclusive' ? 'Could not decide' : 'Check unavailable';
+  const resultTitle =
+    verdict === 'known_threat'
+      ? 'Known threat'
+      : verdict === 'suspicious'
+        ? 'Suspicious'
+        : verdict === 'no_match'
+          ? 'No known match'
+          : verdict === 'inconclusive'
+            ? 'Could not decide'
+            : 'Check unavailable';
   const [copied, setCopied] = useState(false);
 
   const hostname = (() => {
@@ -58,28 +80,38 @@ export default function LinkScanResultScreen({
           <View style={s.sidebar}>
             <View style={s.brand}>
               <MaterialCommunityIcons name="shield-check" size={39} color={C.blue} />
-              <Text style={s.brandText}>Security <Text style={s.brandAccent}>Scanner</Text></Text>
+              <Text style={s.brandText}>
+                Security <Text style={s.brandAccent}>Scanner</Text>
+              </Text>
             </View>
             <View style={s.navList}>
               <Pressable style={s.navItem} onPress={onBackHome}>
-                <Feather name="home" size={21} color="#E1EAF6" /><Text style={s.navText}>Home</Text>
+                <Feather name="home" size={21} color="#E1EAF6" />
+                <Text style={s.navText}>Home</Text>
               </Pressable>
               <Pressable style={s.navItem}>
-                <Feather name="clock" size={21} color="#E1EAF6" /><Text style={s.navText}>History</Text>
+                <Feather name="clock" size={21} color="#E1EAF6" />
+                <Text style={s.navText}>History</Text>
               </Pressable>
               <Pressable style={s.navItem}>
-                <Feather name="archive" size={21} color="#E1EAF6" /><Text style={s.navText}>Quarantine</Text>
-                <View style={s.badge}><Text style={s.badgeText}>2</Text></View>
+                <Feather name="archive" size={21} color="#E1EAF6" />
+                <Text style={s.navText}>Quarantine</Text>
+                <View style={s.badge}>
+                  <Text style={s.badgeText}>2</Text>
+                </View>
               </Pressable>
               <Pressable style={s.navItem}>
-                <Feather name="settings" size={21} color="#E1EAF6" /><Text style={s.navText}>Settings</Text>
+                <Feather name="settings" size={21} color="#E1EAF6" />
+                <Text style={s.navText}>Settings</Text>
               </Pressable>
             </View>
             <View style={s.privacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
               <View style={{ flex: 1 }}>
                 <Text style={s.privacyTitle}>Files stay on your phone by default.</Text>
-                <Text style={s.privacyCopy}>We don't upload your files without your permission.</Text>
+                <Text style={s.privacyCopy}>
+                  We don't upload your files without your permission.
+                </Text>
               </View>
             </View>
           </View>
@@ -87,8 +119,14 @@ export default function LinkScanResultScreen({
 
         <View style={s.main}>
           <View style={s.topbar}>
-            {!desktop && <Text style={s.mobileBrand}>Security <Text style={s.brandAccent}>Scanner</Text></Text>}
-            <View style={s.userIcon}><Feather name="user" size={17} color={C.navy} /></View>
+            {!desktop && (
+              <Text style={s.mobileBrand}>
+                Security <Text style={s.brandAccent}>Scanner</Text>
+              </Text>
+            )}
+            <View style={s.userIcon}>
+              <Feather name="user" size={17} color={C.navy} />
+            </View>
             <Text style={s.userText}>User</Text>
             <Feather name="chevron-down" size={16} color="#8CA0BC" />
           </View>
@@ -100,7 +138,9 @@ export default function LinkScanResultScreen({
             </Pressable>
 
             <View style={s.heading}>
-              <View style={s.headingIcon}><Feather name="link" size={39} color={C.blue} /></View>
+              <View style={s.headingIcon}>
+                <Feather name="link" size={39} color={C.blue} />
+              </View>
               <View style={s.headingText}>
                 <Text style={s.pageTitle}>Link scan result</Text>
                 <Text style={s.subtitle}>Here's what we found for the link you checked.</Text>
@@ -109,7 +149,9 @@ export default function LinkScanResultScreen({
 
             <View style={s.resultCard}>
               <View style={s.dangerBanner}>
-                <View style={s.dangerIcon}><Feather name="alert-circle" size={38} color={C.white} /></View>
+                <View style={s.dangerIcon}>
+                  <Feather name="alert-circle" size={38} color={C.white} />
+                </View>
                 <View style={s.dangerCopy}>
                   <Text style={s.dangerTitle}>{resultTitle}</Text>
                   <Text style={s.dangerSubtitle}>{explanation}</Text>
@@ -120,11 +162,18 @@ export default function LinkScanResultScreen({
                 <View style={s.linkColumn}>
                   <Text style={s.fieldLabel}>Link checked</Text>
                   <View style={s.urlRow}>
-                    <Text numberOfLines={1} style={s.urlText}>{url}</Text>
+                    <Text numberOfLines={1} style={s.urlText}>
+                      {url}
+                    </Text>
                     <Pressable
                       accessibilityLabel="Open link in browser"
                       style={s.externalButton}
-                      onPress={() => Alert.alert('Caution', 'This link was flagged as potentially dangerous. It has not been opened.')}
+                      onPress={() =>
+                        Alert.alert(
+                          'Caution',
+                          'This link was flagged as potentially dangerous. It has not been opened.',
+                        )
+                      }
                     >
                       <Feather name="external-link" size={17} color={C.muted} />
                     </Pressable>
@@ -141,7 +190,10 @@ export default function LinkScanResultScreen({
                     <Feather name="alert-triangle" size={19} color={C.red} />
                     <View style={s.warningCopy}>
                       <Text style={s.warningTitle}>We recommend you don't open this link.</Text>
-                      <Text style={s.warningText}>It may lead to a fake website, try to steal your information, or install harmful software.</Text>
+                      <Text style={s.warningText}>
+                        It may lead to a fake website, try to steal your information, or install
+                        harmful software.
+                      </Text>
                     </View>
                   </View>
                 </View>
@@ -151,7 +203,12 @@ export default function LinkScanResultScreen({
                     <MaterialCommunityIcons name="shield-check" size={22} color={C.green} />
                     <Text style={s.checkedTitle}>What we checked</Text>
                   </View>
-                  {['Known malicious domains', 'Phishing indicators', 'Suspicious patterns', 'Reputation data'].map((item) => (
+                  {[
+                    'Known malicious domains',
+                    'Phishing indicators',
+                    'Suspicious patterns',
+                    'Reputation data',
+                  ].map((item) => (
                     <View key={item} style={s.checkedItem}>
                       <Feather name="check-circle" size={16} color={C.green} />
                       <Text style={s.checkedText}>{item}</Text>
@@ -166,7 +223,9 @@ export default function LinkScanResultScreen({
                   <View style={s.detailsLeft}>
                     <View style={s.detailRow}>
                       <Text style={s.detailLabel}>Link</Text>
-                      <Text numberOfLines={2} style={s.detailValueLink}>{url}</Text>
+                      <Text numberOfLines={2} style={s.detailValueLink}>
+                        {url}
+                      </Text>
                     </View>
                     <View style={s.detailRow}>
                       <Text style={s.detailLabel}>Result</Text>
@@ -184,7 +243,9 @@ export default function LinkScanResultScreen({
                     <Text style={s.detailLabel}>Scan type</Text>
                     <Text style={s.detailValueDark}>URL check</Text>
                     <Text style={[s.detailLabel, { marginTop: 18 }]}>What was checked</Text>
-                    <Text style={s.description}>The link's domain, reputation and known malicious indicators.</Text>
+                    <Text style={s.description}>
+                      The link's domain, reputation and known malicious indicators.
+                    </Text>
                   </View>
                 </View>
               </View>
@@ -210,35 +271,118 @@ export default function LinkScanResultScreen({
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.bg },
   app: { flex: 1, flexDirection: 'row', backgroundColor: C.bg },
-  sidebar: { width: 280, backgroundColor: C.navy, paddingHorizontal: 16, paddingTop: 15, paddingBottom: 22 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 8, paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: '#263D58' },
+  sidebar: {
+    width: 280,
+    backgroundColor: C.navy,
+    paddingHorizontal: 16,
+    paddingTop: 15,
+    paddingBottom: 22,
+  },
+  brand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    paddingHorizontal: 8,
+    paddingBottom: 22,
+    borderBottomWidth: 1,
+    borderBottomColor: '#263D58',
+  },
   brandText: { color: C.white, fontSize: 21, fontWeight: '800' },
   brandAccent: { color: '#8EC5FF' },
   navList: { marginTop: 10, gap: 7 },
-  navItem: { minHeight: 45, borderRadius: 10, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  navItem: {
+    minHeight: 45,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
   navText: { color: '#F0F5FC', fontSize: 15, flex: 1 },
-  badge: { minWidth: 23, height: 23, borderRadius: 12, backgroundColor: '#FF5559', alignItems: 'center', justifyContent: 'center' },
+  badge: {
+    minWidth: 23,
+    height: 23,
+    borderRadius: 12,
+    backgroundColor: '#FF5559',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   badgeText: { color: C.white, fontSize: 12, fontWeight: '700' },
-  privacy: { marginTop: 'auto', borderTopWidth: 1, borderTopColor: '#314660', paddingTop: 18, flexDirection: 'row', gap: 12 },
+  privacy: {
+    marginTop: 'auto',
+    borderTopWidth: 1,
+    borderTopColor: '#314660',
+    paddingTop: 18,
+    flexDirection: 'row',
+    gap: 12,
+  },
   privacyTitle: { color: C.white, fontSize: 12, lineHeight: 18, fontWeight: '700' },
   privacyCopy: { color: '#CBD7E8', fontSize: 11, lineHeight: 17, marginTop: 5 },
   main: { flex: 1, minWidth: 0 },
-  topbar: { height: 62, backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: '#E8EEF6', paddingHorizontal: 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 10 },
+  topbar: {
+    height: 62,
+    backgroundColor: C.white,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E8EEF6',
+    paddingHorizontal: 28,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 10,
+  },
   mobileBrand: { color: C.text, fontSize: 14, fontWeight: '800', marginRight: 'auto' },
-  userIcon: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#EDF3FC', alignItems: 'center', justifyContent: 'center' },
+  userIcon: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#EDF3FC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   userText: { color: C.text, fontSize: 14 },
   page: { paddingHorizontal: 35, paddingTop: 24, paddingBottom: 40, flexGrow: 1 },
   pageMobile: { paddingHorizontal: 15, paddingTop: 18 },
   backLink: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10 },
   backText: { color: C.blue, fontSize: 13, fontWeight: '500' },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 23, marginTop: 27, marginBottom: 18 },
-  headingIcon: { width: 70, height: 70, borderRadius: 16, backgroundColor: C.paleBlue, alignItems: 'center', justifyContent: 'center' },
+  headingIcon: {
+    width: 70,
+    height: 70,
+    borderRadius: 16,
+    backgroundColor: C.paleBlue,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headingText: { flex: 1 },
   pageTitle: { color: C.text, fontSize: 30, lineHeight: 37, fontWeight: '800' },
   subtitle: { color: C.muted, fontSize: 16, lineHeight: 24, marginTop: 2 },
-  resultCard: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 9, padding: 23 },
-  dangerBanner: { minHeight: 99, borderWidth: 1, borderColor: '#FFDCDD', borderRadius: 9, backgroundColor: C.paleRed, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 23, paddingVertical: 14, gap: 24 },
-  dangerIcon: { width: 66, height: 66, borderRadius: 33, backgroundColor: C.red, alignItems: 'center', justifyContent: 'center' },
+  resultCard: {
+    backgroundColor: C.white,
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 9,
+    padding: 23,
+  },
+  dangerBanner: {
+    minHeight: 99,
+    borderWidth: 1,
+    borderColor: '#FFDCDD',
+    borderRadius: 9,
+    backgroundColor: C.paleRed,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 23,
+    paddingVertical: 14,
+    gap: 24,
+  },
+  dangerIcon: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    backgroundColor: C.red,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dangerCopy: { flex: 1 },
   dangerTitle: { color: '#D92E30', fontSize: 26, fontWeight: '800', marginBottom: 5 },
   dangerSubtitle: { color: C.muted, fontSize: 14, lineHeight: 21 },
@@ -246,23 +390,69 @@ const s = StyleSheet.create({
   topGridMobile: { flexDirection: 'column' },
   linkColumn: { flex: 1, minWidth: 0 },
   fieldLabel: { color: C.muted, fontSize: 13, marginBottom: 7 },
-  urlRow: { minHeight: 49, flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F7FD', borderWidth: 1, borderColor: C.border, borderRadius: 8, paddingLeft: 15 },
+  urlRow: {
+    minHeight: 49,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F3F7FD',
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 8,
+    paddingLeft: 15,
+  },
   urlText: { flex: 1, minWidth: 0, color: C.text, fontSize: 14 },
   externalButton: { paddingHorizontal: 10, paddingVertical: 12 },
-  copyButton: { minHeight: 49, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: 15, borderWidth: 1, borderColor: C.border, borderRadius: 8, backgroundColor: C.white, marginLeft: 4 },
+  copyButton: {
+    minHeight: 49,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
+    paddingHorizontal: 15,
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 8,
+    backgroundColor: C.white,
+    marginLeft: 4,
+  },
   copyText: { color: C.blue, fontSize: 13, fontWeight: '600' },
   domainRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 11, marginLeft: 11 },
   domainText: { color: C.muted, fontSize: 13 },
-  warningBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginTop: 26, padding: 17, borderWidth: 1, borderColor: '#FFDCDD', borderRadius: 9, backgroundColor: '#FFF8F8' },
+  warningBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+    marginTop: 26,
+    padding: 17,
+    borderWidth: 1,
+    borderColor: '#FFDCDD',
+    borderRadius: 9,
+    backgroundColor: '#FFF8F8',
+  },
   warningCopy: { flex: 1 },
   warningTitle: { color: '#E02F32', fontSize: 14, fontWeight: '700', marginBottom: 5 },
   warningText: { color: C.muted, fontSize: 12, lineHeight: 19 },
-  checkedCard: { width: '34%', minWidth: 210, borderWidth: 1, borderColor: C.border, borderRadius: 9, backgroundColor: '#F8FBFF', padding: 20 },
+  checkedCard: {
+    width: '34%',
+    minWidth: 210,
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 9,
+    backgroundColor: '#F8FBFF',
+    padding: 20,
+  },
   checkedHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   checkedTitle: { color: C.text, fontSize: 13, fontWeight: '700' },
   checkedItem: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
   checkedText: { color: C.muted, fontSize: 13, flexShrink: 1 },
-  detailsCard: { borderWidth: 1, borderColor: C.border, borderRadius: 9, padding: 10, marginTop: 30, backgroundColor: C.white },
+  detailsCard: {
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 9,
+    padding: 10,
+    marginTop: 30,
+    backgroundColor: C.white,
+  },
   detailsTitle: { color: C.text, fontSize: 16, fontWeight: '700', marginBottom: 9 },
   detailsGrid: { flexDirection: 'row' },
   detailsGridMobile: { flexDirection: 'column' },
@@ -273,13 +463,41 @@ const s = StyleSheet.create({
   detailValue: { color: C.muted, fontSize: 13, flex: 1 },
   resultValue: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 },
   resultValueText: { color: C.red, fontSize: 13 },
-  detailsRight: { flex: 1, paddingHorizontal: 43, paddingVertical: 10, borderLeftWidth: 1, borderLeftColor: C.border },
+  detailsRight: {
+    flex: 1,
+    paddingHorizontal: 43,
+    paddingVertical: 10,
+    borderLeftWidth: 1,
+    borderLeftColor: C.border,
+  },
   detailValueDark: { color: C.text, fontSize: 13, marginTop: 6 },
   description: { color: C.muted, fontSize: 13, lineHeight: 22, marginTop: 5, maxWidth: 300 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 28 },
   actionsMobile: { flexDirection: 'column', alignItems: 'stretch' },
-  primaryButton: { minHeight: 46, minWidth: 278, borderRadius: 8, backgroundColor: C.blue, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 18 },
+  primaryButton: {
+    minHeight: 46,
+    minWidth: 278,
+    borderRadius: 8,
+    backgroundColor: C.blue,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    paddingHorizontal: 18,
+  },
   primaryButtonText: { color: C.white, fontSize: 13, fontWeight: '600' },
-  secondaryButton: { minHeight: 46, minWidth: 264, borderRadius: 8, borderWidth: 1.5, borderColor: '#8AB7FF', backgroundColor: C.white, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 18 },
+  secondaryButton: {
+    minHeight: 46,
+    minWidth: 264,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: '#8AB7FF',
+    backgroundColor: C.white,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    paddingHorizontal: 18,
+  },
   secondaryButtonText: { color: C.blue, fontSize: 13, fontWeight: '600' },
 });
