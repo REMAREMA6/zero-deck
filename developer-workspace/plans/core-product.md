@@ -238,4 +238,4 @@ Preserve the existing visual hierarchy, screen structure, styles, assets and int
 
 ## Current first slice
 
-**Current first slice:** Architect outcome 1.6 is complete and recorded in `developer-workspace/reports/2026-11-29-architecture-reconciliation.md`. Then resume the active Architect outcome 4.3 engine/threat-intelligence evidence evaluation. Schedule outcome 2.7 to integrate the preserved screens before additional UI feature work. A1–A4 and B1–B7 already have implementation/verification evidence recorded in the Developer tracker; revalidate rather than rebuilding them.
+**Current first slice:** Architect outcomes 1.6 (upstream reconciliation) and 4.3 (reference-derived capability/rule evidence extraction) are complete. Begin outcome 2.7: integrate the preserved SCR-02–SCR-09 screens into the existing Web and Android clients, preserving the original visual design and replacing demo behaviour with real state or truthful unavailable states. A1–A4 and B1–B7 already have implementation/verification evidence recorded in the Developer tracker; revalidate rather than rebuilding them.
