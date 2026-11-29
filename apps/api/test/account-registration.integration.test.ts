@@ -50,6 +50,8 @@ describe('account registration with PostgreSQL', () => {
 
     expect(response.statusCode).toBe(202);
     expect(response.json()).toEqual({ status: 'accepted' });
+    expect(response.body).not.toContain(password);
+    expect(response.body).not.toContain('password_hash');
 
     const account = await pool.query<{
       account_id: string;
