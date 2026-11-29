@@ -241,6 +241,27 @@ All three cases were executed independently. The first CI-021 run passed, but it
 
 Each authoritative job log was inspected. Each run selected exactly one test, reported one pass and zero failures, and uploaded its evidence artifact. No production-code defect was established; CI-021 strengthened the test's request and side-effect evidence, while CI-022/023 confirmed the existing approved schedule implementation.
 
-**Scope boundary / next investigation:** CI-022/023 are policy-calculation unit tests, not database lifecycle tests. The next account-deletion cases in `apps/api/test/account-deletion.integration.test.ts` require PostgreSQL. The standalone workflow currently does not provision a database, while Core CI uses PostgreSQL 17 and sets `DATABASE_URL`. Do not classify a missing-database run as a product defect or launch those integration cases until the standalone runner has a deliberate, isolated PostgreSQL setup.
+**Scope boundary:** CI-022/023 are policy-calculation unit tests, not database lifecycle tests. The related PostgreSQL lifecycle cases were subsequently enabled by adding conditional PostgreSQL 17 provisioning and shared workspace-package builds to the standalone runner; see CI-024–CI-026 below. The initial attempts were setup-only failures, not product failures.
 
 **Batch outcome:** CI-021–CI-023 are verified. One batch branch was used: `ci/standalone/round-004/android-account-deletion-policy`. No production source was changed.
+
+
+## CI-024–CI-026 — account-deletion PostgreSQL lifecycle — VERIFIED
+
+The standalone runner initially could not execute these API integration tests: PostgreSQL was provisioned, but Vitest failed during module resolution because `@zerodeck/contracts` had not been built. Runs [46309206516](https://github.com/REMAREMA6/zero-deck/actions/runs/46309206516), [46309215130](https://github.com/REMAREMA6/zero-deck/actions/runs/46309215130) and [46309223587](https://github.com/REMAREMA6/zero-deck/actions/runs/46309223587) therefore executed **zero tests**. These are runner setup failures, not product defects, and are not counted as test results.
+
+The runner was corrected on the single batch branch to:
+- build `@zerodeck/contracts` and `@zerodeck/domain` before standalone API tests;
+- provision an isolated PostgreSQL 17 container only when the manifest sets `requiresDatabase: true`;
+- wait for PostgreSQL readiness and set the test-only `DATABASE_URL` and `NODE_ENV`;
+- run Prettier checks over the changed test files, manifest and workflow.
+
+| CI | Runtime observation from the authoritative log | Run / evidence |
+|---|---|---|
+| CI-024 | With no configured retention policy, account remains `active`, existing session remains valid, and `account_deletion_requests` contains zero rows. | [Run 46309320847](https://github.com/REMAREMA6/zero-deck/actions/runs/46309320847) — `zerodeck-46309320847-1-evidence` |
+| CI-025 | Wrong password returns 401. Valid confirmation returns 202 with access disabled, sessions revoked and `personalDataDeleted: false`. Existing session and password login then fail; account remains before due time. At due time, one account is deleted along with credentials and sessions. Audit row is anonymized, completed at `2026-12-30T00:00:00.000Z`, retained through `2027-12-30T00:00:00.000Z`, then expired by the later worker execution. | [Run 46309324909](https://github.com/REMAREMA6/zero-deck/actions/runs/46309324909) — `zerodeck-46309324909-1-evidence` |
+| CI-026 | Unconfirmed request returns HTTP 422; account remains `active`, existing session remains valid, and zero deletion-request rows are created. The final authoritative rerun also passed the formatting preflight. | [Run 46309737311](https://github.com/REMAREMA6/zero-deck/actions/runs/46309737311) — `zerodeck-46309737311-1-evidence` |
+
+All three authoritative runs selected exactly one assertion, reported one pass and zero failures, and uploaded run-specific evidence. The PostgreSQL readiness, package-build and test logs were inspected. [Run 46309737311](https://github.com/REMAREMA6/zero-deck/actions/runs/46309737311) additionally confirms: **all matched files use Prettier code style**. No production-code defect was established and no production source was changed.
+
+**Batch CI-021–CI-026 conclusion:** six independent cases are verified on one branch, `ci/standalone/round-004/android-account-deletion-policy`. The only corrections were test-evidence strengthening and standalone-runner prerequisites. The initial CI-024–CI-026 attempts are recorded as setup failures and are not counted as passes or product failures. The next work should begin by reviewing the remaining API test declarations and their database/setup dependencies before assigning CI-027 onward.
