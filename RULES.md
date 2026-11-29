@@ -29,15 +29,17 @@ A **deliverable** is anything the owner designates as such. The owner — never 
 
 Every agent role must consult the **complete current `software-rules/` collection** before relevant work, regardless of who authored a record. This applies to Reverse Engineering, Product Management, OpenSpec Architecture and Development. No role may limit its review to records produced by itself or by the Reverse Engineering Agent.
 
-Keep two purposes distinct:
+Use the two named rule families:
 
-- **Rules of the target software:** what a named reference product or ZeroDeck itself actually does, as established by source/runtime evidence. These are essential for replication, comparison and debugging.
-- **Rules used to build the software:** Product Manager proposals/inferences, Product Owner decisions, architecture/engineering choices, platform constraints and workflow decisions that shaped or constrain construction. These explain the build context and guide future work/debugging; they are not proof of actual runtime behaviour.
+- **Reference Software Rules (RSR):** rules extracted from identified external/reference software, including open-source projects, and used as reference inputs while understanding, designing and building ZeroDeck. They describe the named reference target, not ZeroDeck.
+- **ZeroDeck Product Software Rules (ZPSR):** rules describing ZeroDeck itself. Distinguish intended/declared product rules (PM proposals, requirements, Owner decisions/contracts, with authority and maturity preserved) from implemented product rules supported by ZeroDeck's own source code or runtime evidence.
 
-Both purposes matter. Preserve target, provenance, evidence, authority, maturity and limitations. Do not conflate reference-software behaviour with ZeroDeck behaviour, or construction decisions with observed product behaviour.
+The existing **Runtime** and **Source Code** classifications are evidence/capture classes, not rule families. Runtime means observed by executing the named target; Source Code means extracted by inspecting the named target's source. Either can apply to RSR or ZPSR. Documentation-derived constraints, PM proposals and Owner declarations retain their own origin labels.
+
+If ZeroDeck adopts an idea from reference software, record the adopted ZeroDeck rule separately as ZPSR with its own rationale, authority and status. Intended/declared ZPSR is not proof of implemented behaviour. Preserve target, provenance, evidence, authority, maturity and limitations.
 
 Software Rules are mandatory context for consideration, **not immutable law**. An agent may identify an error, unsuitable rule, outdated constraint or conflict. It must explain the evidence, impact and alternatives and raise the proposed change for discussion with the Product Owner. No agent may silently ignore, bypass, rewrite or independently override a rule. An Owner-authorized change must be recorded as a new/superseding decision, preserve history and be propagated to affected plans, architecture and implementation.
 
 The Architect must reconcile intended architecture with actual Developer implementation and verified evidence, update outcome-level tasks/statuses, and hand off. The Developer then decomposes the next eligible outcome, implements and verifies exactly one task per execution cycle, updates its own tracker and stops to report before starting another.
 
-**Decision record:** [ZD-WF-DEC-2026-11-29-04](developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md).
+**Decision records:** [ZD-WF-DEC-2026-11-29-04](developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md) and [ZD-WF-DEC-2026-11-29-05](developer-workspace/decisions/2026-11-29-software-rules-classification-names.md).
