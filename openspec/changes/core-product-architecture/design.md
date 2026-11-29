@@ -2,19 +2,26 @@
 
 ## Context
 
-See [proposal.md](proposal.md) for the motivation and scope. The architecture is based on the Product-Design Closure and Architecture Handoff, the five product contracts, the eight authentication owner decisions, the Phase 9 owner-decision register, the question-disposition register, and the Software Rules workspace.
+See [proposal.md](proposal.md) for the motivation and scope. This architecture has been revised after inspecting the complete relevant Reverse Engineering, Product Management and Developer workspaces, including the five product contracts, owner decisions, platform/integration assessment, RE Software Rules, interface source review, preserved owner-supplied UI source and current Developer implementation evidence.
 
-The current repository contains planning material, not a first-party ZeroDeck runtime. There are no ZeroDeck runtime observations. The product contracts define intended behaviour but do not prove implementation conformance. Software Rules capture remains incomplete; unknown properties must remain unknown until evidence or an owner decision resolves them.
+The repository now contains a first-party implementation under `apps/` and `packages/`, PostgreSQL migrations, GitHub Actions workflows and Developer verification evidence. The Developer tracker records 14 Done, 14 Partial, 4 Blocked and 19 Not Started outcomes across its 51-outcome baseline as of 2026-11-29. These are Developer assessments, not independent Architect approval. Existing code and successful CI runs prove only the paths actually tested; they do not establish complete runtime, platform or product conformance. No production deployment/runtime evidence is claimed.
+
+The Software Rules capture remains explicitly incomplete and not replication-sufficient. That maturity status must be preserved, but it does not prevent reuse of the already-built owner-supplied interface. Existing UI source rules are supplementary evidence; the screen source itself is the starting implementation/design asset. No new reverse engineering of unrelated software or additional UI rule extraction is required before reusing it.
 
 Authority is not uniform across the product material:
 
-- Explicit owner decisions and the Phase 9 owner decision register are normative product policy.
-- The five contracts are the canonical product requirements, but PM-proposed material is adopted only to the extent explicitly accepted or recorded as product-material requirements.
-- Software Rules owner rules are owner-declared; product-material rules remain provisional where marked.
+- Explicit Product Owner decisions and the later owner decision records are normative within their stated scope.
+- The five PM contracts are the canonical product-requirements inputs. Their per-requirement authority labels control: PM-proposed requirements are not automatically owner-approved.
+- PM's platform/integration assessment is an existing upstream stack recommendation and must be consumed. The Owner has directed the Architect to carry its client-stack baseline forward rather than treat the stack as wholly undecided. The PM artifact's original "leading recommendation; not final" label is preserved; the Architect adopts it as the proposed architecture baseline and any material deviation requires an explicit architecture decision and owner review.
+- RE Software Rules distinguish Owner-declared decisions, PM product material, reference-source rules, official platform/provider constraints and unknowns. They inform architecture but do not automatically become ZeroDeck runtime facts.
 - Prior-art projects and platform/provider documentation are evidence for evaluating mechanisms, not automatic ZeroDeck requirements.
-- The 49 deferred questions are not silently resolved by architecture.
+- The 49 Phase 9 deferred questions remain deferred except where a later explicit Owner decision has superseded a question. In particular, the account-deletion schedule is now owner-approved; quarantine retention remains open.
+- The older 2026-11-24 scanner screen-design package is historical design context. The later owner-approved MVP boundary and 2026-11-27/28 PM contracts and decisions govern scope and product policy.
+- The Owner clarified that `lordwhitefire/Zerodek` is their original repository containing existing mock screens and UI boilerplate. This clarification supersedes the older RE note describing it as Felix's fork. The preserved copy is under [developer-workspace/reference-interface](../../../developer-workspace/reference-interface/lordwhitefire-Zerodek/SOURCE-SNAPSHOT.md).
 
-The owner has explicitly selected PostgreSQL for the initial core build and real PostgreSQL-backed development/CI tests. Neon and Vercel belong to the later integration/deployment stage. The owner does not run local terminal commands; command execution, package installation and CI validation are performed through GitHub Actions.
+The Owner has explicitly selected PostgreSQL for the initial core build and real PostgreSQL-backed development/CI tests. Neon is the preferred managed PostgreSQL service for the later integration stage; Vercel and other hosted integrations remain deferred. The owner does not run local terminal commands; command execution, package installation and CI validation are performed through GitHub Actions.
+
+The current upstream consultation record is [ZD-WF-DEC-2026-11-29-03](../../../developer-workspace/decisions/2026-11-29-upstream-decision-inheritance-and-agent-handoffs.md).
 
 ## Goals / Non-Goals
 
@@ -27,7 +34,8 @@ The owner has explicitly selected PostgreSQL for the initial core build and real
 - Make the core independently buildable and testable against PostgreSQL without Neon, Vercel or live external credentials.
 - Isolate platform-specific file access and storage behind explicit capability boundaries.
 - Make security, privacy, failure behaviour, and evidence requirements visible in implementation tasks.
-- Preserve portability and an uncomplicated later path to Neon and Vercel without coupling domain logic to either service.
+- Preserve and integrate the existing owner-supplied screen implementation rather than creating a replacement UI from scratch.
+- Preserve portability and an uncomplicated later path to Neon and the separately approved hosting/deployment target without coupling domain logic to a vendor.
 
 **Non-Goals:**
 
@@ -37,20 +45,60 @@ The owner has explicitly selected PostgreSQL for the initial core build and real
 - Building an admin portal, device privacy audit, scan-history feature, browser extension, automatic/background protection, or IP investigation.
 - Defining legal conclusions, numeric abuse limits, retention durations, SLOs, RTO/RPO, or provider spend ceilings without evidence and required owner/specialist approval.
 - Deploying to Neon or Vercel during the core build.
-- Prescribing a frontend framework, backend framework, language, ORM, or scanner library where the owner has not selected one.
+- Rebuilding the existing interface from scratch or implementing all 17/18 reference screens as though they were all in the approved MVP.
+- Selecting a production malware engine, threat-intelligence feed, URL provider, billing provider, production hosting target or cryptographic quarantine policy without the required evidence and approval.
+- Treating the Developer's current backend framework/runtime choice as a Product Owner decision; those remain implementation choices within the first-party backend boundary.
 
 ## Architecture at a glance
 
 The recommended shape is a **modular monolith backend with two platform clients and explicit local capability adapters**.
 
-- **Web client:** account and product UI, browser file-selection/access adapter, local analysis adapter where supported, and browser-local quarantine adapter only where its guarantees are demonstrated.
-- **Android client:** account and product UI, Android file-access adapter, on-device analysis adapter, and app-private encrypted quarantine adapter.
-- **Backend application:** one deployable application organized into bounded modules for identity/session, authorization and entitlements, owner activation, usage controls, URL-check orchestration, and minimal audit/operations.
-- **PostgreSQL:** authoritative persistence for account identity, credential/session state, entitlement and activation state, usage-control records, and justified minimal operational/audit records.
+- **Web client:** a separate React/Next.js + TypeScript application for account and product UI, browser file-selection/access, local analysis where supported, and browser-local quarantine only where its guarantees are demonstrated. Reuse the existing Next.js preview bridge/screen components or an equivalent adaptation that preserves the supplied screens.
+- **Android client:** Expo + React Native + TypeScript, reusing the existing screen components and adding native Android modules only where file access, streaming, encryption/key integration or quarantine semantics require them and are validated.
+- **Shared TypeScript packages:** API contracts, domain types, validation and platform-independent business rules. Do not force platform-specific UI, file access or storage into a single abstraction.
+- **Backend application:** one first-party trusted application organized into bounded modules for identity/session, authorization and entitlements, owner activation, usage controls, URL-check orchestration, and minimal audit/operations. The current Developer implementation uses Node.js 24 and Fastify; these are Developer implementation choices, not PM-selected frameworks, and may continue if the Developer's conformance review confirms they fit.
+- **PostgreSQL:** authoritative persistence for account identity, credential/session state, entitlement and activation state, usage-control records, and justified minimal operational/audit records. Neon remains a later managed integration, not a core-build dependency.
 - **Provider ports:** interfaces for email delivery, analysis-engine integration where applicable, and URL reputation lookup. During the core build, deterministic test adapters are used; no production provider is called.
 - **CI:** GitHub Actions runs application checks, PostgreSQL-backed integration tests, and browser tests. Platform-specific Android tests run in a controlled CI environment.
 
 The modular monolith is a starting topology, not a commitment to a microservice split. Modules must have clear ownership and interfaces so that later extraction is possible only if measured operational needs justify it.
+
+### D11. Adopt the inherited client-stack baseline
+
+The client stack baseline is:
+- Android: Expo + React Native + TypeScript.
+- Web: separate React/Next.js + TypeScript.
+- Shared: TypeScript contracts, domain types, validation and non-platform business rules where useful.
+
+This carries forward the Product Management Agent's platform/integration assessment and the Owner's instruction that the upstream stack direction is a constraint, not a blank slate. The assessment itself labels the client stack a leading recommendation rather than a final approved implementation architecture; this architecture adopts it as the technical baseline. A material change requires an Architect decision and Product Owner review.
+
+The first-party backend/authentication boundary and PostgreSQL core/Neon-later sequence are inherited owner directions. The Developer retains discretion over the backend runtime/framework and supporting packages where not selected upstream. The current Node.js 24/Fastify implementation may continue if its Developer conformance review confirms compatibility.
+
+### D12. Reuse the existing owner-supplied interface
+
+The pinned source at `lordwhitefire/Zerodek@86908bff1aa1bbf85a231ba0d47b8fe9fff148c6` is the starting interface implementation/design asset. It is preserved under `developer-workspace/reference-interface/lordwhitefire-Zerodek/`.
+
+Reuse the existing screens for the approved MVP:
+- SCR-02 Dashboard;
+- SCR-03 File Selection;
+- SCR-04 Scan Progress;
+- SCR-05 File Result;
+- SCR-06 Website/Link Input;
+- SCR-07 Link Result;
+- SCR-08 Quarantine List;
+- SCR-09 Quarantine Details.
+
+SCR-01 Welcome is an entry-screen reference; its exact inclusion in the MVP reproduction boundary is not established. Screens SCR-10 onward and admin/health/help/privacy-audit/real-time-protection surfaces are not promoted into the MVP merely because they exist in the source repository.
+
+Preserve visual hierarchy, screen structure, styling, assets and responsive interaction patterns. Adapt routing, platform bridges and callbacks as required by the approved architecture. Do not redesign or recreate the screens from scratch. Replace demo/sample data, fake progress and placeholder actions with real application state or truthful unavailable/unsupported states. Existing source code is not proof that scanning, quarantine, restore, deletion or URL-provider operations work.
+
+No additional reverse engineering of unrelated software or new UI software-rule extraction is required before reuse. The existing UI-SRC-001..011 rules remain supplementary source-derived evidence; actual ZeroDeck runtime verification is a Developer responsibility.
+
+### D13. Upstream workspace consultation and decision inheritance
+
+Each agent must inspect the relevant predecessor workspaces and deliverables before planning. The Architect consumes RE evidence and Software Rules, PM contracts and recommendations, owner decisions, screen/design material and the existing Developer implementation. The Developer must consult those same applicable inputs plus the updated architecture and release material before implementation.
+
+Preserve authority labels. Owner decisions bind within scope; RE evidence describes its reference target; PM proposals remain proposals unless adopted; Architect decisions constrain Developer implementation; Developer discretion applies only where upstream material leaves a choice open. A missing release package or uninspected workspace is a visible gap, not permission to invent.
 
 ## Decisions
 
@@ -130,7 +178,7 @@ If protected work is queued, the worker must re-check the authoritative gates im
 
 PostgreSQL holds the minimum state needed for shared identity, authentication/session revocation, entitlements, owner activation, usage controls and justified minimal audit/operational records. File bytes, quarantine content and keys, submitted URLs, full provider responses and scan/check results are not persisted by default.
 
-Data categories, field-level retention, audit access, backup expiry, deletion propagation and legal exceptions must be documented before release. Account deletion disables access and revokes sessions immediately; personal data follows a documented deletion schedule. Retained records require a legitimate purpose, reason and period. Backup and audit retention must not silently defeat account deletion.
+Data categories, field-level retention, audit access, backup expiry, deletion propagation and legal exceptions must be documented before release. The Owner has approved the initial account-deletion policy: disable access and revoke sessions immediately; delete personal account data 30 days after the confirmed request; retain only the minimal deletion security/audit record for 12 calendar months after personal-data deletion; purge expired audit records through the approved daily 02:00 UTC worker. This schedule applies to account data only and does not resolve quarantine retention. Applicable-market legal review remains a production-readiness gate. Backup and audit retention must not silently defeat account deletion.
 
 **Rationale:** aligns storage with server authority and data-minimization policy.
 
