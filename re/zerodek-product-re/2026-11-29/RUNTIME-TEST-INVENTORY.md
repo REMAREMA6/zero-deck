@@ -2,7 +2,7 @@
 
 ## Status
 
-**Inventory in progress. No test CI runs have been launched from this inventory yet.**
+**Inventory in progress. Round 001 has launched 10 independent CI workflow runs.** See [Round 001 execution record](./ROUND-001-TEN-INDEPENDENT-CI-RUNS.md). The user asked that the runs be left alone until they report the round complete.
 
 This inventory follows [RUNTIME-INVESTIGATIVE-AND-VERIFICATION-TEST-STRATEGY.md](./RUNTIME-INVESTIGATIVE-AND-VERIFICATION-TEST-STRATEGY.md): tests must be classified by purpose, and each independently identified test/probe must have its own CI run and evidence.
 
@@ -62,7 +62,7 @@ This is not yet the final CI count. It is a transparent baseline, not an assumpt
 - Core CI currently runs formatting, type checking, the workspace test scripts, API integration tests, and builds as grouped workflow steps.
 - The Android emulator workflow builds APKs and then runs Maestro scenario flows.
 
-These existing commands run suites or flows. They do **not** yet provide the owner's required one-independent-CI-per-test execution/reporting model.
+These existing commands run suites or flows. They did **not** provide the owner's required one-independent-CI-per-test execution/reporting model. The dedicated `.github/workflows/standalone-test.yml` now provides a one-test selector, requires Vitest to report exactly one executed test, and uploads per-run evidence.
 
 ## Purpose classification still required
 
@@ -83,9 +83,9 @@ Do not infer the owner's intended investigative purpose from a test name alone. 
 3. Decompose the two Maestro flows into individually meaningful navigation, screen-state, and interaction checks; keep shared emulator/APK setup as prerequisites, not fake tests.
 4. Review the Playwright viewport loop and identify whether each viewport is an independent test (currently it is already reported as seven instances by Playwright).
 5. Add a purpose and observation record for every test: investigative, diagnostic, boundary, verification, or regression.
-6. Build the CI execution mechanism so one selected test identifier is run per independent GitHub Actions workflow run, with its own run URL, logs, and outcome.
-7. Present the finalized test inventory and exact CI count, then execute in batches of up to ten independent CI runs. Review and act on the batch before launching the next.
+6. Continue reviewing the remaining test bodies and assign each an explicit investigative or verification purpose.
+7. Finalize the total inventory and exact CI count, then continue in batches of up to ten independent CI runs. Review and act on each batch before launching the next.
 
 ## Execution boundary
 
-Do not launch the full test suite as a substitute for this process. Do not launch ten tests in one workflow and count them as ten independent CIs. Do not start the expensive Android emulator workflow until focused prerequisites and individually executed tests have cleared their gates. The Android emulator workflow remains the final broader verification after the individual checks.
+Do not launch the full test suite as a substitute for this process. Do not launch ten tests in one workflow and count them as ten independent CIs. Do not start the expensive Android emulator workflow until focused prerequisites and individually executed tests have cleared their gates. The Android emulator workflow remains the final broader verification after the individual checks. Do not inspect or poll Round 001 until the user says it is complete.
