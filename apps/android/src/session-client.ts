@@ -3,6 +3,60 @@ export interface SessionTokenStorage {
   clear(): Promise<void>;
 }
 
+export interface RestoredSessionProfile {
+  accountId: string;
+  sessionId: string;
+  email: string;
+  emailVerified: boolean;
+}
+
+export class SessionRestoreError extends Error {
+  constructor(readonly reason: 'unavailable' | 'invalid_response' | 'secure_storage') {
+    super('The stored session could not be verified. Try again later.');
+    this.name = 'SessionRestoreError';
+  }
+}
+
+export async function restoreSessionProfile(
+  apiBaseUrl: string,
+  token: string,
+  storage: SessionTokenStorage,
+  fetcher: typeof fetch = fetch,
+): Promise<RestoredSessionProfile | null> {
+  let response: Response;
+  try {
+    response = await fetcher(apiBaseUrl.replace(/\\/+$/, '') + '/v1/session', {
+      headers: { authorization: 'Bearer ' + token },
+    });
+  } catch {
+    throw new SessionRestoreError('unavailable');
+  }
+
+  if (response.status === 401) {
+    try {
+      await storage.clear();
+    } catch {
+      throw new SessionRestoreError('secure_storage');
+    }
+    return null;
+  }
+  if (!response.ok) throw new SessionRestoreError('unavailable');
+
+  const payload: unknown = await response.json().catch(() => null);
+  if (
+    typeof payload !== 'object' ||
+    payload === null ||
+    typeof (payload as Record<string, unknown>).accountId !== 'string' ||
+    typeof (payload as Record<string, unknown>).sessionId !== 'string' ||
+    typeof (payload as Record<string, unknown>).email !== 'string' ||
+    typeof (payload as Record<string, unknown>).emailVerified !== 'boolean'
+  ) {
+    throw new SessionRestoreError('invalid_response');
+  }
+
+  return payload as RestoredSessionProfile;
+}
+
 export interface RotatedSession {
   accountId: string;
   sessionId: string;
@@ -40,7 +94,14 @@ export async function rotateSessionCredential(
     throw new SessionRotationError('unavailable');
   }
 
-  if (response.status === 401) throw new SessionRotationError('unauthenticated');
+  if (response.status === 401) {
+    try {
+      await storage.clear();
+    } catch {
+      // The rejected credential is never reused; later secure-store access reports failure.
+    }
+    throw new SessionRotationError('unauthenticated');
+  }
   if (!response.ok) throw new SessionRotationError('unavailable');
 
   const payload: unknown = await response.json().catch(() => null);
