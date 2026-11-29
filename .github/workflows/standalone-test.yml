@@ -65,6 +65,10 @@ jobs:
           console.log(JSON.stringify(manifest, null, 2));
           NODE
 
+      - name: Check formatting of the selected test and runner manifest
+        shell: bash
+        run: pnpm exec prettier --check "$TEST_FILE" .ci/standalone-test.json .github/workflows/standalone-test.yml
+
       - name: Prepare Playwright browser runtime
         if: env.TEST_RUNNER == 'playwright'
         shell: bash
