@@ -47,8 +47,13 @@ jobs:
               throw new Error('Missing required manifest field: ' + key);
             }
           }
+          const runner = manifest.runner ?? 'vitest';
+          if (!['vitest', 'playwright'].includes(runner)) {
+            throw new Error('Unsupported standalone runner: ' + runner);
+          }
           fs.appendFileSync(process.env.GITHUB_ENV, [
             'TEST_ID=' + manifest.id,
+            'TEST_RUNNER=' + runner,
             'TEST_PURPOSE=' + manifest.purpose,
             'TEST_PACKAGE=' + manifest.package,
             'TEST_FILE=' + manifest.file,
@@ -59,57 +64,99 @@ jobs:
           console.log(JSON.stringify(manifest, null, 2));
           NODE
 
+      - name: Prepare Playwright browser runtime
+        if: env.TEST_RUNNER == 'playwright'
+        shell: bash
+        run: |
+          pnpm --filter "$TEST_PACKAGE" exec playwright install --with-deps chromium
+          pnpm --filter "$TEST_PACKAGE" build
+
       - name: Execute exactly the selected test case
         shell: bash
         run: |
           set +e
-          pnpm --filter "$TEST_PACKAGE" exec vitest run \
-            --reporter=verbose \
-            --reporter=json \
-            --outputFile=/tmp/standalone-test-result.json \
-            "$TEST_FILE" \
-            -t "$TEST_NAME"
+          if [ "$TEST_RUNNER" = "playwright" ]; then
+            export PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/standalone-test-result.json
+            pnpm --filter "$TEST_PACKAGE" exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=list,json
+          else
+            pnpm --filter "$TEST_PACKAGE" exec vitest run \
+              --reporter=verbose \
+              --reporter=json \
+              --outputFile=/tmp/standalone-test-result.json \
+              "$TEST_FILE" \
+              -t "$TEST_NAME"
+          fi
           test_exit=$?
           set -e
           if [ ! -s /tmp/standalone-test-result.json ]; then
-            echo "Vitest did not produce its machine-readable result." >&2
+            echo "The selected test runner did not produce its machine-readable result." >&2
             exit 2
           fi
           set +e
           node <<'NODE'
           const fs = require('node:fs');
           const result = JSON.parse(fs.readFileSync('/tmp/standalone-test-result.json', 'utf8'));
-          const assertions = (result.testResults || []).flatMap(file => file.assertionResults || []);
-          const selected = assertions.filter(test => String(test.fullName || '').endsWith(process.env.TEST_NAME));
-          const evidence = {
-            testId: process.env.TEST_ID,
-            purpose: process.env.TEST_PURPOSE,
-            question: process.env.TEST_QUESTION,
-            package: process.env.TEST_PACKAGE,
-            file: process.env.TEST_FILE,
-            selectedTest: process.env.TEST_NAME,
-            framework: 'Vitest',
-            totals: {
-              collected: result.numTotalTests,
-              passed: result.numPassedTests,
-              failed: result.numFailedTests,
-              pending: result.numPendingTests,
-            },
-            selectedExecution: selected.map(test => ({
+          let selected = [];
+          let framework = process.env.TEST_RUNNER;
+          if (framework === 'playwright') {
+            const visit = (suites) => {
+              for (const suite of suites || []) {
+                for (const spec of suite.specs || []) {
+                  if (spec.title === process.env.TEST_NAME) selected.push(spec);
+                }
+                visit(suite.suites);
+              }
+            };
+            visit(result.suites);
+            selected = selected.map(spec => ({
+              title: spec.title,
+              ok: spec.ok,
+              tests: (spec.tests || []).map(test => ({
+                expectedStatus: test.expectedStatus,
+                status: test.status,
+                results: (test.results || []).map(run => ({
+                  status: run.status,
+                  duration: run.duration,
+                  error: run.error,
+                  attachments: run.attachments,
+                })),
+              })),
+            }));
+          } else {
+            const assertions = (result.testResults || []).flatMap(file => file.assertionResults || []);
+            selected = assertions.filter(test => String(test.fullName || '').endsWith(process.env.TEST_NAME)).map(test => ({
               fullName: test.fullName,
               status: test.status,
               duration: test.duration,
               ancestorTitles: test.ancestorTitles,
               failureMessages: test.failureMessages,
               location: test.location,
-            })),
+            }));
+          }
+          const evidence = {
+            testId: process.env.TEST_ID,
+            purpose: process.env.TEST_PURPOSE,
+            question: process.env.TEST_QUESTION,
+            runner: framework,
+            package: process.env.TEST_PACKAGE,
+            file: process.env.TEST_FILE,
+            selectedTest: process.env.TEST_NAME,
+            runnerSummary: framework === 'vitest' ? {
+              collected: result.numTotalTests,
+              passed: result.numPassedTests,
+              failed: result.numFailedTests,
+              pending: result.numPendingTests,
+            } : result.stats,
+            selectedExecution: selected,
             selectedCount: selected.length,
-            evidenceNote: 'Collected tests may include skipped tests. Isolation is determined by the exact selected assertion, not numTotalTests.',
+            evidenceNote: framework === 'vitest'
+              ? 'Vitest may collect skipped sibling tests. Isolation is determined by the exact selected assertion, not the collected-test total.'
+              : 'Playwright test execution details and attachments are included here; browser runtime evidence is retained under apps/web/test-results.',
           };
           fs.writeFileSync('/tmp/standalone-test-evidence.json', JSON.stringify(evidence, null, 2));
           console.log(JSON.stringify(evidence, null, 2));
           if (selected.length !== 1) {
-            console.error('Isolation error: expected exactly one selected assertion result.');
+            console.error('Isolation error: expected exactly one selected test result.');
             process.exit(3);
           }
           NODE
@@ -128,3 +175,4 @@ jobs:
             .ci/standalone-test.json
             /tmp/standalone-test-result.json
             /tmp/standalone-test-evidence.json
+            apps/web/test-results/**
