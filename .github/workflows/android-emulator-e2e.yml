@@ -104,6 +104,8 @@ jobs:
             adb pull /sdcard/zerodeck-product-smoke.png apps/android/e2e/artifacts/zerodeck-product-smoke.png
             adb uninstall com.zerodeck.app
 
+            adb shell mkdir -p /sdcard/Download
+            adb push apps/android/e2e/fixtures/zerodeck-native-e2e-fixture.txt /sdcard/Download/zerodeck-native-e2e-fixture.txt
             adb install /tmp/zerodeck-ui-e2e-debug.apk
             maestro test --format junit --output apps/android/e2e/artifacts/security-workspace.xml apps/android/e2e/maestro/security-workspace.yaml
             adb shell screencap -p /sdcard/zerodeck-security-workspace.png
