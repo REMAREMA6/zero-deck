@@ -1,0 +1,10 @@
+{
+  "id": "CI-003",
+  "branch": "ci/standalone/round-001/ci-003-local-no-network",
+  "purpose": "boundary-investigation",
+  "question": "Does the Android document adapter read selected bytes locally without crossing the network boundary?",
+  "package": "@zerodeck/android",
+  "file": "test/file-selection.test.ts",
+  "testName": "reads selected bytes locally without initiating a network request",
+  "expectedObservation": "The selected bytes are read and the global fetch mock receives no calls."
+}
