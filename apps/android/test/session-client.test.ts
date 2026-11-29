@@ -212,13 +212,15 @@ describe('Android session rotation client', () => {
   it('does not clear a possibly valid credential when rotation is temporarily unavailable', async () => {
     const { storage, values } = createStorage();
     values.set('session', 'possibly-valid-token');
+    let responseStatus = 0;
     const fetcher = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       expect(String(url)).toBe('https://api.example.test/v1/sessions/current/rotate');
       expect(init?.method).toBe('POST');
       expect(new Headers(init?.headers).get('authorization')).toBe(
         'Bearer possibly-valid-token',
       );
-      return new Response(null, { status: 503 });
+      responseStatus = 503;
+      return new Response(null, { status: responseStatus });
     });
 
     await expect(
@@ -234,5 +236,12 @@ describe('Android session rotation client', () => {
     expect(values.get('session')).toBe('possibly-valid-token');
     expect(storage.write).not.toHaveBeenCalled();
     expect(storage.clear).not.toHaveBeenCalled();
+    console.log('[CI-021 runtime observation]', JSON.stringify({
+      requestCount: fetcher.mock.calls.length,
+      responseStatus,
+      storedCredential: values.get('session'),
+      secureWrites: storage.write.mock.calls.length,
+      secureClears: storage.clear.mock.calls.length,
+    }));
   });
 });
