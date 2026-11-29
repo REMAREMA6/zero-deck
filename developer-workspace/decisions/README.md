@@ -16,7 +16,7 @@ This directory preserves explicit Product Owner decisions and workflow correctio
 
 | Date | Decision | Status | Record |
 |---|---|---|---|
-| 2026-11-29 | Separate software-rule provenance and agent ownership | Active | [Software Rules provenance and agent ownership](2026-11-29-software-rules-provenance-and-agent-ownership.md) |
+| 2026-11-29 | Separate software-rule provenance and agent ownership | Active | [Software Rules provenance and agent ownership](2026-11-29-software-rules-provenance-and-agent-ownership.md) |\n| 2026-11-29 | Software release deliverable ownership and mandatory Developer consumption | Active | [Software Release deliverables and Developer consumption](2026-11-29-software-release-deliverables-and-developer-consumption.md) |
 
 ## Existing project decisions and policies to preserve
 
