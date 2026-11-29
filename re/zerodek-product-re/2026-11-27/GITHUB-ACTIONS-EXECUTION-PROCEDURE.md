@@ -104,7 +104,84 @@ Every workflow-based finding must identify:
 
 Keep evidence classes distinct: runtime-observed behaviour, source-derived rules, documented external contracts, owner-declared intent, inference, and unknown. Reference-project results do not become ZeroDeck requirements automatically.
 
-## 9. Renewed Phase 7
+## 9. Failure escalation, root-cause research, and test-cost control
+
+This section is mandatory for implementation and CI troubleshooting. Its purpose is to stop repeated speculative edits and prevent expensive emulator/E2E runs from being used as the first diagnostic tool.
+
+### 9.1 Failure counting
+
+1. Track failures by the underlying issue, not merely by workflow-run number. Repeated manifestations of the same suspected root cause across different runs count together.
+2. Keep unrelated failures separate. For example, a formatting failure and an Android dependency-resolution failure are different failure tracks.
+3. Record each occurrence with the commit SHA, workflow/run URL and ID, failing job/step, exact error, relevant log excerpt, and whether the failure occurred before or during the target test.
+4. A retry that repeats the same error is another occurrence; it is not evidence that the issue has been fixed.
+5. Do not wait for three failures when the evidence already establishes a root cause or a clear blocker. The threshold is an escalation ceiling, not a target.
+
+### 9.2 Mandatory research threshold
+
+When the same underlying issue has failed up to three times, stop trial-and-error implementation changes. Before another expensive run:
+
+1. Research the exact error and affected toolchain, dependency, platform, configuration, or API.
+2. Prefer official documentation, release notes, upstream issue trackers, maintainers' guidance, and reproducible reports from established sources.
+3. Inspect the repository's actual source, lockfiles, build scripts, workflow configuration, environment variables, dependency versions, and relevant history.
+4. Compare the observed failure against the documented expected behaviour and known compatibility constraints.
+5. Identify the earliest point where expected behaviour diverges from actual behaviour.
+6. Write down the root-cause conclusion and evidence. If the evidence is insufficient, state **root cause inconclusive**, list the plausible candidates and the evidence for/against each, and identify the smallest diagnostic needed. Do not present a guess as fact.
+7. Only then propose a targeted correction. Explain why that change addresses the evidenced cause and what test will falsify the diagnosis if it is wrong.
+
+No speculative dependency upgrades, workflow rewrites, selector changes, or broad refactors merely to see whether the next run passes.
+
+### 9.3 Test in cost-efficient layers
+
+After identifying the failure class, run the cheapest relevant checks first, in this order where applicable:
+
+1. **Static and configuration checks:** formatting, lint, configuration/schema validation, workflow YAML validation, dependency/lockfile consistency, and static analysis.
+2. **Focused unit tests:** the smallest test set covering the affected function, module, state transition, or contract.
+3. **Type and build checks:** type-checking, compilation, package/build checks, and dependency resolution for the affected target.
+4. **Focused integration/contract tests:** only the services and boundaries implicated by the failure, using deterministic fixtures or mocks where appropriate.
+5. **Broader regression suite:** the relevant package or application suite after targeted checks pass.
+6. **Expensive end-to-end/device tests:** browser E2E, Android emulator, or physical-device tests only after lower-cost relevant checks pass and the target build is ready.
+
+This is a cost-aware sequence, not a rigid requirement to run irrelevant checks. Select checks that can actually detect the suspected failure. A test that does not exercise the affected code is not meaningful evidence.
+
+### 9.4 Expensive E2E/emulator gate
+
+Before launching an expensive Android emulator/E2E workflow:
+
+- confirm the exact commit and workflow revision to be tested;
+- confirm formatting/lint/configuration checks and relevant unit tests pass;
+- confirm dependency resolution and the relevant production/test APK build pass, unless the build itself is the specific target under diagnosis;
+- confirm the test selector/accessibility contract and fixture assumptions are checked at a lower-cost level where feasible;
+- confirm the workflow will execute the intended scenario rather than fail earlier on a known unrelated gate;
+- state what new evidence this run is expected to provide.
+
+If a prerequisite fails, fix or diagnose that prerequisite first. Do not launch another 20–30 minute emulator run merely to rediscover a known formatting, dependency, or compilation error.
+
+### 9.5 Correction and regression discipline
+
+For every correction, record:
+
+- observed failure and supporting evidence;
+- root cause or explicitly qualified hypothesis;
+- files/configuration changed and why;
+- focused test that demonstrates the correction;
+- relevant regression test and result;
+- remaining risks and untested paths.
+
+A green unit test does not prove the full application works. A successful APK build does not prove the UI flow works. An emulator test that never reaches the target scenario does not verify that scenario. Report the exact scope of each result.
+
+### 9.6 Run-completion handoff and waiting
+
+When a long-running workflow is already in progress and the owner says to wait for its completion notification, do not repeatedly poll, launch replacement runs, or start another expensive workflow. Wait for the owner to report that the run has finished. Once notified:
+
+1. inspect and document that run's final status, logs and artifacts;
+2. identify the first failing step and classify the failure;
+3. update the failure count for the relevant underlying issue;
+4. apply the research threshold and cost-efficient test sequence above;
+5. report the evidence and proposed next action before another expensive run.
+
+The owner should not have to spend time waiting for redundant runs or repeatedly restating this procedure.
+
+## 10. Renewed Phase 7
 
 The previous Phase 7 closeout remains a valid record of the bounded investigation performed under the earlier environment. It is not erased or rewritten as if GitHub Actions had been used then.
 
@@ -122,7 +199,7 @@ The owner has now directed a renewed Phase 7 pass using GitHub Actions for previ
 
 **Important boundary:** this renewed prior-art investigation can improve reference evidence and test procedures. It still cannot establish actual ZeroDeck runtime behaviour where no ZeroDeck implementation/build exists. Actual product conformance capture must be performed against the implemented ZeroDeck target when available.
 
-## 10. Current status
+## 11. Current status
 
 - This procedure is recorded and adopted.
 - The previous bounded Phase 7 closeout is preserved as historical evidence.
