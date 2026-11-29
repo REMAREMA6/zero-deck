@@ -739,7 +739,7 @@ const s = StyleSheet.create({
   },
   noticeText: { flex: 1, color: C.text, fontSize: 13, lineHeight: 19 },
   grid: { flexDirection: 'row', alignItems: 'flex-start', gap: 18 },
-  gridNarrow: { flexDirection: 'column' },
+  gridNarrow: { flexDirection: 'column', alignItems: 'stretch' },
   primaryColumn: { flex: 1, minWidth: 0, gap: 20 },
   secondaryColumn: { width: 320, gap: 18 },
   secondaryNarrow: { width: '100%' },
