@@ -4,12 +4,12 @@
 
 **Current branch:** `main`  
 **Current change:** `core-product-architecture`  
-**Status:** Architecture revised on 2026-11-29 after upstream RE/PM/Developer review. OpenSpec validation passed. Developer outcomes 1.6 and 4.3 are complete. UI integration outcome 2.7 is the next Developer task and remains Not Started. The updated architecture is ready for Product Owner review; hosted integrations remain deferred.
+**Status:** Architect reconciliation updated on 2026-11-29 after reviewing the complete applicable Software Rules collection, Owner decisions, upstream workspaces, Developer tracker, implementation and CI evidence. The 53-outcome plan now reflects 16 Developer-reported Done, 13 Partial, 4 Blocked and 20 Not Started. Outcome 2.7 remains the next eligible Developer outcome. The architecture remains subject to Product Owner review; hosted integrations remain deferred.
 
 | Work ID | Workstream | OpenSpec location | Status | Owner / next action | Exit evidence |
 |---|---|---|---|---|---|
-| ZD-ARCH-CORE | Core product architecture and Developer implementation plan | `openspec/changes/core-product-architecture/` | Revised and OpenSpec-validated on main — ready for Product Owner review | Architect validates the updated planning artifacts and presents the inherited stack/UI decisions; Product Owner reviews | Coherent proposal/design/tasks, traceability, decision log, open-decision register and handoff |
-| ZD-CORE-RECONCILIATION | Upstream workspace/decision inheritance and existing implementation review | `core-product-architecture/tasks.md` §1.6 | Done — 2026-11-29; see Developer reconciliation report | Developer | Consultation record, corrected execution plan, technical decisions, repository baseline and 53-outcome tracker |
+| ZD-ARCH-CORE | Core product architecture and Developer implementation plan | `openspec/changes/core-product-architecture/` | Reconciled against 53 Developer outcomes; Owner review pending | Product Owner reviews the reconciled architecture and any conflicts; Architect maintains outcome-level plan | Updated proposal/design/tasks, traceability, decision log, open-decision register and handoff |
+| ZD-CORE-RECONCILIATION | Upstream workspace/decision inheritance and existing implementation review | `core-product-architecture/tasks.md` §1.6 | Done — 2026-11-29; see Developer reconciliation report | Architect has reconciled the outcome plan against the Developer evidence; Product Owner review pending | Consultation record, corrected execution plan, technical decisions, repository baseline and 53-outcome tracker |
 | ZD-CORE-FOUNDATION | Core repository, modular backend boundary and PostgreSQL foundation | `core-product-architecture/tasks.md` §2 | Partial — workspace, API, DB and CI work already exists; Developer conformance review pending | Developer after outcome 1.6 | PostgreSQL migrations, CI workflow, real PostgreSQL integration evidence, deterministic test adapters |
 | ZD-CORE-IDENTITY | Shared identity, authentication and authorization | `core-product-architecture/tasks.md` §3 | Developer reports complete; Architect conformance review pending | Developer after outcome 1.6 | Cross-platform identity/session tests, fail-closed authorization and revocation evidence |
 | ZD-CORE-FILE | MVP-01 manual file analysis | `core-product-architecture/tasks.md` §4 | Partial — 4.3 reference capability/rule extraction is Done; 4.5 remains blocked on supported formats/budgets and remaining implementation outcomes are pending | Developer; Architect resolves architectural findings | Local-only analysis evidence, engine evaluation, four-outcome mapping, platform support matrix |
@@ -38,3 +38,12 @@
 - The Architect does not decompose those plans into small coding tasks or prescribe the Developer's execution sequence.
 - The Developer Agent owns repository inspection, use of the planning-and-task-breakdown skill, detailed task decomposition, dependency ordering, checkpoints, engineering choices, implementation and continuous testing.
 - Developer breakdowns belong in the Developer's own workspace. They do not replace or rewrite the Architect's outcome-level plans.
+
+## Software Rules and sequential role handoff
+
+- All agent roles consult the complete Software Rules collection regardless of authorship.
+- Preserve the distinction between target-software rules (what the investigated/implemented software does) and construction-context rules (decisions and constraints used to build it).
+- Rules are mandatory context for consideration, not immutable law. Challenge through evidence-led discussion with the Product Owner; never silently override.
+- The Architect reconciles intended architecture with actual Developer implementation and verified evidence, updates outcome-level plans, and hands off.
+- The Developer then decomposes the next eligible outcome into small tasks, implements and verifies exactly one task, updates its tracker, and stops to report before another task.
+- See [Owner decision ZD-WF-DEC-2026-11-29-04](../developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md).
