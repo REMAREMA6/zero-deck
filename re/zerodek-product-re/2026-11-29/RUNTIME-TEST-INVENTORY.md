@@ -2,7 +2,7 @@
 
 ## Status
 
-**Inventory in progress. Round 001 has launched 10 independent CI workflow runs.** See [Round 001 execution record](./ROUND-001-TEN-INDEPENDENT-CI-RUNS.md). The user asked that the runs be left alone until they report the round complete.
+**Inventory in progress.** Apply Product Owner decision [ZD-WF-DEC-2026-11-29-06](../../../developer-workspace/decisions/2026-11-29-runtime-evidence-first-testing-and-investigation-rounds.md): runtime evidence is the primary test output; investigate one problem at a time; verify each correction before moving on. Round 001 launched ten independent CI runs; CI-001 has been inspected and its harness defects are recorded in the [Round 001 execution record](./ROUND-001-TEN-INDEPENDENT-CI-RUNS.md).
 
 This inventory follows [RUNTIME-INVESTIGATIVE-AND-VERIFICATION-TEST-STRATEGY.md](./RUNTIME-INVESTIGATIVE-AND-VERIFICATION-TEST-STRATEGY.md): tests must be classified by purpose, and each independently identified test/probe must have its own CI run and evidence.
 
@@ -62,7 +62,7 @@ This is not yet the final CI count. It is a transparent baseline, not an assumpt
 - Core CI currently runs formatting, type checking, the workspace test scripts, API integration tests, and builds as grouped workflow steps.
 - The Android emulator workflow builds APKs and then runs Maestro scenario flows.
 
-These existing commands run suites or flows. They did **not** provide the owner's required one-independent-CI-per-test execution/reporting model. The dedicated `.github/workflows/standalone-test.yml` now provides a one-test selector, requires Vitest to report exactly one executed test, and uploads per-run evidence.
+These existing commands run suites or flows. They did **not** provide the owner's required one-independent-CI-per-test execution/reporting model. The dedicated `.github/workflows/standalone-test.yml` provides a one-test selector and per-run evidence artifacts. Its original selected-test isolation check and artifact naming were defective; a corrected runner has been committed and is undergoing focused verification. Do not use it for a new batch until that verification is reviewed.
 
 ## Purpose classification still required
 
@@ -83,9 +83,9 @@ Do not infer the owner's intended investigative purpose from a test name alone. 
 3. Decompose the two Maestro flows into individually meaningful navigation, screen-state, and interaction checks; keep shared emulator/APK setup as prerequisites, not fake tests.
 4. Review the Playwright viewport loop and identify whether each viewport is an independent test (currently it is already reported as seven instances by Playwright).
 5. Add a purpose and observation record for every test: investigative, diagnostic, boundary, verification, or regression.
-6. Continue reviewing the remaining test bodies and assign each an explicit investigative or verification purpose.
-7. Finalize the total inventory and exact CI count, then continue in batches of up to ten independent CI runs. Review and act on each batch before launching the next.
+6. Continue reviewing the remaining test bodies and assign each an explicit investigative or verification purpose, with concrete runtime observations for every important stage.
+7. Finalize the total inventory and exact CI count. Use focused batches of up to 30 independent CI runs, never more than 30, and do not include unrelated probes merely to fill a batch. Review the evidence and resolve the current problem before starting another investigation round.
 
 ## Execution boundary
 
-Do not launch the full test suite as a substitute for this process. Do not launch ten tests in one workflow and count them as ten independent CIs. Do not start the expensive Android emulator workflow until focused prerequisites and individually executed tests have cleared their gates. The Android emulator workflow remains the final broader verification after the individual checks. Do not inspect or poll Round 001 until the user says it is complete.
+Do not launch the full test suite as a substitute for this process. Do not launch ten tests in one workflow and count them as ten independent CIs. Do not start the expensive Android emulator workflow until focused prerequisites and individually executed tests have cleared their gates. The Android emulator workflow remains the final broader verification after the individual checks. Do not infer the results of CI-002 through CI-010 from CI-001. Inspect each run only when it is relevant to the current investigation and under the Owner's latest direction. The earlier blanket wait instruction has been superseded to the extent of the Owner's explicit authorization to inspect CI-001 and proceed with the harness correction.
