@@ -352,8 +352,12 @@ for (const viewport of viewports) {
             text: (element.innerText || element.textContent || '').trim().slice(0, 120),
             left: rect.left,
             right: rect.right,
-            visible: rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
-              style.visibility !== 'hidden' && Number(style.opacity) > 0,
+            visible:
+              rect.width > 0 &&
+              rect.height > 0 &&
+              style.display !== 'none' &&
+              style.visibility !== 'hidden' &&
+              Number(style.opacity) > 0,
           };
         })
         .filter((item) => item.visible && (item.left < -1 || item.right > window.innerWidth + 1))
