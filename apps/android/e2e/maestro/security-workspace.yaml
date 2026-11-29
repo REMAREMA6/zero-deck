@@ -2,38 +2,38 @@ appId: com.zerodeck.app
 ---
 - launchApp:
     clearState: true
-- assertVisible: "Your security"
-- tapOn: "Scan file"
-- assertVisible: "Choose a file to review"
-- tapOn: "Browse device"
-- assertVisible: "zerodeck-native-e2e-fixture.txt"
-- tapOn: "Continue to analysis status"
-- assertVisible: "Analysis unavailable"
-- assertVisible: "No scan was started."
-- tapOn: "View analysis status"
-- assertVisible: "Analysis status"
-- assertVisible: "Not performed"
-- tapOn: "View quarantine"
-- assertVisible: "Quarantined files"
-- assertVisible: "No quarantined files"
-- tapOn: "View quarantine details"
-- assertVisible: "Quarantine details unavailable"
-- tapOn: "Back to list"
-- assertVisible: "Quarantined files"
-- tapOn: "Back to Home"
-- assertVisible: "Your security"
+- assertVisible: 'Your security'
+- tapOn: 'Scan file'
+- assertVisible: 'Choose a file to review'
+- tapOn: 'Browse device'
+- assertVisible: 'zerodeck-native-e2e-fixture.txt'
+- tapOn: 'Continue to analysis status'
+- assertVisible: 'Analysis unavailable'
+- assertVisible: 'No scan was started.'
+- tapOn: 'View analysis status'
+- assertVisible: 'Analysis status'
+- assertVisible: 'Not performed'
+- tapOn: 'View quarantine'
+- assertVisible: 'Quarantined files'
+- assertVisible: 'No quarantined files'
+- tapOn: 'View quarantine details'
+- assertVisible: 'Quarantine details unavailable'
+- tapOn: 'Back to list'
+- assertVisible: 'Quarantined files'
+- tapOn: 'Back to Home'
+- assertVisible: 'Your security'
 - tapOn:
     id: dashboard-url-input
-- inputText: "https://example.invalid"
+- inputText: 'https://example.invalid'
 - tapOn:
     id: dashboard-url-check
-- assertVisible: "Check a website link"
+- assertVisible: 'Check a website link'
 - tapOn:
     id: url-sharing-consent
 - tapOn:
     id: check-link
-- assertVisible: "Link scan result"
-- assertVisible: "Check unavailable"
-- assertVisible: "No production website reputation provider is configured"
-- tapOn: "Back to Home"
-- assertVisible: "Your security"
+- assertVisible: 'Link scan result'
+- assertVisible: 'Check unavailable'
+- assertVisible: 'No production website reputation provider is configured'
+- tapOn: 'Back to Home'
+- assertVisible: 'Your security'
