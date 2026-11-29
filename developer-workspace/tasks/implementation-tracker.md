@@ -2,7 +2,7 @@
 
 **Owner:** Developer Agent  
 **Branch:** `main`  
-**Last reconciled:** 2026-11-28  
+**Last reconciled:** 2026-11-29  
 **Purpose:** This is the Developer Agent's own implementation and verification tracker. It is maintained in `developer-workspace/` and does not edit, replace, or control Architect-owned OpenSpec documents.
 
 ## Tracking authority
@@ -22,13 +22,13 @@ These counts cover **all 51 numbered Architect outcomes (1.1–7.7)**. They are 
 
 | Status | Count |
 |---|---:|
-| Done | 12 |
-| Partial | 15 |
+| Done | 13 |
+| Partial | 14 |
 | Blocked | 5 |
 | Not started | 19 |
 | **Total Architect outcomes tracked** | **51** |
 
-**Important:** Twelve outcomes currently meet the Done definition: 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2 and 4.4. Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. The 51 are all Architect-defined implementation outcomes; none are excluded from Developer tracking.
+**Important:** Thirteen outcomes currently meet the Done definition: 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2 and 4.4. Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. The 51 are all Architect-defined implementation outcomes; none are excluded from Developer tracking.
 
 ## Section 1 — Architecture baseline and requirement authority
 
@@ -64,7 +64,7 @@ These are the first five of the 51 Architect-defined outcomes. The Architect's s
 | 3.5 | Fresh-authentication for sensitive security actions | **Done** | `apps/api/src/modules/identity/fresh-authentication.ts` provides transaction-bound current-password verification with account/credential row locks; invalid credentials and disabled accounts cannot execute the protected action, and protected mutations roll back if the action fails. `apps/api/test/fresh-authentication.integration.test.ts` covers valid/invalid credentials, disabled-account denial and rollback. It is operation-scoped, not imposed on ordinary session use. Future password/passkey, verified recovery-email and account-deletion mutation routes must call this guard; passkeys remain deferred and deletion execution is tracked under 3.8. Full clean CI [run 46154392546](https://github.com/REMAREMA6/zero-deck/actions/runs/46154392546) passed formatting, typecheck, unit tests, PostgreSQL integration tests and API/Web/Android builds. |
 | 3.6 | Authoritative permission, entitlement and owner-activation evaluation | **Done** | Added `apps/api/src/modules/authorization/authorization.ts` as a reusable PostgreSQL-backed authorization service and `apps/api/migrations/0006_account_permissions.sql` for explicit per-account permission grants. Each permission, Pro-entitlement and owner-activation record has an explicit `fresh`/`stale`/`unknown` state; new and existing rows default to `unknown`, which denies. Authorization re-reads server-owned records on every evaluation, locks the account and applicable gate rows for the transaction, and denies missing, stale, unknown, false, disabled-account or unavailable-database states. Client-supplied role/Pro/activation flags are not inputs to the authorization decision. MVP-03 URL checks now require the explicit `website.check` permission in addition to independent Pro and owner-activation gates. PostgreSQL tests cover all 125 combinations of permission, entitlement and activation state, disabled/unknown accounts, tampered client flags, permission revocation and database unavailability. No freshness TTL, role hierarchy, entitlement defaults or provider was invented. Full clean CI [run 46180414239](https://github.com/REMAREMA6/zero-deck/actions/runs/46180414239) passed formatting, typecheck, unit tests, PostgreSQL integration tests and API/Web/Android builds. Queued/dispatched-work revocation remains task 3.7. |
 | 3.7 | Shared revocation invariant for queued/dispatched work | **Done** | Added `protected_work_items` with atomic authorization-gated admission and dispatch, PostgreSQL revocation triggers for account disablement, permission, Pro entitlement and owner activation, and transactional `NOTIFY` cancellation events. `createProtectedWorkService` subscribes before queue admission, revalidates gates at dispatch, aborts dispatched operations through `AbortSignal`, and never returns a result after cancellation. URL-check provider boundary now receives the signal and maps cancellation to an explicit 409 response. Deterministic PostgreSQL integration tests prove revocation in the queue/dispatch gap prevents operation invocation, dispatched provider work is aborted, no result is returned and no follow-on provider call occurs; trigger tests cover each independent gate. Full CI [run 46182003289](https://github.com/REMAREMA6/zero-deck/actions/runs/46182003289) passed formatting, typecheck, unit tests, PostgreSQL integration tests and API/Web/Android builds. Cancellation is cooperative: future provider adapters must honor the AbortSignal before every outbound request; no production provider is configured or activated. |
-| 3.8 | User-initiated account deletion and retention boundary | **Partial** | Owner-approved policy is implemented: personal data is deleted 30 days after request; minimal deletion audit evidence is retained for 12 calendar months after actual deletion. Decision: `developer-workspace/notes/account-deletion-retention-policy.md`. API, Web and Android flows and PostgreSQL execution are covered by tests. A daily 02:00 UTC GitHub Actions scheduler is configured; production execution still requires the repository `DATABASE_URL` Actions secret and legal review for applicable markets. |
+| 3.8 | User-initiated account deletion and retention boundary | **Done** | Owner-approved policy is implemented: personal data is deleted 30 days after request; minimal deletion audit evidence is retained for 12 calendar months after actual deletion. Decision: `developer-workspace/notes/account-deletion-retention-policy.md`. API, Web and Android flows and PostgreSQL execution are covered by tests. Full CI run [46223248332](https://github.com/REMAREMA6/zero-deck/actions/runs/46223248332) passed formatting, typecheck, unit tests, PostgreSQL integration tests and API/Web/Android builds on `main` at commit `32ccc644b79a2b76f3b81b758712436e9905e3e8`. Production execution still requires the repository `DATABASE_URL` Actions secret and legal review for applicable markets. |
 | 3.9 | Authentication/authorization abuse and cross-platform security tests | **Partial** | Registration enumeration-equivalence, password hash protection, session expiry/revocation and verification replay/concurrency tests exist. Full abuse, stale-client, outage, rotation, recovery and cross-platform security coverage remains. |
 
 ## Section 4 — MVP-01 local file analysis
