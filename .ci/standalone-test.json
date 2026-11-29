@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-005",
+  "branch": "ci/standalone/round-002c/web-dashboard-desktop-1680",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "At 1680px desktop width, what dashboard layout and empty state does the browser actually render?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "dashboard layout and empty state at desktop-1680",
+  "expectedObservation": "Dashboard and empty state are visible, no visible element extends horizontally beyond the viewport, and runtime evidence records the rendered layout and visible elements."
+}
