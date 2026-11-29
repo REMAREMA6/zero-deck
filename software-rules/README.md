@@ -1,64 +1,79 @@
-# ZeroDeck Software Rules
+# ZeroDeck — Software Rules and Build-Input Register
 
-**Maturity:** Draft — product-specific synthesis, Phase 5  
-**Governing specification:** Software Rules 0.3.0 Draft  
-**Governing schema:** 0.2.0 Draft (JSON Schema 2020-12; reserved v1 namespace)  
-**Declared scope:** ZeroDeck first MVP — exactly three capabilities  
-**Status:** Phase 5 synthesis and Phase 6 bounded completeness/conformance review complete; Phase 7 reference evidence reconciled; capture remains incomplete and not replication-sufficient
+**Maturity:** Draft / mixed-origin evidence and product-planning deliverable  
+**Governing model:** Software Rules 0.3.0 Draft  
+**Current product scope:** First ZeroDeck MVP; see [scope and boundary](SCOPE.md)  
+**Provenance decision:** [ZD-WF-DEC-2026-11-29-01](../developer-workspace/decisions/2026-11-29-software-rules-provenance-and-agent-ownership.md)
 
-## Purpose
+## Important: these records do not all describe ZeroDeck
 
-This directory contains the product-specific, technology-independent rule specification for the owner-approved ZeroDeck MVP. It is a separate deliverable from the reverse-engineering evidence workspace.
+This directory contains material with different origins and purposes. Most existing records are inputs used to build ZeroDeck; they are not observations or source rules of the ZeroDeck implementation.
 
-The specification describes the properties that an independent implementation must reproduce. It does not prescribe a programming language, framework, database, deployment model, or vendor unless an owner-approved decision or adequate evidence requires it.
+Keep these categories separate:
 
-## Phase 6 review
+1. **Reverse Engineering Agent — reference-software rules and evidence.** Extracted from identified third-party/reference software source code or runtime, and from official platform/provider documentation. They describe the investigated target only.
+2. **Product Manager Agent — inferred/planned product material.** Research, synthesis, inference, product decisions and proposed workflows intended to guide what should be built. These are not extracted software rules and are not automatically owner-approved.
+3. **Product Owner decisions.** Explicit owner-declared scope and policy. These have their own authority and are not agent inference or software observations.
+4. **ZeroDeck's own rules — future capture.** Once ZeroDeck is implemented, capture its actual runtime rules and its own source-code rules separately, with first-party build/revision evidence.
 
-The bounded completeness/conformance review is complete. See [Phase 6 completeness audit](PHASE-6-COMPLETENESS-AUDIT.md). The capture remains incomplete and not replication-sufficient because required product properties and owner decisions remain open.
-
-## Phase 7 reference evidence
-
-The final planned reverse-engineering phase completed its bounded reference-runtime investigation against the exact-pinned Hypatia, HypatiaDatabases and ClamAV projects. The resulting reports are recorded in the RE workspace. Their evidence is registered as supporting context only; it does not create ZeroDeck runtime observations or automatically become ZeroDeck requirements. The machine capture currently contains 14 evidence records, zero executions, zero observations and zero runtime rules. A first-party ZeroDeck runtime is not required to complete the reverse-engineering specification.
+See [Origin, Ownership and Target Register](ORIGIN-AND-OWNERSHIP.md) before interpreting any record.
 
 ## Start here
 
-1. [Scope and authority](SCOPE.md)
-2. [Capability scenarios](SCENARIOS.md)
-3. [Owner-declared rules](OWNER-RULES.md)
-4. [Product-material workflow rules](PRODUCT-MATERIAL-RULES.md)
-5. [15-facet property map](FACET-MAP.md)
-6. [Typed facet payload mapping](PAYLOAD-MAPPING.md)
-7. [Scenario-level property inventory](PROPERTY-INVENTORY.md)
-8. [Evidence and provenance register](EVIDENCE.md)
-9. [Open required properties](OPEN-PROPERTIES.md)
-10. [Rule traceability register](RULE-TRACEABILITY.md)
-11. [Machine-readable capture](capture.json)
+1. [Origin, ownership and target register](ORIGIN-AND-OWNERSHIP.md)
+2. [Scope and authority](SCOPE.md)
+3. [Capability scenarios](SCENARIOS.md)
+4. [Owner-declared rules](OWNER-RULES.md)
+5. [Product Manager inferred/planned material](PRODUCT-MATERIAL-RULES.md)
+6. [15-facet property map](FACET-MAP.md)
+7. [Typed facet payload mapping](PAYLOAD-MAPPING.md)
+8. [Scenario-level property inventory](PROPERTY-INVENTORY.md)
+9. [Evidence and provenance register](EVIDENCE.md)
+10. [Open required properties](OPEN-PROPERTIES.md)
+11. [Rule traceability register](RULE-TRACEABILITY.md)
+12. [Machine-readable capture](capture.json)
 
-## Authority and evidence classes
+## What each group means
 
-- **Owner-declared:** explicit owner decisions defining the MVP and link-checking gate.
-- **Product-material:** requirements/workflow details in the inspected ZeroDeck scanner materials; only adopted to the extent explicitly recorded in the Phase 2 inventory and scenario map.
-- **Source-derived prior art:** inspected implementations used to understand possible rule patterns. These are not automatically ZeroDeck requirements.
-- **Platform/provider contract:** official Android and Google Web Risk documentation. These constrain possible implementations but do not prove ZeroDeck behaviour or select a production provider.
-- **Runtime-observed:** none yet. No deployed ZeroDeck target was available or exercised in Phases 1–4.
-- **Unknown:** any property not established by the evidence. Unknown is not false, absent, safe, or not applicable.
+| Group | What it describes | Is it a ZeroDeck implementation rule? |
+|---|---|---|
+| Reference software source-code rules | How the named reference implementation is written/behaves according to inspected source | No |
+| Reference software runtime evidence/rules | What happened when a named reference project was executed | No |
+| Documentation-derived constraints | What official platform/provider documentation specifies | No; informs possible implementation |
+| Product Manager inferred/planned material | What the PM Agent researched, inferred or proposed for ZeroDeck | Not proof of implementation; authority/maturity must be checked |
+| Product Owner decisions | Explicit approved product direction/policy | Product intent/contract, not runtime observation |
+| ZeroDeck runtime rules | Actual observed ZeroDeck behaviour after implementation | Yes |
+| ZeroDeck source-code rules | Actual rules found in ZeroDeck's own source | Yes, as source-derived implementation facts |
 
-## Governing rules
+## Evidence and authority
 
-This deliverable follows the governing core model's separation of scenarios, executions, observations, runtime rules, source-derived rules, declared contracts, evidence, coverage, and replication completeness. See [Software Rules core model](https://github.com/REMAREMA6/software-rules/blob/main/specification/CORE.md), [evidence and provenance](https://github.com/REMAREMA6/software-rules/blob/main/specification/EVIDENCE-AND-PROVENANCE.md), [source-derived rules](https://github.com/REMAREMA6/software-rules/blob/main/specification/SOURCE-DERIVED-RULES.md), and [Replication Completeness Rule](https://github.com/REMAREMA6/software-rules/blob/main/specification/REPLICATION-COMPLETENESS.md).
+- A rule's source, target and evidence class must be explicit whenever the original record supplies them.
+- Missing source details remain unspecified; do not invent them or conduct new research merely to fill gaps.
+- Preserve immutable revisions, blob SHAs, file locations, line ranges, document sections and access dates where already available.
+- Inference must remain labelled as inference.
+- Proposed/open/draft Product Manager statements must not be promoted to owner-approved requirements.
+- Reference-software behaviour must not be transferred to ZeroDeck without an explicit product decision.
+- Unknown is not false, absent, safe, or not applicable.
 
-## Scope guardrails
+## Existing capture status
 
-- MVP-01: manual file security analysis.
-- MVP-02: quarantine and file disposition.
-- MVP-03: website and link checking, restricted to Pro entitlement and separately gated by an owner-controlled activation switch.
-- IP address tracking/investigation is a future candidate and explicitly excluded from this MVP.
-- Do not add account management, admin portal, scan history, automatic/background protection, browser extension, device privacy audit, or other unapproved candidates as MVP requirements.
-- Do not turn Hypatia, Android SAF, or Web Risk implementation details into ZeroDeck rules without explicit product adoption.
-- Do not claim replication sufficiency while required properties remain unknown, unobserved, source-inferred only, conflicting, or otherwise unresolved.
+The current machine-readable capture has 7 investigation scenarios, 0 executions, 0 observations, 0 ZeroDeck runtime rules, 0 ZeroDeck source rules, 3 declared contracts, 14 evidence records and 15 facet coverage records.
 
-## Phase 5 status
+This does not mean the repository contains no reverse-engineering work. Reference source rules and reference runtime/build/test evidence are catalogued in the RE workspace and indexed in [ORIGIN-AND-OWNERSHIP.md](ORIGIN-AND-OWNERSHIP.md). Product Manager material and Product Owner decisions are also recorded separately. The machine capture's empty ZeroDeck runtime/source rule collections must remain honest until ZeroDeck itself can be inspected.
 
-Phase 5 synthesis is complete. The deliverable includes 6 owner rules, 27 provisional product-material rules, 7 scenarios, all 15 semantic facet payload mappings, 757 property inventory entries, 12 evidence records and individual rule/evidence traceability. The machine capture passed the governing Draft 2020-12 schema validator, governing completeness tests, cross-record integrity tests and ZeroDeck-specific reference checks. See [Phase 5 synthesis exit audit](PHASE-5-SYNTHESIS-AUDIT.md).
+## Governing Software Rules model
 
-**Important:** Phase 5 completion is not product completeness. No ZeroDeck runtime target or observations exist; the capture remains explicitly incomplete and not replication-sufficient. Phase 6 independently reviews completeness, applicability, evidence sufficiency and unresolved properties.
+This deliverable follows the governing core model's separation of scenarios, executions, observations, runtime rules, source-derived rules, declared contracts, evidence, coverage and replication completeness. See the [Software Rules core model](https://github.com/REMAREMA6/software-rules/blob/main/specification/CORE.md), [evidence and provenance](https://github.com/REMAREMA6/software-rules/blob/main/specification/EVIDENCE-AND-PROVENANCE.md), [source-derived rules](https://github.com/REMAREMA6/software-rules/blob/main/specification/SOURCE-DERIVED-RULES.md), and [Replication Completeness Rule](https://github.com/REMAREMA6/software-rules/blob/main/specification/REPLICATION-COMPLETENESS.md).
+
+## Product boundary
+
+The first MVP scope contains:
+- MVP-01: manual file security analysis;
+- MVP-02: quarantine and file disposition;
+- MVP-03: website and link checking, subject to Pro entitlement and a separate owner-controlled activation gate.
+
+IP address tracking/investigation remains excluded from this MVP. Do not add unrelated candidate features or treat reference implementation details as adopted requirements.
+
+## Maturity
+
+The rule-origin and authority classification is being normalized under the restructuring plan and tracker. This does not make the underlying product capture complete or replication-sufficient. Required properties, evidence gaps, conflicts and unresolved owner decisions remain visible in [OPEN-PROPERTIES.md](OPEN-PROPERTIES.md) and the Phase 6 audit.
