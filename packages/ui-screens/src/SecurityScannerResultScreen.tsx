@@ -128,7 +128,9 @@ export default function SecurityScannerResultScreen({
               <Text style={s.backText}>Back to Home</Text>
             </Pressable>
             <Text style={s.pageTitle}>Analysis status</Text>
-            <Text style={s.pageSubtitle}>The file was not scanned. No security verdict is available.</Text>
+            <Text style={s.pageSubtitle}>
+              The file was not scanned. No security verdict is available.
+            </Text>
 
             <View style={[s.columns, !desktop && s.columnsMobile]}>
               <View style={[s.mainColumn, !desktop && s.mainColumnMobile]}>

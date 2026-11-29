@@ -108,15 +108,26 @@ export default function SecurityWorkspacePage() {
         body: JSON.stringify({ url, consent }),
       });
       const payload = await response.json().catch(() => null);
-if (response.status === 401) {
-      return { status: 'blocked', explanation: 'Your session is no longer authorized. Sign in again before checking a website.' };
-    }
-    if (response.status === 403) {
-      return { status: 'blocked', explanation: payload?.error?.message ?? 'This account is not eligible to check websites.' };
-    }
-    if (response.status === 409) {
-      return { status: 'cancelled', explanation: payload?.error?.message ?? 'The check was cancelled after authorization changed.' };
-    }
+      if (response.status === 401) {
+        return {
+          status: 'blocked',
+          explanation:
+            'Your session is no longer authorized. Sign in again before checking a website.',
+        };
+      }
+      if (response.status === 403) {
+        return {
+          status: 'blocked',
+          explanation: payload?.error?.message ?? 'This account is not eligible to check websites.',
+        };
+      }
+      if (response.status === 409) {
+        return {
+          status: 'cancelled',
+          explanation:
+            payload?.error?.message ?? 'The check was cancelled after authorization changed.',
+        };
+      }
       if (
         response.ok &&
         URL_VERDICTS.includes(payload?.verdict) &&

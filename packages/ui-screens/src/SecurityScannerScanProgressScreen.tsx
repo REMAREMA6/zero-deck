@@ -122,19 +122,15 @@ export default function SecurityScannerScanProgressScreen({
                   <MaterialCommunityIcons name="shield-search" size={65} color={C.blue} />
                 </View>
               </View>
-              <Text style={s.title}>
-                Analysis unavailable
-              </Text>
+              <Text style={s.title}>Analysis unavailable</Text>
               <Text style={s.description}>
-                No file content has been read or uploaded. An approved local analysis engine is not configured, so no scan was started.
+                No file content has been read or uploaded. An approved local analysis engine is not
+                configured, so no scan was started.
               </Text>
               <View style={s.track}>
                 <View style={[s.fill, { width: `${progress}%` }]} />
               </View>
-              <Pressable
-                onPress={onCancel}
-                style={s.cancelButton}
-              >
+              <Pressable onPress={onCancel} style={s.cancelButton}>
                 <Text style={s.cancelText}>Back to file selection</Text>
               </Pressable>
               {!!onShowResult && (

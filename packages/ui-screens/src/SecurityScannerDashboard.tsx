@@ -461,7 +461,8 @@ export default function SecurityScannerDashboard({
                         </View>
                         <Text style={s.cardTitle}>Scan a file</Text>
                         <Text style={s.cardDescription}>
-                          Select one file to review. Analysis is unavailable until an approved local engine is configured.
+                          Select one file to review. Analysis is unavailable until an approved local
+                          engine is configured.
                         </Text>
                         <Pressable
                           onPress={selectFile}
@@ -478,7 +479,8 @@ export default function SecurityScannerDashboard({
                         </View>
                         <Text style={s.cardTitle}>Check a link</Text>
                         <Text style={s.cardDescription}>
-                          Submit a consented URL when account eligibility and an approved provider are available.
+                          Submit a consented URL when account eligibility and an approved provider
+                          are available.
                         </Text>
                         <View style={s.urlRow}>
                           <TextInput

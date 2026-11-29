@@ -225,7 +225,13 @@ export default function LinkScanResultScreen({
                   <View style={s.checkedHeading}>
                     <MaterialCommunityIcons name="shield-check" size={22} color={C.green} />
                     <Text style={s.checkedTitle}>
-                      {verdict === 'blocked' ? 'Request denied' : verdict === 'cancelled' ? 'Request cancelled' : verdict === 'unavailable' ? 'Provider unavailable' : 'Provider response'}
+                      {verdict === 'blocked'
+                        ? 'Request denied'
+                        : verdict === 'cancelled'
+                          ? 'Request cancelled'
+                          : verdict === 'unavailable'
+                            ? 'Provider unavailable'
+                            : 'Provider response'}
                     </Text>
                   </View>
                   <View style={s.checkedItem}>
