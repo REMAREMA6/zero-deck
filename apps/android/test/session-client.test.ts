@@ -212,17 +212,27 @@ describe('Android session rotation client', () => {
   it('does not clear a possibly valid credential when rotation is temporarily unavailable', async () => {
     const { storage, values } = createStorage();
     values.set('session', 'possibly-valid-token');
+    const fetcher = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+      expect(String(url)).toBe('https://api.example.test/v1/sessions/current/rotate');
+      expect(init?.method).toBe('POST');
+      expect(new Headers(init?.headers).get('authorization')).toBe(
+        'Bearer possibly-valid-token',
+      );
+      return new Response(null, { status: 503 });
+    });
 
     await expect(
       rotateSessionCredential(
-        'https://api.example.test',
+        'https://api.example.test/',
         'possibly-valid-token',
         storage,
-        vi.fn(async () => new Response(null, { status: 503 })),
+        fetcher,
       ),
     ).rejects.toMatchObject({ reason: 'unavailable' });
 
+    expect(fetcher).toHaveBeenCalledOnce();
     expect(values.get('session')).toBe('possibly-valid-token');
+    expect(storage.write).not.toHaveBeenCalled();
     expect(storage.clear).not.toHaveBeenCalled();
   });
 });
