@@ -49,7 +49,7 @@ The primary deliverable is therefore an evidence-backed account of the capabilit
 - Product Owner decisions; and
 - ZeroDeck's own rules, which can only be captured from its source/runtime after implementation.
 
-This clarification does not change the Architect-owned task text. It governs how the Developer completes the evaluation and interprets reference evidence. Empirical detection/resource testing and owner approval remain necessary before any production choice, but this report does not recommend a vendor or dependency.
+This clarification is now reflected in Architect outcome 4.3 in `openspec/changes/core-product-architecture/tasks.md` (updated 2026-11-29). It governs how the Developer completes the evaluation and interprets reference evidence. Empirical detection/resource testing and owner approval remain necessary before any production choice, but this report does not recommend a vendor or dependency.
 
 ## 2.1 Reference-derived capability and rule families
 
