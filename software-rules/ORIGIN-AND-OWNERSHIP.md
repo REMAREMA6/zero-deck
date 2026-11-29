@@ -144,3 +144,6 @@ The following names are present in the existing Phase 3 prior-art register and/o
 The Phase 3 register also identifies the Android storage, Storage Access Framework and Keystore documentation as the selected prior-art basis for quarantine/platform constraints; these are catalogued separately as DOC-01 and DOC-02.
 
 **Boundary:** where the existing repository records a candidate but no extracted rule group, this register deliberately leaves it as a candidate/reference only. It does not imply that a source was inspected more deeply than the existing reports say, and it does not create new rules or provenance.
+
+
+**Owner-rule overlap note:** `ZD-OWNER-001..006` in `OWNER-RULES.md` and `ZD-LINK-OWNER-001..005` in the Phase 4 extraction are two existing representations of owner-declared decisions. Their coverage overlaps; do not add their counts together or interpret the second set as five additional independent owner approvals. The owner-decision records remain authoritative.
