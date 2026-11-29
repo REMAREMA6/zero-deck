@@ -426,7 +426,7 @@ export default function SecurityScannerDashboard({
               onPress={() => setNotice('User account menu is not connected yet.')}
             >
               <Feather name="user" size={20} color={C.navy} />
-              <Text style={s.userText}>User</Text>
+              <Text style={s.userText}>Account</Text>
               <Feather name="chevron-down" size={16} color="#8CA0BC" />
             </Pressable>
           </View>
@@ -461,7 +461,7 @@ export default function SecurityScannerDashboard({
                         </View>
                         <Text style={s.cardTitle}>Scan a file</Text>
                         <Text style={s.cardDescription}>
-                          Check a file on your device for possible threats.
+                          Select one file to review. Analysis is unavailable until an approved local engine is configured.
                         </Text>
                         <Pressable
                           onPress={selectFile}
@@ -478,7 +478,7 @@ export default function SecurityScannerDashboard({
                         </View>
                         <Text style={s.cardTitle}>Check a link</Text>
                         <Text style={s.cardDescription}>
-                          Verify a website or URL for malicious content.
+                          Submit a consented URL when account eligibility and an approved provider are available.
                         </Text>
                         <View style={s.urlRow}>
                           <TextInput

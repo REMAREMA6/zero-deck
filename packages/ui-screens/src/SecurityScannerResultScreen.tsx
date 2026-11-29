@@ -118,7 +118,7 @@ export default function SecurityScannerResultScreen({
               </Text>
             )}
             <Feather name="user" size={20} color={C.navy} />
-            <Text style={s.user}>User</Text>
+            <Text style={s.user}>Account</Text>
             <Feather name="chevron-down" size={16} color="#8CA0BC" />
           </View>
 
@@ -127,8 +127,8 @@ export default function SecurityScannerResultScreen({
               <Feather name="arrow-left" size={20} color={C.blue} />
               <Text style={s.backText}>Back to Home</Text>
             </Pressable>
-            <Text style={s.pageTitle}>Scan result</Text>
-            <Text style={s.pageSubtitle}>Here’s what we found in your file.</Text>
+            <Text style={s.pageTitle}>Analysis status</Text>
+            <Text style={s.pageSubtitle}>The file was not scanned. No security verdict is available.</Text>
 
             <View style={[s.columns, !desktop && s.columnsMobile]}>
               <View style={[s.mainColumn, !desktop && s.mainColumnMobile]}>

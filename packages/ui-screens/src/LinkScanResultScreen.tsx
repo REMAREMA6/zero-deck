@@ -196,14 +196,26 @@ export default function LinkScanResultScreen({
                             ? 'Treat this link with caution.'
                             : verdict === 'no_match'
                               ? 'No known match is not a safety guarantee.'
-                              : 'No reliable result is available.'}
+                              : verdict === 'blocked'
+                                ? 'No check was performed.'
+                                : verdict === 'cancelled'
+                                  ? 'The check was cancelled.'
+                                  : verdict === 'inconclusive'
+                                    ? 'The provider could not decide.'
+                                    : 'No provider result is available.'}
                       </Text>
                       <Text style={s.warningText}>
                         {verdict === 'known_threat' || verdict === 'suspicious'
                           ? explanation
                           : verdict === 'no_match'
                             ? 'The provider returned no known match. New or unreported threats may still exist.'
-                            : 'No provider verdict was available. Do not interpret this as a safe result.'}
+                            : verdict === 'blocked'
+                              ? 'Account eligibility or permission checks denied this request. No provider lookup was dispatched.'
+                              : verdict === 'cancelled'
+                                ? 'Authorization changed while the request was in progress. No reliable result is available.'
+                                : verdict === 'inconclusive'
+                                  ? explanation
+                                  : 'No provider verdict was available. Do not interpret this as a safe result.'}
                       </Text>
                     </View>
                   </View>
@@ -213,7 +225,7 @@ export default function LinkScanResultScreen({
                   <View style={s.checkedHeading}>
                     <MaterialCommunityIcons name="shield-check" size={22} color={C.green} />
                     <Text style={s.checkedTitle}>
-                      {verdict === 'unavailable' ? 'Provider unavailable' : 'Provider response'}
+                      {verdict === 'blocked' ? 'Request denied' : verdict === 'cancelled' ? 'Request cancelled' : verdict === 'unavailable' ? 'Provider unavailable' : 'Provider response'}
                     </Text>
                   </View>
                   <View style={s.checkedItem}>
@@ -254,9 +266,13 @@ export default function LinkScanResultScreen({
                     <Text style={s.detailValueDark}>URL check</Text>
                     <Text style={[s.detailLabel, { marginTop: 18 }]}>What was checked</Text>
                     <Text style={s.description}>
-                      Only the submitted HTTP/HTTPS URL is checked by the approved server-side
-                      provider, when one is available. ZeroDeck does not open or crawl the
-                      destination.
+                      {verdict === 'blocked'
+                        ? 'The account did not pass the server-authoritative eligibility gates. No provider lookup was dispatched.'
+                        : verdict === 'cancelled'
+                          ? 'The server cancelled the check after authorization changed.'
+                          : verdict === 'unavailable'
+                            ? 'No approved provider response was available. The destination was not opened or crawled.'
+                            : 'Only the submitted HTTP/HTTPS URL is checked by the approved server-side provider. ZeroDeck does not open or crawl the destination.'}
                     </Text>
                   </View>
                 </View>

@@ -66,7 +66,7 @@ function Sidebar({ onNavigate }: { onNavigate: (page: string) => void }) {
             <Text style={s.navText}>{item.label}</Text>
             {item.label === 'Quarantine' && (
               <View style={s.badge}>
-                <Text style={s.badgeText}>2</Text>
+                <Text style={s.badgeText}>0</Text>
               </View>
             )}
           </Pressable>
@@ -136,7 +136,7 @@ export default function SecurityScannerFileSelectionScreen({
               </Text>
             )}
             <Feather name="user" size={20} color={C.navy} />
-            <Text style={s.user}>User</Text>
+            <Text style={s.user}>Account</Text>
             <Feather name="chevron-down" size={16} color="#8CA0BC" />
           </View>
           <ScrollView contentContainerStyle={[s.page, !desktop && s.pageMobile]}>
@@ -153,7 +153,7 @@ export default function SecurityScannerFileSelectionScreen({
                   color={C.blue}
                 />
               </View>
-              <Text style={s.heading}>Choose a file to scan</Text>
+              <Text style={s.heading}>Choose a file to review</Text>
               <Text style={s.subtitle}>
                 Select a file from your device. You choose which file to share{'\n'}with the
                 scanner. Files stay on your phone by default.
@@ -249,14 +249,15 @@ export default function SecurityScannerFileSelectionScreen({
 
               <View style={s.actions}>
                 <Pressable
-                  style={s.scanButton}
+                  style={[s.scanButton, !deviceFile && { opacity: 0.55 }]}
+                  disabled={!deviceFile}
                   onPress={() =>
                     deviceFile
                       ? onContinue?.(deviceFile)
                       : setMessage('Select a file from your device first.')
                   }
                 >
-                  <Text style={s.scanText}>Scan selected file</Text>
+                  <Text style={s.scanText}>Continue to analysis status</Text>
                   <Feather name="arrow-right" size={19} color={C.white} />
                 </Pressable>
                 <Pressable style={s.browseButton} onPress={browse}>

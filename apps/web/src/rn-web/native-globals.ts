@@ -9,8 +9,9 @@
 import MaterialCommunityIconsGlyphMap from '@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json';
 import IoniconsGlyphMap from '@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json';
 
-if (typeof globalThis.__DEV__ === 'undefined') {
-  (globalThis as { __DEV__?: boolean }).__DEV__ = process.env.NODE_ENV !== 'production';
+const nativeGlobal = globalThis as typeof globalThis & { __DEV__?: boolean };
+if (typeof nativeGlobal.__DEV__ === 'undefined') {
+  nativeGlobal.__DEV__ = process.env.NODE_ENV !== 'production';
 }
 
 /**
@@ -28,10 +29,10 @@ if (typeof globalThis.__DEV__ === 'undefined') {
  */
 const mciGlyphMap = MaterialCommunityIconsGlyphMap as Record<string, number>;
 if (!mciGlyphMap['file-archive']) {
-  mciGlyphMap['file-archive'] = mciGlyphMap['zip-box'];
+  mciGlyphMap['file-archive'] = mciGlyphMap['zip-box']!;
 }
 if (!mciGlyphMap['shield-minus']) {
-  mciGlyphMap['shield-minus'] = mciGlyphMap['shield-remove'];
+  mciGlyphMap['shield-minus'] = mciGlyphMap['shield-remove']!;
 }
 
 /**
@@ -52,10 +53,10 @@ if (!mciGlyphMap['shield-minus']) {
  */
 const ioniconsGlyphMap = IoniconsGlyphMap as Record<string, number>;
 if (!ioniconsGlyphMap['bold']) {
-  ioniconsGlyphMap['bold'] = ioniconsGlyphMap['text'];
+  ioniconsGlyphMap['bold'] = ioniconsGlyphMap['text']!;
 }
 if (!ioniconsGlyphMap['italic']) {
-  ioniconsGlyphMap['italic'] = ioniconsGlyphMap['text-outline'];
+  ioniconsGlyphMap['italic'] = ioniconsGlyphMap['text-outline']!;
 }
 
 /**

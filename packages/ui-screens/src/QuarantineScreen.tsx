@@ -159,7 +159,7 @@ export default function QuarantineScreen({
             <View style={s.userIcon}>
               <Feather name="user" size={17} color={C.navy} />
             </View>
-            <Text style={s.userText}>User</Text>
+            <Text style={s.userText}>Account</Text>
             <Feather name="chevron-down" size={16} color="#8CA0BC" />
           </View>
 

@@ -60,6 +60,17 @@ export default function SecurityWorkspacePage() {
     };
   }, [router]);
 
+  useEffect(() => {
+    const input = fileInput.current;
+    if (!input) return;
+    const handleCancel = () => {
+      pendingBrowse.current?.(null);
+      pendingBrowse.current = null;
+    };
+    input.addEventListener('cancel', handleCancel);
+    return () => input.removeEventListener('cancel', handleCancel);
+  }, []);
+
   const browseFile = useCallback(
     () =>
       new Promise<SelectedFileForScreen | null>((resolve) => {
@@ -85,7 +96,7 @@ export default function SecurityWorkspacePage() {
   const checkUrl = useCallback(async (url: string, consent: boolean): Promise<UrlCheckUiResult> => {
     if (!consent) {
       return {
-        status: 'unavailable',
+        status: 'blocked',
         explanation: 'No request was sent because explicit URL-sharing consent was not granted.',
       };
     }
@@ -97,6 +108,15 @@ export default function SecurityWorkspacePage() {
         body: JSON.stringify({ url, consent }),
       });
       const payload = await response.json().catch(() => null);
+if (response.status === 401) {
+      return { status: 'blocked', explanation: 'Your session is no longer authorized. Sign in again before checking a website.' };
+    }
+    if (response.status === 403) {
+      return { status: 'blocked', explanation: payload?.error?.message ?? 'This account is not eligible to check websites.' };
+    }
+    if (response.status === 409) {
+      return { status: 'cancelled', explanation: payload?.error?.message ?? 'The check was cancelled after authorization changed.' };
+    }
       if (
         response.ok &&
         URL_VERDICTS.includes(payload?.verdict) &&
@@ -155,10 +175,6 @@ export default function SecurityWorkspacePage() {
         aria-label="Choose one file for local review"
         style={{ display: 'none' }}
         onChange={handleFileChange}
-        onCancel={() => {
-          pendingBrowse.current?.(null);
-          pendingBrowse.current = null;
-        }}
       />
       <ScreenLoader<FlowProps> load={loadScreen} screenProps={screenProps} />
     </main>

@@ -165,7 +165,7 @@ export default function QuarantineDetailsScreen({
           <View />
           <View style={styles.userMenu}>
             <UserCircle size={24} color={NAVY} fill="#E7EFFB" />
-            <Text style={styles.userText}>User</Text>
+            <Text style={styles.userText}>Account</Text>
           </View>
         </View>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>

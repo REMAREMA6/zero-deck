@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -42,8 +42,7 @@ export default function SecurityScannerScanProgressScreen({
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1000;
-  const [progress] = useState(0);
-  const [cancelled, setCancelled] = useState(false);
+  const progress = 0;
 
   const navItems = [
     { label: 'Home', icon: 'home' as const },
@@ -95,7 +94,7 @@ export default function SecurityScannerScanProgressScreen({
               </Text>
             )}
             <Feather name="user" size={20} color={C.navy} />
-            <Text style={s.user}>User</Text>
+            <Text style={s.user}>Account</Text>
             <Feather name="chevron-down" size={16} color="#8CA0BC" />
           </View>
 
@@ -124,31 +123,19 @@ export default function SecurityScannerScanProgressScreen({
                 </View>
               </View>
               <Text style={s.title}>
-                {cancelled
-                  ? 'Scan cancelled'
-                  : progress >= 100
-                    ? 'Scan complete'
-                    : 'Analysis unavailable'}
+                Analysis unavailable
               </Text>
               <Text style={s.description}>
-                {cancelled
-                  ? 'No scan was started.'
-                  : progress >= 100
-                    ? 'The approved local analysis engine is not configured. No scan was performed.'
-                    : 'No file content has been read or uploaded. Select Back to return to file selection.'}
+                No file content has been read or uploaded. An approved local analysis engine is not configured, so no scan was started.
               </Text>
               <View style={s.track}>
                 <View style={[s.fill, { width: `${progress}%` }]} />
               </View>
               <Pressable
-                onPress={() => {
-                  setCancelled(true);
-                  onCancel?.();
-                }}
-                disabled={cancelled || progress >= 100}
-                style={[s.cancelButton, (cancelled || progress >= 100) && { opacity: 0.6 }]}
+                onPress={onCancel}
+                style={s.cancelButton}
               >
-                <Text style={s.cancelText}>{cancelled ? 'Back' : 'Back to file selection'}</Text>
+                <Text style={s.cancelText}>Back to file selection</Text>
               </Pressable>
               {!!onShowResult && (
                 <Pressable onPress={onShowResult} style={[s.cancelButton, { marginTop: 12 }]}>
@@ -282,8 +269,8 @@ const s = StyleSheet.create({
     borderRadius: 64,
     borderWidth: 4,
     borderColor: '#DDEBFF',
-    borderTopColor: '#4C9AFF',
-    borderRightColor: '#4C9AFF',
+    borderTopColor: '#DDEBFF',
+    borderRightColor: '#DDEBFF',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 29,
