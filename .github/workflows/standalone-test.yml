@@ -47,12 +47,10 @@ jobs:
               throw new Error('Missing required manifest field: ' + key);
             }
           }
-          if (manifest.package !== '@zerodeck/android') {
-            throw new Error('This first batch is restricted to the inventoried Android unit-test package.');
-          }
           fs.appendFileSync(process.env.GITHUB_ENV, [
             'TEST_ID=' + manifest.id,
             'TEST_PURPOSE=' + manifest.purpose,
+            'TEST_PACKAGE=' + manifest.package,
             'TEST_FILE=' + manifest.file,
             'TEST_NAME=' + manifest.testName,
             'TEST_QUESTION=' + manifest.question,
@@ -65,7 +63,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          pnpm --filter @zerodeck/android exec vitest run \
+          pnpm --filter "$TEST_PACKAGE" exec vitest run \
             --reporter=verbose \
             --reporter=json \
             --outputFile=/tmp/standalone-test-result.json \
@@ -77,22 +75,46 @@ jobs:
             echo "Vitest did not produce its machine-readable result." >&2
             exit 2
           fi
+          set +e
           node <<'NODE'
           const fs = require('node:fs');
           const result = JSON.parse(fs.readFileSync('/tmp/standalone-test-result.json', 'utf8'));
-          console.log(JSON.stringify({
+          const assertions = (result.testResults || []).flatMap(file => file.assertionResults || []);
+          const selected = assertions.filter(test => String(test.fullName || '').endsWith(process.env.TEST_NAME));
+          const evidence = {
             testId: process.env.TEST_ID,
-            total: result.numTotalTests,
-            passed: result.numPassedTests,
-            failed: result.numFailedTests,
-            pending: result.numPendingTests,
-          }, null, 2));
-          if (result.numTotalTests !== 1) {
-            console.error('Isolation violation: expected exactly one test case in this CI.');
+            purpose: process.env.TEST_PURPOSE,
+            question: process.env.TEST_QUESTION,
+            package: process.env.TEST_PACKAGE,
+            file: process.env.TEST_FILE,
+            selectedTest: process.env.TEST_NAME,
+            framework: 'Vitest',
+            totals: {
+              collected: result.numTotalTests,
+              passed: result.numPassedTests,
+              failed: result.numFailedTests,
+              pending: result.numPendingTests,
+            },
+            selectedExecution: selected.map(test => ({
+              fullName: test.fullName,
+              status: test.status,
+              duration: test.duration,
+              ancestorTitles: test.ancestorTitles,
+              failureMessages: test.failureMessages,
+              location: test.location,
+            })),
+            selectedCount: selected.length,
+            evidenceNote: 'Collected tests may include skipped tests. Isolation is determined by the exact selected assertion, not numTotalTests.',
+          };
+          fs.writeFileSync('/tmp/standalone-test-evidence.json', JSON.stringify(evidence, null, 2));
+          console.log(JSON.stringify(evidence, null, 2));
+          if (selected.length !== 1) {
+            console.error('Isolation error: expected exactly one selected assertion result.');
             process.exit(3);
           }
           NODE
           report_exit=$?
+          set -e
           if [ "$test_exit" -ne 0 ]; then exit "$test_exit"; fi
           exit "$report_exit"
 
@@ -100,8 +122,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.ref_name }}-evidence
+          name: zerodeck-${{ github.run_id }}-${{ github.run_attempt }}-evidence
           if-no-files-found: warn
           path: |
             .ci/standalone-test.json
             /tmp/standalone-test-result.json
+            /tmp/standalone-test-evidence.json
