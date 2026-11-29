@@ -2,6 +2,25 @@
 
 This is the Developer-owned executable breakdown of the Architect's outcome-level implementation plans. The Architect's OpenSpec task plan remains the source of outcome goals and acceptance contracts. This file is the Developer's execution tracker.
 
+## Phase 0 — Upstream workspace and implementation reconciliation (Architect outcome 1.6)
+
+**Status: Complete — 2026-11-29.** The Architect's updated architecture, RE Software Rules/interface source review, PM contracts/decisions/platform assessment, current Developer implementation and owner-supplied UI repository were inspected. The Developer plan, technical decisions, repository baseline and 53-outcome tracker have been reconciled. Evidence: [2026-11-29 architecture reconciliation](../reports/2026-11-29-architecture-reconciliation.md).
+
+**Consulted upstream material**
+- RE: Software Rules provenance/ownership, evidence, rule traceability, owner rules, PM product-material rules, open properties/property inventory/facet map/scenarios, Phase 4 source-rule extraction, Phase 6 interface source review, UI-SRC rules, screen/capability inventories and RE closeout.
+- PM: tracker/plan, five canonical contracts, platform/integration architecture assessment, PM-authored product rules, authentication owner decisions, Phase 9 owner-decision/question-disposition registers, architecture handoff, and relevant screen/design materials.
+- Architect: updated proposal, design, tasks, decision log, open-decision register, requirement traceability, Developer handoff and OpenSpec validation.
+- Existing Developer work: core execution plan, technical decisions, repository baseline, implementation tracker, detailed task breakdown, source code and CI evidence.
+
+**Acceptance criteria**
+- [x] Upstream decisions are preserved with their actual authority and maturity labels.
+- [x] PM client stack direction is carried into the architecture; Developer framework freedom is limited to genuinely open backend/tooling details.
+- [x] The owner-supplied UI source is recognized as existing first-party design/implementation input, not third-party prior art.
+- [x] Existing code is reviewed against the updated architecture; the UI integration gap is recorded rather than hidden.
+- [x] Missing standalone RE/PM release packages are recorded as a gap; existing workspaces and substantive deliverables are consulted instead of inventing release documents.
+- [x] Developer-owned plan, technical decisions, repository baseline and tracker are updated.
+- [x] 4.3 remains an independent active task and is not blocked by UI integration.
+
 ## Phase A — Foundation
 
 ### A1. Monorepo and toolchain
@@ -93,6 +112,24 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 - [x] Lockfile is committed and CI uses frozen installation.
 - [x] Real PostgreSQL integration evidence exists.
 - [x] Web and Android shells build.
+
+### A5. Existing owner-supplied interface integration (Architect outcome 2.7)
+
+**Status: Not started — source preservation is complete; app integration is pending.**
+
+**Description:** Integrate the preserved owner-supplied Expo/React Native screen components and Next.js preview wrappers into the existing Web and Android clients.
+
+**Acceptance criteria**
+- [ ] SCR-02–SCR-09 are reused: Dashboard, File Selection, Scan Progress, File Result, Website/Link Input, Link Result, Quarantine List and Quarantine Details.
+- [ ] Original visual hierarchy, layout, styling, assets and interaction patterns are preserved; only routing/platform bridges/callbacks are adapted as needed.
+- [ ] Demo/sample data, fake progress and placeholder actions are replaced with real domain/service state or truthful unavailable/unsupported states.
+- [ ] SCR-01 Welcome remains optional until its exact MVP inclusion is approved; no non-MVP screens are added by implication.
+- [ ] No replacement UI is designed from scratch.
+
+**Verification:** Playwright visual/interaction evidence at phone, tablet and desktop viewport classes; Android UI/instrumentation evidence where available; source/visual comparison.
+**Dependencies:** Outcome 1.6 and existing app/domain/platform adapters.
+**Source:** `developer-workspace/reference-interface/lordwhitefire-Zerodek/SOURCE-SNAPSHOT.md`.
+**Estimated scope:** Large; split by capability while preserving one visual baseline.
 
 ## Phase B — Identity and authorization
 
@@ -365,9 +402,9 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### C4. Analysis client surfaces
 
-**Status: Partial — Web file-selection surface now explains engine-unavailable and unsupported-format/limit states without presenting a fake scan result. Android parity and browser accessibility/responsive interaction tests remain. CI verification is pending in run [46147873294](https://github.com/REMAREMA6/zero-deck/actions/runs/46147873294).**
+**Status: Partial — the current Web shell contains a newly authored file-selection surface that truthfully shows engine-unavailable/unsupported states, but it does not yet integrate the owner's original screen source. Android parity and responsive/accessibility tests remain. Outcome 2.7 covers source-screen integration; preserve valid domain wiring but do not treat the current layout as a replacement design.**
 
-**Description:** Build the Web and Android file-selection and result experiences with honest engine-unavailable states.
+**Description:** Connect the preserved SCR-03 File Selection, SCR-04 Scan Progress and SCR-05 File Result screens to the existing analysis domain and platform adapters. Preserve the supplied visual structure; do not create a replacement interface.
 
 **Acceptance criteria**
 - [ ] Both clients present the same four outcome meanings.
@@ -429,7 +466,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### D3. Approved quarantine storage operations
 
-**Description:** Implement only platform storage guarantees whose cryptographic/key lifecycle, integrity, retention and capacity decisions have been approved.
+**Description:** Integrate the preserved SCR-08 Quarantine List and SCR-09 Quarantine Details screens with the quarantine domain and platform adapters. Implement only storage guarantees whose cryptographic/key lifecycle, integrity, retention and capacity decisions have been approved.
 
 **Acceptance criteria:** unsupported actions are disabled; contents/keys are not backed up by default; no secure erase is promised.  
 **Verification:** platform storage, interruption, disk-full, key-unavailable and restore tests.  
@@ -471,7 +508,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### E4. URL-check client surfaces
 
-**Description:** Implement Web and Android single-URL flow with visible consent, Pro/activation states and honest results.
+**Description:** Integrate the preserved SCR-06 Website/Link Input and SCR-07 Link Result screens with URL validation, consent, Pro/activation state and the fake provider. Preserve the supplied visual structure and styling.
 
 **Acceptance criteria:** no-match is not safe; no whole-site inspection claim; unavailable/denied/inconclusive states are clear.  
 **Verification:** Playwright and Android UI tests.  
@@ -483,7 +520,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### F1. Web end-to-end and responsive verification
 
-**Description:** Exercise identity, analysis, quarantine capability and URL gates through visible browser journeys.
+**Description:** Exercise identity, analysis, quarantine capability and URL gates through visible browser journeys using the preserved screen baseline and outcome 2.7 integration.
 
 **Acceptance criteria:** accessible controls, visible state transitions, failure states and responsive layouts are verified.  
 **Verification:** Playwright with semantic locators, no fixed sleeps, screenshots/traces.  
@@ -513,7 +550,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### F4. Core-stage completion report
 
-**Description:** Reconcile all 51 Architect outcomes to completed, blocked or not applicable with links to implementation and test evidence.
+**Description:** Reconcile all 53 Architect outcomes to completed, blocked or not applicable with links to implementation and test evidence.
 
 **Acceptance criteria:** core can be exercised without hosted integrations; production capabilities are not claimed without approval/evidence; known limitations and open decisions are explicit.  
 **Verification:** clean CI, PostgreSQL, Web E2E, Android evidence and report review.  
