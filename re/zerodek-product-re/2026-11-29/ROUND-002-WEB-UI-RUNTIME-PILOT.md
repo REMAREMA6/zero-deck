@@ -73,3 +73,27 @@ The first browser pilot demonstrates that:
 1. the Playwright runner can build the shared workspace packages, start the Web application, execute one selected test and upload evidence;
 2. the test passed, but the runtime evidence exposed a likely user-visible clipping problem that the old assertion missed;
 3. the next action is to investigate and correct that one problem, not to launch unrelated tests.
+
+
+## Targeted geometry findings and correction
+
+**Geometry probe:** [Run 46297244836](https://github.com/REMAREMA6/zero-deck/actions/runs/46297244836)  
+**Artifact:** [zerodeck-46297244836-1-evidence](https://github.com/REMAREMA6/zero-deck/actions/runs/46297244836/artifacts/15324537976)
+
+The second runtime capture confirmed the overflow path:
+
+- The page content area was 320px wide.
+- The primary column was only 284px wide.
+- Its child action-card stack and cards were 329px wide, extending to x=347.
+- The URL row and “Check” button extended to x=326.
+- The activity panel and “View all” text also extended beyond the 320px viewport.
+- The scroll view had `overflow-x: hidden`, which concealed the excess width. The document itself still reported 320px, so the previous assertion did not detect the clipping.
+
+The source layout explains this runtime result: the base `grid` style sets `alignItems: 'flex-start'`; the narrow variant changed only `flexDirection` to `column`. In a column, that leaves children aligned to their intrinsic width instead of stretching to the available cross-axis width.
+
+**Targeted correction committed to main:** `4cc8a261e39166ac1399040a1108bef2fab1069e`  
+Changed `gridNarrow` to set `alignItems: 'stretch'`.
+
+**Verification assertion added:** commit `c14fcf4f9d89daed64bc1bb71c7a8294c1cab627` adds a runtime check that no visible element extends beyond the horizontal viewport bounds. This checks actual element rectangles rather than relying only on document scroll width.
+
+**Focused verification run:** [46297400804](https://github.com/REMAREMA6/zero-deck/actions/runs/46297400804). It reruns the same 320px dashboard case against the correction and strengthened assertion. **Status at this update:** in progress; do not mark the clipping issue resolved until its runtime evidence is inspected.
