@@ -1,0 +1,107 @@
+name: ZeroDeck Standalone Test CI
+
+on:
+  push:
+    branches:
+      - 'ci/standalone/**'
+    paths:
+      - '.ci/standalone-test.json'
+      - '.github/workflows/standalone-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  standalone-test:
+    name: ${{ github.ref_name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the exact test revision
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.0.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install locked workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate the standalone test manifest
+        id: manifest
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const manifest = JSON.parse(fs.readFileSync('.ci/standalone-test.json', 'utf8'));
+          for (const key of ['id', 'purpose', 'question', 'package', 'file', 'testName', 'expectedObservation']) {
+            if (typeof manifest[key] !== 'string' || !manifest[key].trim()) {
+              throw new Error('Missing required manifest field: ' + key);
+            }
+          }
+          if (manifest.package !== '@zerodeck/android') {
+            throw new Error('This first batch is restricted to the inventoried Android unit-test package.');
+          }
+          fs.appendFileSync(process.env.GITHUB_ENV, [
+            'TEST_ID=' + manifest.id,
+            'TEST_PURPOSE=' + manifest.purpose,
+            'TEST_FILE=' + manifest.file,
+            'TEST_NAME=' + manifest.testName,
+            'TEST_QUESTION=' + manifest.question,
+            'TEST_EXPECTED_OBSERVATION=' + manifest.expectedObservation,
+          ].join('\n') + '\n');
+          console.log(JSON.stringify(manifest, null, 2));
+          NODE
+
+      - name: Execute exactly the selected test case
+        shell: bash
+        run: |
+          set +e
+          pnpm --filter @zerodeck/android exec vitest run \
+            --reporter=verbose \
+            --reporter=json \
+            --outputFile=/tmp/standalone-test-result.json \
+            "$TEST_FILE" \
+            -t "$TEST_NAME"
+          test_exit=$?
+          set -e
+          if [ ! -s /tmp/standalone-test-result.json ]; then
+            echo "Vitest did not produce its machine-readable result." >&2
+            exit 2
+          fi
+          node <<'NODE'
+          const fs = require('node:fs');
+          const result = JSON.parse(fs.readFileSync('/tmp/standalone-test-result.json', 'utf8'));
+          console.log(JSON.stringify({
+            testId: process.env.TEST_ID,
+            total: result.numTotalTests,
+            passed: result.numPassedTests,
+            failed: result.numFailedTests,
+            pending: result.numPendingTests,
+          }, null, 2));
+          if (result.numTotalTests !== 1) {
+            console.error('Isolation violation: expected exactly one test case in this CI.');
+            process.exit(3);
+          }
+          NODE
+          report_exit=$?
+          if [ "$test_exit" -ne 0 ]; then exit "$test_exit"; fi
+          exit "$report_exit"
+
+      - name: Upload this CI's isolated evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.ref_name }}-evidence
+          if-no-files-found: warn
+          path: |
+            .ci/standalone-test.json
+            /tmp/standalone-test-result.json
