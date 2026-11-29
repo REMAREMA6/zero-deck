@@ -1,9 +1,9 @@
 {
-  "id": "CI-014",
-  "purpose": "diagnostic",
-  "question": "If the server rotates a session successfully but local secure persistence fails, does the Android client attempt compensating server-side revocation and clear local storage?",
+  "id": "CI-015",
+  "purpose": "verification",
+  "question": "Does the Android session rotation client reject a successful HTTP response that omits the replacement session token without changing local storage or attempting an invalid compensating action?",
   "package": "@zerodeck/android",
   "file": "test/session-client.test.ts",
-  "testName": "revokes the new server credential if secure persistence fails",
-  "expectedObservation": "After the rotation endpoint returns a replacement credential, secure storage write fails; the client sends DELETE to /v1/sessions/current using the new bearer credential, clears local storage, and rejects with reason secure_storage."
+  "testName": "fails closed when the server response does not contain a replacement token",
+  "expectedObservation": "The client rejects with reason invalid_response; it does not write or clear local secure storage and makes no compensating DELETE request because no replacement credential was received."
 }
