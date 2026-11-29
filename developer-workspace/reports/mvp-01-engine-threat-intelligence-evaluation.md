@@ -1,8 +1,8 @@
-# MVP-01 — Engine and Threat-Intelligence Evaluation (Architect Outcome 4.3)
+# MVP-01 — Engine and Threat-Intelligence Evidence and Rule Extraction (Architect Outcome 4.3)
 
 **Evaluation date:** 2026-11-29  
 **Branch:** main  
-**Status:** Evidence review recorded; empirical detection/resource benchmark and owner selection approval remain outstanding.  
+**Status:** Reference-derived capability/rule extraction and evidence review recorded; empirical detection/resource benchmarks and owner decisions remain outstanding.  
 **Decision:** No production engine, rule pack, threat-intelligence source or external service is selected or enabled. Existing products and projects are evidence references, not presumed ZeroDeck dependencies.
 
 ## 1. Scope and authority
@@ -134,7 +134,7 @@ Any adapter must map only evidence-backed engine outcomes into the existing four
 
 ## 7. Empirical evaluation still required
 
-The public evidence above is sufficient to shortlist proof-of-concept candidates, but not to choose a production engine or claim ZeroDeck detection quality.
+The existing evidence is sufficient to describe reference capabilities and limitations, but not to select a production engine or claim ZeroDeck detection quality.
 
 ### 7.1 Detection-quality protocol
 
@@ -234,7 +234,7 @@ Until those decisions and empirical tests are complete, no production engine or 
 **Architect outcome 4.3: PARTIAL.**
 
 Completed:
-- Evidence-led candidate comparison recorded across all requested dimensions.
+- Evidence-led reference comparison and capability/rule extraction recorded across the relevant dimensions; no candidate shortlist or dependency recommendation was made.
 - Public source terms, licenses, platform claims, update mechanisms and known operational risks documented.
 - Existing ZeroDeck prior-art CI/runtime evidence incorporated with provenance limits.
 - No production engine, feed, provider, cloud path, sample upload or live API call introduced.
@@ -244,6 +244,6 @@ Outstanding:
 - Owner-approved isolated lab and lawful labelled corpus for empirical detection-quality testing.
 - Approved representative browser/Android devices and resource budgets for performance/resource testing.
 - Current vendor/commercial terms, redistribution/legal review and any paid quotes.
-- Owner approval of candidate engine/source and detection/update policies.
+- Owner approval of any future engine/source choice and detection/update policies, if a third-party component is later proposed.
 
 The production engine/source remains unselected and disabled. This report does not change the Architect-owned outcome document or any product contract.
