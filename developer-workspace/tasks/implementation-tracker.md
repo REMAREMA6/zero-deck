@@ -28,7 +28,7 @@ These counts cover **all 53 numbered Architect outcomes (1.1–7.7 plus 1.6 and 
 | Not started | 19 |
 | **Total Architect outcomes tracked** | **53** |
 
-**Important:** Seventeen outcomes currently meet the Done definition: 1.6, 2.2, 2.4, 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2, 4.3 and 4.4. Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. All 53 are Architect-defined implementation outcomes; none are excluded from Developer tracking.
+**Important:** Sixteen outcomes currently meet the Done definition: 1.6, 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2, 4.3 and 4.4. Outcome 2.7 is In Progress pending native Android emulator verification. Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. All 53 are Architect-defined implementation outcomes; none are excluded from Developer tracking.
 
 ## Section 1 — Architecture baseline and requirement authority
 
