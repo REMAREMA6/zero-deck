@@ -55,3 +55,37 @@ When notified:
 4. investigate any unexpected observation before changing implementation code;
 5. document each result and the batch-level findings;
 6. only then prepare the next ten independent runs.
+
+
+## Inspection update — CI-001 (first failure investigated)
+
+**Inspection date:** 2026-11-29  
+**Workflow run:** [46292062926](https://github.com/REMAREMA6/zero-deck/actions/runs/46292062926)  
+**Job:** `141437654553`  
+**Test revision:** `b217cd3be0167b1f44e8049a70778e971443e583`
+
+### What the runtime evidence shows
+
+- Dependency installation and manifest validation completed successfully.
+- Vitest executed the selected test `treats picker cancellation as no selection`.
+- That selected test passed in 2 ms.
+- The test file contains seven collected cases: one passed and six were skipped by the name filter.
+- The standalone workflow then read `numTotalTests: 7`, `numPassedTests: 1`, `numFailedTests: 0`, and `numPendingTests: 6`.
+- The workflow incorrectly treated `numTotalTests !== 1` as an isolation violation and exited with code 3. The selected test's pass is not the reason the job failed.
+- The artifact-upload step also failed because it used the branch name as the artifact name. The branch name contains forward slashes, which GitHub artifact names reject.
+
+### Classification and interpretation
+
+| Area | Finding |
+|---|---|
+| Selected adapter test | Passed under its unit-test/mock conditions |
+| ZeroDeck application defect | Not established by this run |
+| Test isolation assertion | Harness defect: it counts collected/skipped tests rather than the selected executed test |
+| Evidence upload | Harness defect: artifact name contains invalid slash characters |
+| Actual Android user experience | Not tested; this was not an emulator or physical-device run |
+
+**Conclusion:** CI-001 is a failed CI execution caused by two test-harness/evidence-upload defects. It is not evidence that picker cancellation is broken. It also does not establish that picker cancellation works on a real Android device. The JSON result was written to `/tmp/standalone-test-result.json`, but the artifact upload failed, so the run did not preserve the intended downloadable evidence artifact.
+
+### Next action
+
+Correct the harness so it determines isolation from the selected test's actual execution result (not the file's collected count), and generate a valid artifact name independent of the slash-containing branch name. Then run a focused harness verification before launching the next Owner-authorized investigation batch. Do not infer the status of CI-002 through CI-010 from CI-001; each run requires its own evidence review.
