@@ -11,6 +11,38 @@ const issuedSession = {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  it('does not set a browser credential or expose server details after rejected sign-in', async () => {
+    vi.stubEnv('API_INTERNAL_URL', 'https://api.example.test');
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' },
+          }),
+          { status: 401, headers: { 'content-type': 'application/json' } },
+        ),
+      ),
+    );
+
+    const request = new Request('https://app.example.test/api/sessions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'person@example.test', password: 'wrong-password' }),
+    });
+    const response = await POST(request);
+    const body = await response.json();
+
+    expect(response.status).toBe(401);
+    expect(body).toEqual({
+      error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' },
+    });
+    expect(response.headers.get('set-cookie')).toBeNull();
+    expect(JSON.stringify(body)).not.toContain('wrong-password');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+  });
+
 });
 
 describe('Web session cookie boundary', () => {
