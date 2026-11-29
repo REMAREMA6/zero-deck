@@ -131,6 +131,27 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 **Source:** `developer-workspace/reference-interface/lordwhitefire-Zerodek/SOURCE-SNAPSHOT.md`.
 **Estimated scope:** Large; split by capability while preserving one visual baseline.
 
+
+### A5.1 — Preserve and automatically verify the pinned UI source snapshot
+
+**Status: In progress — first Developer subtask for Architect outcome 2.7.**
+
+**Description:** Before adapting any screen, add a deterministic CI integrity check for the 51 preserved text files in the owner-supplied UI snapshot. The check must compare each local file's Git blob SHA-1 with the immutable source/blob manifest in `SOURCE-SNAPSHOT.md`. This protects the original design/source evidence while adapted production components are introduced separately.
+
+**Acceptance criteria**
+- [ ] Parse all 51 file/path/blob-SHA entries from `developer-workspace/reference-interface/lordwhitefire-Zerodek/SOURCE-SNAPSHOT.md`.
+- [ ] Resolve Expo paths under `download/security-scanner-expo/` and Next.js preview paths under `nextjs-preview/`; reject path traversal and missing files.
+- [ ] Compute Git-compatible blob SHA-1 from each file's exact bytes and fail with the specific path and expected/actual SHA on mismatch.
+- [ ] Run the check in GitHub Actions core CI without adding third-party dependencies.
+
+**Verification**
+- [ ] GitHub Actions core CI passes the source integrity step and the existing quality/build suite.
+- [ ] The script reports 51/51 verified files.
+
+**Dependencies:** Outcome 1.6 source preservation complete; Architect outcome 2.7 active.
+**Files likely touched:** `scripts/verify-reference-interface.mjs`, `.github/workflows/core-ci.yml`.
+**Estimated scope:** Small.
+
 ## Phase B — Identity and authorization
 
 ### B1. Account creation and stable identity
