@@ -294,11 +294,21 @@ export default function QuarantineScreen({
                 <Text style={s.emptyText}>
                   Quarantine storage is unavailable. No files are moved or stored by this build.
                 </Text>
-                <Pressable style={s.scanButton} onPress={onScanFile}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Choose a file"
+                  style={s.scanButton}
+                  onPress={onScanFile}
+                >
                   <Feather name="file-plus" size={17} color={C.blue} />
                   <Text style={s.scanButtonText}>Choose a file</Text>
                 </Pressable>
-                <Pressable style={[s.scanButton, { marginTop: 10 }]} onPress={onOpenDetails}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="View quarantine details"
+                  style={[s.scanButton, { marginTop: 10 }]}
+                  onPress={onOpenDetails}
+                >
                   <Feather name="info" size={17} color={C.blue} />
                   <Text style={s.scanButtonText}>View quarantine details</Text>
                 </Pressable>
