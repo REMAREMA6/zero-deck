@@ -655,3 +655,15 @@ h3 {
   opacity: 0.6;
   cursor: wait;
 }
+
+/* Icon fonts for the preserved React Native screens. */
+@font-face {
+  font-family: 'feather';
+  src: url('/fonts/Feather.ttf') format('truetype');
+  font-display: block;
+}
+@font-face {
+  font-family: 'material-community';
+  src: url('/fonts/MaterialCommunityIcons.ttf') format('truetype');
+  font-display: block;
+}

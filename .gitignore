@@ -11,3 +11,6 @@ test-results
 !.env.example
 .DS_Store
 *.log
+
+# Generated React Native Web icon fonts
+apps/web/public/fonts/
