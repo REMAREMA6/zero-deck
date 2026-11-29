@@ -1,0 +1,10 @@
+{
+  "id": "CI-021",
+  "purpose": "verification",
+  "question": "When session rotation returns HTTP 503, does the Android client preserve the possibly valid credential and avoid both replacement writes and local credential clearing?",
+  "package": "@zerodeck/android",
+  "file": "test/session-client.test.ts",
+  "testName": "does not clear a possibly valid credential when rotation is temporarily unavailable",
+  "expectedObservation": "Exactly one POST to /v1/sessions/current/rotate carries the existing bearer token; the client rejects with reason unavailable; the stored token remains unchanged; secure storage receives zero writes and zero clears.",
+  "runner": "vitest"
+}
