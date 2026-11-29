@@ -4,7 +4,7 @@
 
 **Current branch:** `main`  
 **Current change:** `core-product-architecture`  
-**Status:** Architecture revised on 2026-11-29 after upstream RE/PM/Developer review. OpenSpec validation passed. Developer outcome 1.6 is complete; the active independent 4.3 evaluation may resume. UI integration outcome 2.7 remains Not Started. The updated architecture is ready for Product Owner review; hosted integrations remain deferred.
+**Status:** Architecture revised on 2026-11-29 after upstream RE/PM/Developer review. OpenSpec validation passed. Developer outcomes 1.6 and 4.3 are complete. UI integration outcome 2.7 is the next Developer task and remains Not Started. The updated architecture is ready for Product Owner review; hosted integrations remain deferred.
 
 | Work ID | Workstream | OpenSpec location | Status | Owner / next action | Exit evidence |
 |---|---|---|---|---|---|
