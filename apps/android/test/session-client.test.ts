@@ -51,6 +51,18 @@ describe('Android session rotation client', () => {
     });
     expect(result).not.toHaveProperty('sessionToken');
     expect(fetcher).toHaveBeenCalledOnce();
+    expect(fetcher).toHaveBeenCalledWith('https://api.example.test/v1/sessions/current/rotate', {
+      method: 'POST',
+      headers: { authorization: 'Bearer old-token' },
+    });
+    expect(storage.clear).not.toHaveBeenCalled();
+    console.info('[CI-012 runtime]', JSON.stringify({
+      requestMethod: 'POST',
+      requestPath: '/v1/sessions/current/rotate',
+      responseStatus: 200,
+      replacementCredentialPersisted: values.get('session') === 'new-token',
+      returnedCredentialExcluded: !('sessionToken' in result),
+    }));
   });
 
   it('clears a definitively revoked local credential when the server rejects it', async () => {
@@ -60,10 +72,16 @@ describe('Android session rotation client', () => {
 
     await expect(
       rotateSessionCredential('https://api.example.test', 'old-token', storage, fetcher),
-    ).rejects.toBeInstanceOf(SessionRotationError);
+    ).rejects.toMatchObject({ reason: 'unauthenticated' });
     expect(values.has('session')).toBe(false);
     expect(storage.clear).toHaveBeenCalledOnce();
     expect(storage.write).not.toHaveBeenCalled();
+    console.info('[CI-013 runtime]', JSON.stringify({
+      responseStatus: 401,
+      result: 'unauthenticated',
+      priorCredentialCleared: !values.has('session'),
+      replacementWrites: storage.write.mock.calls.length,
+    }));
   });
 
   it('revokes the new server credential if secure persistence fails', async () => {
@@ -99,7 +117,15 @@ describe('Android session rotation client', () => {
         headers: { authorization: 'Bearer new-token' },
       }),
     );
+    expect(storage.write).toHaveBeenCalledOnce();
     expect(storage.clear).toHaveBeenCalledOnce();
+    console.info('[CI-014 runtime]', JSON.stringify({
+      rotationResponseStatus: 200,
+      securePersistence: 'failed',
+      compensatingDeletePath: '/v1/sessions/current',
+      compensatingDeleteMethod: 'DELETE',
+      localCredentialCleared: true,
+    }));
   });
 
   it('fails closed when the server response does not contain a replacement token', async () => {
@@ -113,6 +139,13 @@ describe('Android session rotation client', () => {
       ),
     ).rejects.toMatchObject({ reason: 'invalid_response' });
     expect(storage.write).not.toHaveBeenCalled();
+    expect(storage.clear).not.toHaveBeenCalled();
+    console.info('[CI-015 runtime]', JSON.stringify({
+      responseStatus: 200,
+      responseShape: 'missing replacement token',
+      result: 'invalid_response',
+      secureStorageMutations: 0,
+    }));
   });
   it('clears a stale stored credential when session restoration receives 401', async () => {
     const { storage, values } = createStorage();
@@ -129,6 +162,12 @@ describe('Android session rotation client', () => {
 
     expect(values.has('session')).toBe(false);
     expect(storage.clear).toHaveBeenCalledOnce();
+    expect(storage.write).not.toHaveBeenCalled();
+    console.info('[CI-016 runtime]', JSON.stringify({
+      responseStatus: 401,
+      restoredProfile: null,
+      staleCredentialCleared: !values.has('session'),
+    }));
   });
 
   it('preserves the stored credential during an API outage instead of treating it as revoked', async () => {
@@ -146,6 +185,12 @@ describe('Android session rotation client', () => {
 
     expect(values.get('session')).toBe('possibly-valid-token');
     expect(storage.clear).not.toHaveBeenCalled();
+    console.info('[CI-017 runtime]', JSON.stringify({
+      responseStatus: 503,
+      result: 'unavailable',
+      storedCredentialPreserved: values.get('session') === 'possibly-valid-token',
+      clearCalls: storage.clear.mock.calls.length,
+    }));
   });
 
   it('preserves the stored credential when session verification cannot reach the API', async () => {
@@ -161,10 +206,16 @@ describe('Android session rotation client', () => {
           throw new Error('network unavailable');
         }),
       ),
-    ).rejects.toBeInstanceOf(SessionRestoreError);
+    ).rejects.toMatchObject({ reason: 'unavailable' });
 
     expect(values.get('session')).toBe('possibly-valid-token');
     expect(storage.clear).not.toHaveBeenCalled();
+    console.info('[CI-018 runtime]', JSON.stringify({
+      fetchOutcome: 'network exception',
+      result: 'unavailable',
+      storedCredentialPreserved: values.get('session') === 'possibly-valid-token',
+      clearCalls: storage.clear.mock.calls.length,
+    }));
   });
 
   it('rejects an incomplete profile without changing secure storage', async () => {
@@ -184,6 +235,13 @@ describe('Android session rotation client', () => {
 
     expect(values.get('session')).toBe('possibly-valid-token');
     expect(storage.clear).not.toHaveBeenCalled();
+    expect(storage.write).not.toHaveBeenCalled();
+    console.info('[CI-019 runtime]', JSON.stringify({
+      responseStatus: 200,
+      profileShape: 'incomplete',
+      result: 'invalid_response',
+      storedCredentialPreserved: values.get('session') === 'possibly-valid-token',
+    }));
   });
 
   it('restores a valid server-authoritative session profile', async () => {
@@ -207,6 +265,14 @@ describe('Android session rotation client', () => {
         }),
       ),
     ).resolves.toEqual(profile);
+    expect(storage.write).not.toHaveBeenCalled();
+    expect(storage.clear).not.toHaveBeenCalled();
+    console.info('[CI-020 runtime]', JSON.stringify({
+      responseStatus: 200,
+      profileReturned: true,
+      serverAuthoritativeFields: ['accountId', 'sessionId', 'email', 'emailVerified'],
+      localCredentialMutations: 0,
+    }));
   });
 
   it('does not clear a possibly valid credential when rotation is temporarily unavailable', async () => {
