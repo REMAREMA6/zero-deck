@@ -93,7 +93,7 @@ The updated architecture now:
 - requires predecessor-workspace/release consultation and decision-authority preservation;
 - distinguishes Architect constraints from Developer implementation choices.
 
-OpenSpec validation passed in GitHub Actions run [46234555426](https://github.com/REMAREMA6/zero-deck/actions/runs/46234555426). The workflow now runs on `main`.
+OpenSpec validation passed in GitHub Actions run [46235336581](https://github.com/REMAREMA6/zero-deck/actions/runs/46235336581), validating the revised outcome 4.3 wording and current architecture. The workflow now runs on `main`.
 
 ## 2.1 Agent role-definition review
 
