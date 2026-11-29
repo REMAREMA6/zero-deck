@@ -236,12 +236,15 @@ describe('Android session rotation client', () => {
     expect(values.get('session')).toBe('possibly-valid-token');
     expect(storage.write).not.toHaveBeenCalled();
     expect(storage.clear).not.toHaveBeenCalled();
-    console.log('[CI-021 runtime observation]', JSON.stringify({
-      requestCount: fetcher.mock.calls.length,
-      responseStatus,
-      storedCredential: values.get('session'),
-      secureWrites: storage.write.mock.calls.length,
-      secureClears: storage.clear.mock.calls.length,
-    }));
+    console.log(
+      '[CI-021 runtime observation]',
+      JSON.stringify({
+        requestCount: fetcher.mock.calls.length,
+        responseStatus,
+        storedCredential: values.get('session'),
+        secureWrites: storage.write.mock.calls.length,
+        secureClears: storage.clear.mock.calls.length,
+      }),
+    );
   });
 });
