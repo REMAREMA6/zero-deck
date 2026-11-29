@@ -3,14 +3,18 @@
 **Plan owner:** Developer Agent  
 **Architect source:** openspec/changes/core-product-architecture/  
 **Status:** Active  
-**Implementation branch:** developer/core-product  
+**Implementation branch:** `main` (Owner's direct-main working policy)  
 **Scope:** Core product; no hosted integrations/deployment.
 
 ## Overview
 
-Build the first-party ZeroDeck core from an empty application surface. Use a small TypeScript monorepo with a Web client, Android client, one modular-monolith API and shared domain/API contracts. PostgreSQL is the authoritative database. Build vertical slices and keep each increment testable in GitHub Actions.
+Continue the existing first-party ZeroDeck implementation. The monorepo, API, PostgreSQL migrations, shared contracts and CI already exist. The Owner has also supplied an existing screen implementation in `lordwhitefire/Zerodek`; preserve and integrate those screens rather than treating the UI as an empty surface. First complete Architect outcome 1.6 (upstream-workspace and implementation reconciliation), then continue the independent 4.3 evidence task and schedule UI integration outcome 2.7 before further UI implementation. Keep each increment testable in GitHub Actions.
 
-## Developer-selected engineering approach
+## Inherited architecture baseline and Developer-selected engineering approach
+
+The following are inherited constraints, not blank Developer choices: Expo + React Native + TypeScript for Android; a separate React/Next.js + TypeScript Web client; shared TypeScript contracts/domain/validation where appropriate; first-party ZeroDeck backend and authentication; PostgreSQL for core/CI; Neon as the preferred later managed PostgreSQL integration. The PM platform/integration assessment is the upstream source, and the Architect adopted this baseline in D11. A material deviation requires an Architect decision and Product Owner review.
+
+The PM assessment itself labels its client stack as a leading recommendation rather than a final approved architecture. The Owner directed the Architect to carry it forward as the inherited baseline. Do not describe the stack as undecided or as a free Developer selection.
 
 | Area | Selection | Reason / boundary |
 |---|---|---|
@@ -25,32 +29,34 @@ Build the first-party ZeroDeck core from an empty application surface. Use a sma
 | Tests | Vitest + Fastify inject + Playwright | Unit/API/DB/browser coverage; deterministic external adapters |
 | Android verification | Expo export/typecheck plus Android emulator/instrumentation where runner capability permits | No claim of device-specific capability without evidence |
 
-These are Developer implementation choices within the architecture's framework/language/ORM freedom. They do not approve any production engine, URL provider, cryptographic quarantine policy, legal/retention policy or numeric operating limits.
+Developer implementation choices in the table are limited to details the PM/Owner did not select: Node.js 24, pnpm, Fastify, Zod, PostgreSQL driver/SQL access, Argon2id package, Vitest and Playwright. The client framework baseline and PostgreSQL/Neon sequence are inherited constraints. These choices do not approve any production engine, URL provider, quarantine cryptographic policy, legal exception or numeric operating limit.
 
 ## System shape
 
-apps/web (Next.js) ───────┐
-                          ├── apps/api (Fastify modular monolith) ── PostgreSQL
-apps/android (Expo) ──────┘
-        │                          │
-        └──── packages/contracts / packages/domain ────┘
+apps/web (Next.js/React) ─────┐
+                               ├── apps/api (Fastify first-party modular monolith) ── PostgreSQL
+apps/android (Expo/React Native)┘
+          │                                  │
+          └──── packages/contracts / packages/domain ────┘
 
 The backend owns account, credential, session, entitlement, activation, usage-control and minimal operational state. File bytes, quarantine contents/keys, raw URLs and complete provider payloads do not cross into PostgreSQL by default. Local file analysis and quarantine use platform adapters and never depend on backend upload.
 
+## Existing owner-supplied interface baseline
+
+Pinned source: `lordwhitefire/Zerodek@86908bff1aa1bbf85a231ba0d47b8fe9fff148c6`. The exact screen source and Next.js preview bridge are preserved under `developer-workspace/reference-interface/lordwhitefire-Zerodek/` (51 text files, all Git blob SHA-identical to the source revision).
+
+Reuse SCR-02–SCR-09: Dashboard, File Selection, Scan Progress, File Result, Website/Link Input, Link Result, Quarantine List and Quarantine Details. SCR-01 Welcome is an entry-screen reference; exact MVP inclusion is not established. Do not add SCR-10 onward or admin/health/help/privacy-audit/real-time-protection surfaces to MVP merely because they exist.
+
+Preserve the existing visual hierarchy, screen structure, styles, assets and interaction patterns. Adapt routes, platform bridges and callbacks only where required. Replace demo/sample data, fake progress and placeholder actions with real application state or truthful unavailable states. Do not rebuild the UI from scratch or treat demo code as proof of actual scanning/quarantine/provider capabilities.
+
 ## Dependency graph
 
-1. Workspace/toolchain and CI skeleton.
-2. Shared contracts, config validation and PostgreSQL migration/repository foundation.
-3. Backend health/readiness and module boundaries.
-4. Identity/account principal and credentials.
-5. Verification/recovery delivery port and fake adapter.
-6. Session lifecycle, revocation and cross-platform auth clients.
-7. Authoritative entitlements/activation and fail-closed protected-operation guard.
-8. Local file access contract and analysis engine port.
-9. Quarantine capability contract and safe, disabled-by-default operations.
-10. URL provider boundary, consent, validation and authorization gates.
-11. Web/Android feature surfaces and integration.
-12. Security, privacy, failure, responsive and end-to-end verification.
+1. Upstream workspace, decision and existing-implementation reconciliation (Architect outcome 1.6) before the next implementation slice.
+2. Revalidate the existing monorepo/toolchain, shared contracts, configuration, PostgreSQL foundation and CI (A1–A4 already have CI evidence).
+3. Continue the active 4.3 engine/threat-intelligence evidence evaluation; it is independent of the UI integration work.
+4. Integrate the existing owner-supplied screen source through Architect outcome 2.7 before further UI feature work.
+5. Complete remaining identity, file-analysis, quarantine and URL-check slices within the inherited stack and owner-approved boundaries.
+6. Complete Web/Android capability, security, privacy, responsive and end-to-end verification.
 
 ## Detailed executable task breakdown
 
@@ -112,10 +118,10 @@ The backend owns account, credential, session, entitlement, activation, usage-co
 - Verification: truth-table and tampering tests against PostgreSQL.
 
 **B7. Account closure**
-- Disable account and revoke sessions immediately; implement deletion workflow boundary without inventing deletion schedule/retention categories.
-- Acceptance: protected access stops immediately; personal-data deletion cannot be falsely reported complete before policy execution; retained records require reason and period.
-- Gate: production deletion schedule/legal categories unresolved.
-- Verification: immediate disable/revocation integration tests and retention-policy gate tests.
+- Disable account and revoke sessions immediately; apply the Owner-approved initial schedule: delete personal account data 30 days after the confirmed request and retain only the minimal deletion security/audit record for 12 calendar months after personal-data deletion, then purge it through the daily 02:00 UTC worker.
+- Acceptance: protected access stops immediately; deletion is reported as scheduled until due; retained records require purpose, reason and retention-until timestamp; expired records are purged.
+- Gate: production worker execution requires the configured `DATABASE_URL` Actions secret and applicable-market legal review. Do not invent additional legal categories or retention durations.
+- Verification: immediate disable/revocation, pre-due/due execution, audit retention and purge tests.
 
 ### Phase C — MVP-01 local analysis
 
@@ -136,9 +142,9 @@ The backend owns account, credential, session, entitlement, activation, usage-co
 - Verification: network-boundary tests, cancellation/failure tests and platform adapter tests.
 
 **C4. Analysis client surfaces**
-- Implement Web and Android selection/result surfaces, honest unavailable states and accessibility/responsive behaviour.
-- Acceptance: both clients render the same outcome semantics; unsupported coverage is disclosed; no fake result is presented as a real scan.
-- Verification: Playwright and Android UI tests.
+- Integrate the existing SCR-03 File Selection, SCR-04 Scan Progress and SCR-05 File Result screens into Web and Android. Preserve visual structure and styles; wire the existing components to the analysis domain and platform adapters.
+- Acceptance: both clients render the same four outcome meanings; progress is shown only when the engine provides meaningful progress; unsupported coverage is disclosed; no fake result is presented as a real scan. Do not replace the supplied screens with newly invented layouts.
+- Verification: Playwright and Android UI tests against the preserved screen baseline.
 
 ### Phase D — MVP-02 quarantine and disposition
 
@@ -154,8 +160,8 @@ The backend owns account, credential, session, entitlement, activation, usage-co
 - Verification: pure domain/state-machine tests and failure injection.
 
 **D3. Storage adapter and user-facing operation gates**
-- Implement only adapters whose guarantees are proven and approved; leave unsupported actions disabled with clear explanations.
-- Acceptance: no content/key backup; no operation claims beyond tested provider capability; deletion reports actual platform result only.
+- Integrate the existing SCR-08 Quarantine List and SCR-09 Quarantine Details screens with the quarantine domain and platform adapters. Implement only storage adapters whose guarantees are proven and approved; leave unsupported actions disabled with clear explanations.
+- Acceptance: no content/key backup; no operation claims beyond tested provider capability; deletion reports actual platform result only; the original screens' visual hierarchy is preserved.
 - Gate: unresolved security and owner decisions block content storage and restore/purge release.
 - Verification: platform tests, storage-exhaustion and interruption tests.
 
@@ -177,8 +183,8 @@ The backend owns account, credential, session, entitlement, activation, usage-co
 - Verification: zero-call denied-case tests, provider-failure tests and SSRF/network-boundary tests.
 
 **E4. URL client surfaces**
-- Implement Web and Android user-initiated URL check flows, Pro/activation disabled states and honest results/unavailable states.
-- Acceptance: no-match is not safe; no full-site inspection claim; consent, gating and failure are visible and understandable.
+- Integrate the existing SCR-06 Website/Link Input and SCR-07 Link Result screens with URL validation, consent, Pro/activation state and the fake provider.
+- Acceptance: no-match is not safe; no full-site inspection claim; consent, gating and failure are visible and understandable; preserve the supplied screen structure and styling.
 - Verification: Playwright and Android UI tests.
 
 ### Phase F — Cross-platform core exit
@@ -199,7 +205,7 @@ The backend owns account, credential, session, entitlement, activation, usage-co
 - Verification: CI reports and security review checklist.
 
 **F4. Core completion report**
-- Reconcile all 51 Architect outcome plans to implemented, blocked or not applicable with evidence; produce limitations, risks and next-stage integration handoff.
+- Reconcile all 53 Architect outcome plans to implemented, blocked or not applicable with evidence; produce limitations, risks and next-stage integration handoff.
 - Acceptance: core can be exercised without live hosted integrations; no production capability is claimed without evidence/approval.
 - Verification: clean CI, PostgreSQL integration, Web E2E and Android evidence.
 
@@ -219,8 +225,8 @@ The backend owns account, credential, session, entitlement, activation, usage-co
 - Unit tests use deterministic fakes; no fake adapter is represented as a production engine/provider.
 - Every increment is tested before the next increment.
 - Playwright uses accessible locators and web-first assertions; no fixed sleeps.
-- No main merge or production deployment without owner approval.
+- Work directly on `main` under the Owner's branch policy; do not create routine feature branches or PRs. Production deployment and hosted integrations still require separate Owner approval.
 
 ## Current first slice
 
-Start with A1–A4: establish the monorepo, API bootstrap, PostgreSQL test service, shared contracts and first green CI run. Then proceed to B1 account creation as the first complete user-facing vertical slice.
+**Current first slice:** complete Architect outcome 1.6 by recording the predecessor-workspace consultation and reconciling this plan, technical decisions, repository baseline and 53-outcome tracker. Then resume the active Architect outcome 4.3 engine/threat-intelligence evidence evaluation. Schedule outcome 2.7 to integrate the preserved screens before additional UI feature work. A1–A4 and B1–B7 already have implementation/verification evidence recorded in the Developer tracker; revalidate rather than rebuilding them.
