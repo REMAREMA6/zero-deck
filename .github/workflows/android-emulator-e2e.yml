@@ -110,8 +110,27 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
           "$HOME/.maestro/bin/maestro" --version
 
+      - name: Capture Android runner emulator prerequisites
+        run: |
+          set +e
+          mkdir -p apps/android/e2e/artifacts
+          {
+            echo "=== KVM device ==="
+            ls -l /dev/kvm
+            echo "=== CPU virtualization flags ==="
+            grep -m1 -Eo 'vmx|svm' /proc/cpuinfo
+            echo "=== Android emulator ==="
+            emulator -version
+            echo "=== ADB ==="
+            adb version
+          } 2>&1 | tee apps/android/e2e/artifacts/emulator-runner-preflight.log
+
       - name: Boot Android emulator and exercise native app/screens
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # GitHub-hosted Linux VMs may not expose nested KVM. The emulator itself
+          # documents this opt-in to its TCG software CPU fallback when -accel off.
+          ANDROID_I_WANT_MY_TCG: 'yes'
         with:
           api-level: 35
           target: google_apis
@@ -136,6 +155,22 @@ jobs:
             maestro test --format junit --output apps/android/e2e/artifacts/security-workspace.xml --test-output-dir=apps/android/e2e/artifacts/security-maestro --debug-output=apps/android/e2e/artifacts/security-maestro apps/android/e2e/maestro/security-workspace.yaml
             adb shell screencap -p /sdcard/zerodeck-security-workspace.png
             adb pull /sdcard/zerodeck-security-workspace.png apps/android/e2e/artifacts/zerodeck-security-workspace.png
+
+      - name: Capture Android emulator diagnostics
+        if: always()
+        run: |
+          set +e
+          mkdir -p apps/android/e2e/artifacts
+          {
+            echo "=== ADB devices ==="
+            adb devices -l
+            echo "=== Emulator processes ==="
+            ps -ef | grep -E '[e]mulator|[q]emu' 
+            echo "=== AVD files ==="
+            find "$HOME/.android/avd" -maxdepth 3 -type f -printf '%p\\n' 2>/dev/null
+            echo "=== Emulator crash/log files ==="
+            find "$HOME/.android" /tmp -maxdepth 3 -type f \\( -iname '*emulator*.log' -o -iname '*crash*.log' -o -iname 'emu*.log' \\) -print 2>/dev/null
+          } 2>&1 | tee apps/android/e2e/artifacts/emulator-runner-diagnostics.log
 
       - name: Upload native Android verification evidence
         if: always()
