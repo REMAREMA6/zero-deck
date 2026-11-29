@@ -1,0 +1,10 @@
+{
+  "id": "CI-005",
+  "branch": "ci/standalone/round-001/ci-005-permission-revoked",
+  "purpose": "diagnostic",
+  "question": "What happens if document access is revoked after selection but before readBytes()?",
+  "package": "@zerodeck/android",
+  "file": "test/file-selection.test.ts",
+  "testName": "reports permission loss after selection as unavailable",
+  "expectedObservation": "readBytes() rejects with AndroidFileAccessError reason unavailable after exists changes to false."
+}
