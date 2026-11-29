@@ -2,18 +2,20 @@
 
 **Purpose:** Project-level index of architecture and implementation work recorded in OpenSpec. Outcome-level implementation plans and their acceptance criteria remain in each change's `tasks.md`. Detailed executable breakdowns are owned by the Developer Agent.
 
-**Current branch:** `automation/openspec-bootstrap`  
+**Current branch:** `main`  
 **Current change:** `core-product-architecture`  
-**Status:** Architecture proposal drafted; awaiting validation and Product Owner review. No application implementation is authorized.
+**Status:** Architecture revised on 2026-11-29 after upstream RE/PM/Developer review. Developer implementation is already in progress. The updated architecture is ready for Product Owner review; the Owner has directed Developer to resume after the mandatory reconciliation outcome 1.6. Hosted integrations remain deferred.
 
 | Work ID | Workstream | OpenSpec location | Status | Owner / next action | Exit evidence |
 |---|---|---|---|---|---|
-| ZD-ARCH-CORE | Core product architecture and Developer implementation plan | `openspec/changes/core-product-architecture/` | Draft — pending OpenSpec validation and owner review | Architect validates artifacts and presents handoff; Product Owner reviews/approves | Validated proposal/design/tasks, requirement traceability, decision log, open-decision register and owner disposition |
-| ZD-CORE-FOUNDATION | Core repository, modular backend boundary and PostgreSQL foundation | `core-product-architecture/tasks.md` §2 | Not started — owner authorization required | Developer after architecture approval | PostgreSQL migrations, CI workflow, real PostgreSQL integration evidence, deterministic test adapters |
-| ZD-CORE-IDENTITY | Shared identity, authentication and authorization | `core-product-architecture/tasks.md` §3 | Not started — owner authorization required | Developer after architecture approval | Cross-platform identity/session tests, fail-closed authorization and revocation evidence |
-| ZD-CORE-FILE | MVP-01 manual file analysis | `core-product-architecture/tasks.md` §4 | Not started — owner authorization and engine/platform evidence gates | Developer; Architect resolves architectural findings | Local-only analysis evidence, engine evaluation, four-outcome mapping, platform support matrix |
-| ZD-CORE-QUARANTINE | MVP-02 quarantine and file disposition | `core-product-architecture/tasks.md` §5 | Not started — owner authorization and cryptographic/platform policy gates | Developer; Architect coordinates unresolved decisions | Verified local encrypted storage, explicit confirmation, restore/deletion/recovery tests |
-| ZD-CORE-WEB | MVP-03 website/link checking | `core-product-architecture/tasks.md` §6 | Not started — owner authorization; fake provider only in core stage | Developer; Product Owner approves production provider/cost policy later | Consent and independent gate tests; zero calls when denied; fake provider tests |
+| ZD-ARCH-CORE | Core product architecture and Developer implementation plan | `openspec/changes/core-product-architecture/` | Revised — ready for Product Owner review; validation still required | Architect validates the updated planning artifacts and presents the inherited stack/UI decisions; Product Owner reviews | Coherent proposal/design/tasks, traceability, decision log, open-decision register and handoff |
+| ZD-CORE-RECONCILIATION | Upstream workspace/decision inheritance and existing implementation review | `core-product-architecture/tasks.md` §1.6 | Next — must complete before the next implementation slice | Developer | Consultation record, corrected execution plan, technical decisions, repository baseline and 53-outcome tracker |
+| ZD-CORE-FOUNDATION | Core repository, modular backend boundary and PostgreSQL foundation | `core-product-architecture/tasks.md` §2 | Partial — workspace, API, DB and CI work already exists; Developer conformance review pending | Developer after outcome 1.6 | PostgreSQL migrations, CI workflow, real PostgreSQL integration evidence, deterministic test adapters |
+| ZD-CORE-IDENTITY | Shared identity, authentication and authorization | `core-product-architecture/tasks.md` §3 | Developer reports complete; Architect conformance review pending | Developer after outcome 1.6 | Cross-platform identity/session tests, fail-closed authorization and revocation evidence |
+| ZD-CORE-FILE | MVP-01 manual file analysis | `core-product-architecture/tasks.md` §4 | Partial — 4.3 evaluation remains active; 4.5 is blocked on supported formats/budgets | Developer; Architect resolves architectural findings | Local-only analysis evidence, engine evaluation, four-outcome mapping, platform support matrix |
+| ZD-CORE-QUARANTINE | MVP-02 quarantine and file disposition | `core-product-architecture/tasks.md` §5 | Not started/blocked — platform and cryptographic policy gates remain | Developer; Architect coordinates unresolved decisions | Verified local encrypted storage, explicit confirmation, restore/deletion/recovery tests |
+| ZD-CORE-WEB | MVP-03 website/link checking | `core-product-architecture/tasks.md` §6 | Partial — fake provider/gate work exists; production provider remains blocked | Developer; Product Owner approves production provider/cost policy later | Consent and independent gate tests; zero calls when denied; fake provider tests |
+| ZD-CORE-UI | Reuse and integrate existing owner-supplied UI screens | `core-product-architecture/tasks.md` §2.7 | Not started — 51 source files preserved; current app shells do not yet integrate them | Developer after outcome 1.6 | SCR-02–SCR-09 integrated on Web/Android with original hierarchy/styles and real state; demo behaviour removed |
 | ZD-CORE-ASSURANCE | Cross-platform core exit validation | `core-product-architecture/tasks.md` §7 | Not started — after core implementation | Developer provides continuous evidence; later independent Software Assurance Agent by owner | E2E, security, privacy, performance, recovery and core-stage completion report |
 | ZD-INTEGRATIONS | Hosted integrations and deployment (Neon, Vercel, approved providers) | Separate future OpenSpec change — not yet created | Deferred until core is working and tested | Architect updates architecture after core-stage evidence and owner authorization | Integration plan, secrets/configuration, deployment, rollback and live verification |
 
@@ -25,7 +27,9 @@
 - Developer implementation and its tests are one continuous responsibility; do not create a separate routine test-agent workstream.
 - The Architect owns architectural changes discovered during implementation; the Developer raises material conflicts rather than silently changing architecture.
 - Hosted integrations do not begin until core-stage exit evidence exists and the owner authorizes the next stage.
-- Do not merge the architecture branch to `main` or begin implementation without the owner's explicit authorization.
+- Work directly on `main` for routine project changes, following the Owner's branch policy; do not create routine feature branches or PRs.
+- Existing implementation is already underway. Developer must complete outcome 1.6 before resuming implementation under the updated architecture.
+- Hosted integrations, production provider activation and deployment remain deferred until the core-stage exit evidence and a separate Owner authorization.
 
 
 ## Role-boundary clarification
