@@ -25,7 +25,7 @@ export async function restoreSessionProfile(
 ): Promise<RestoredSessionProfile | null> {
   let response: Response;
   try {
-    response = await fetcher(apiBaseUrl.replace(/\\/+$/, '') + '/v1/session', {
+    response = await fetcher(apiBaseUrl.replace(/\/+$/, '') + '/v1/session', {
       headers: { authorization: 'Bearer ' + token },
     });
   } catch {
