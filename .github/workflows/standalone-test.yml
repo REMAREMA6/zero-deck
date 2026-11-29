@@ -69,6 +69,10 @@ jobs:
         shell: bash
         run: |
           pnpm --filter "$TEST_PACKAGE" exec playwright install --with-deps chromium
+          pnpm --filter @zerodeck/contracts build
+          pnpm --filter @zerodeck/domain build
+          test -f packages/contracts/dist/index.js
+          test -f packages/domain/dist/index.js
           pnpm --filter "$TEST_PACKAGE" build
 
       - name: Execute exactly the selected test case
