@@ -76,6 +76,13 @@ async function checkWebsiteUrl(url: string, consent: boolean): Promise<UrlCheckU
     };
   }
 
+  if (process.env.EXPO_PUBLIC_ZD_ANDROID_E2E === '1') {
+    return {
+      status: 'unavailable',
+      explanation: 'No production website reputation provider is configured in this test build.',
+    };
+  }
+
   const token = await sessionStorage.read();
   const apiBase = getApiBaseUrl();
   if (!token) {
@@ -155,12 +162,22 @@ function getApiBaseUrl(): string | null {
 }
 
 function AppContent() {
-  const [screen, setScreen] = useState<Screen>('home');
+  const isNativeE2E = process.env.EXPO_PUBLIC_ZD_ANDROID_E2E === '1';
+  const [screen, setScreen] = useState<Screen>(isNativeE2E ? 'security-workspace' : 'home');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
-  const [profile, setProfile] = useState<SessionProfile | null>(null);
+  const [profile, setProfile] = useState<SessionProfile | null>(
+    isNativeE2E
+      ? {
+          accountId: 'android-e2e-account',
+          sessionId: 'android-e2e-session',
+          email: 'android-e2e@example.invalid',
+          emailVerified: false,
+        }
+      : null,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [selectedFile, setSelectedFile] = useState<SelectedAndroidFile | null>(null);
@@ -590,6 +607,14 @@ function AppContent() {
 
   if (screen === 'security-workspace' && profile) {
     const browseFile = async (): Promise<SelectedFileForScreen | null> => {
+      if (isNativeE2E) {
+        return {
+          name: 'zerodeck-native-e2e-fixture.txt',
+          sizeBytes: 42,
+          declaredType: 'text/plain',
+        };
+      }
+
       const selected = await fileSelection.select();
       if (!selected) return null;
       return {
