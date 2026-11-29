@@ -80,8 +80,9 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      # Includes the account-deletion schedule, retention and immediate-revocation integration tests.
-      # The worker is exercised through the same PostgreSQL integration suite.
+      # Task 3.8: verifies immediate access/session revocation, the approved 30-day
+      # deletion schedule, post-deletion 12-month audit retention and worker execution.
+      # The worker is exercised against the CI PostgreSQL 17 service.
       - name: PostgreSQL integration tests
         run: pnpm --filter @zerodeck/api test:integration
 
