@@ -63,42 +63,6 @@ The recommended shape is a **modular monolith backend with two platform clients 
 
 The modular monolith is a starting topology, not a commitment to a microservice split. Modules must have clear ownership and interfaces so that later extraction is possible only if measured operational needs justify it.
 
-### D11. Adopt the inherited client-stack baseline
-
-The client stack baseline is:
-- Android: Expo + React Native + TypeScript.
-- Web: separate React/Next.js + TypeScript.
-- Shared: TypeScript contracts, domain types, validation and non-platform business rules where useful.
-
-This carries forward the Product Management Agent's platform/integration assessment and the Owner's instruction that the upstream stack direction is a constraint, not a blank slate. The assessment itself labels the client stack a leading recommendation rather than a final approved implementation architecture; this architecture adopts it as the technical baseline. A material change requires an Architect decision and Product Owner review.
-
-The first-party backend/authentication boundary and PostgreSQL core/Neon-later sequence are inherited owner directions. The Developer retains discretion over the backend runtime/framework and supporting packages where not selected upstream. The current Node.js 24/Fastify implementation may continue if its Developer conformance review confirms compatibility.
-
-### D12. Reuse the existing owner-supplied interface
-
-The pinned source at `lordwhitefire/Zerodek@86908bff1aa1bbf85a231ba0d47b8fe9fff148c6` is the starting interface implementation/design asset. It is preserved under `developer-workspace/reference-interface/lordwhitefire-Zerodek/`.
-
-Reuse the existing screens for the approved MVP:
-- SCR-02 Dashboard;
-- SCR-03 File Selection;
-- SCR-04 Scan Progress;
-- SCR-05 File Result;
-- SCR-06 Website/Link Input;
-- SCR-07 Link Result;
-- SCR-08 Quarantine List;
-- SCR-09 Quarantine Details.
-
-SCR-01 Welcome is an entry-screen reference; its exact inclusion in the MVP reproduction boundary is not established. Screens SCR-10 onward and admin/health/help/privacy-audit/real-time-protection surfaces are not promoted into the MVP merely because they exist in the source repository.
-
-Preserve visual hierarchy, screen structure, styling, assets and responsive interaction patterns. Adapt routing, platform bridges and callbacks as required by the approved architecture. Do not redesign or recreate the screens from scratch. Replace demo/sample data, fake progress and placeholder actions with real application state or truthful unavailable/unsupported states. Existing source code is not proof that scanning, quarantine, restore, deletion or URL-provider operations work.
-
-No additional reverse engineering of unrelated software or new UI software-rule extraction is required before reuse. The existing UI-SRC-001..011 rules remain supplementary source-derived evidence; actual ZeroDeck runtime verification is a Developer responsibility.
-
-### D13. Upstream workspace consultation and decision inheritance
-
-Each agent must inspect the relevant predecessor workspaces and deliverables before planning. The Architect consumes RE evidence and Software Rules, PM contracts and recommendations, owner decisions, screen/design material and the existing Developer implementation. The Developer must consult those same applicable inputs plus the updated architecture and release material before implementation.
-
-Preserve authority labels. Owner decisions bind within scope; RE evidence describes its reference target; PM proposals remain proposals unless adopted; Architect decisions constrain Developer implementation; Developer discretion applies only where upstream material leaves a choice open. A missing release package or uninspected workspace is a visible gap, not permission to invent.
 
 ## Decisions
 
@@ -203,6 +167,43 @@ No unsupported browser permission persistence or Android hardware-backed key sup
 All package installation, OpenSpec commands, database setup, builds, tests, Playwright runs and validation execute in GitHub Actions. Workflows use least privilege and pinned/reviewed actions where practical. PostgreSQL is provisioned as a CI service for integration suites. Test reports, screenshots, traces and other useful evidence are retained as artifacts.
 
 No local terminal instructions are assigned to the owner. Live credentials are not needed for core work and must not be invented or committed. Later integration credentials are supplied through GitHub Secrets or an owner-approved secret store.
+
+### D11. Adopt the inherited client-stack baseline
+
+The client stack baseline is:
+- Android: Expo + React Native + TypeScript.
+- Web: separate React/Next.js + TypeScript.
+- Shared: TypeScript contracts, domain types, validation and non-platform business rules where useful.
+
+This carries forward the Product Management Agent's platform/integration assessment and the Owner's instruction that the upstream stack direction is a constraint, not a blank slate. The assessment itself labels the client stack a leading recommendation rather than a final approved implementation architecture; this architecture adopts it as the technical baseline. A material change requires an Architect decision and Product Owner review.
+
+The first-party backend/authentication boundary and PostgreSQL core/Neon-later sequence are inherited owner directions. The Developer retains discretion over the backend runtime/framework and supporting packages where not selected upstream. The current Node.js 24/Fastify implementation may continue if its Developer conformance review confirms compatibility.
+
+### D12. Reuse the existing owner-supplied interface
+
+The pinned source at `lordwhitefire/Zerodek@86908bff1aa1bbf85a231ba0d47b8fe9fff148c6` is the starting interface implementation/design asset. It is preserved under `developer-workspace/reference-interface/lordwhitefire-Zerodek/`.
+
+Reuse the existing screens for the approved MVP:
+- SCR-02 Dashboard;
+- SCR-03 File Selection;
+- SCR-04 Scan Progress;
+- SCR-05 File Result;
+- SCR-06 Website/Link Input;
+- SCR-07 Link Result;
+- SCR-08 Quarantine List;
+- SCR-09 Quarantine Details.
+
+SCR-01 Welcome is an entry-screen reference; its exact inclusion in the MVP reproduction boundary is not established. Screens SCR-10 onward and admin/health/help/privacy-audit/real-time-protection surfaces are not promoted into the MVP merely because they exist in the source repository.
+
+Preserve visual hierarchy, screen structure, styling, assets and responsive interaction patterns. Adapt routing, platform bridges and callbacks as required by the approved architecture. Do not redesign or recreate the screens from scratch. Replace demo/sample data, fake progress and placeholder actions with real application state or truthful unavailable/unsupported states. Existing source code is not proof that scanning, quarantine, restore, deletion or URL-provider operations work.
+
+No additional reverse engineering of unrelated software or new UI software-rule extraction is required before reuse. The existing UI-SRC-001..011 rules remain supplementary source-derived evidence; actual ZeroDeck runtime verification is a Developer responsibility.
+
+### D13. Upstream workspace consultation and decision inheritance
+
+Each agent must inspect the relevant predecessor workspaces and deliverables before planning. The Architect consumes RE evidence and Software Rules, PM contracts and recommendations, owner decisions, screen/design material and the existing Developer implementation. The Developer must consult those same applicable inputs plus the updated architecture and release material before implementation.
+
+Preserve authority labels. Owner decisions bind within scope; RE evidence describes its reference target; PM proposals remain proposals unless adopted; Architect decisions constrain Developer implementation; Developer discretion applies only where upstream material leaves a choice open. A missing release package or uninspected workspace is a visible gap, not permission to invent.
 
 ## System boundaries and data ownership
 
