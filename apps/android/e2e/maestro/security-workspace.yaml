@@ -1,4 +1,4 @@
-appId: com.zerodeck.app.e2e
+appId: com.zerodeck.app
 ---
 - launchApp:
     clearState: true
@@ -27,9 +27,6 @@ appId: com.zerodeck.app.e2e
 - inputText: "https://example.invalid"
 - tapOn:
     id: dashboard-url-check
-- assertVisible: "Check a website link"
-- tapOn:
-    id: check-link
 - assertVisible: "Check a website link"
 - tapOn:
     id: url-sharing-consent
