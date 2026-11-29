@@ -346,6 +346,10 @@ export default function SecurityScannerDashboard({
   const screen = activeNav as ScreenName;
 
   const goTo = (name: string) => {
+    if (name === 'History' || name === 'Settings') {
+      setNotice(`${name} is not available in the current MVP scope.`);
+      return;
+    }
     setActiveNav(name);
     setNotice('');
   };
