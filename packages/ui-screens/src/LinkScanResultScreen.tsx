@@ -17,6 +17,8 @@ const C = {
 type Props = {
   url?: string;
   checkedAt?: string;
+  verdict?: 'known_threat' | 'suspicious' | 'no_match' | 'inconclusive' | 'unavailable';
+  explanation?: string;
   onBackHome?: () => void;
   onCheckAnotherLink?: () => void;
 };
@@ -24,11 +26,14 @@ type Props = {
 export default function LinkScanResultScreen({
   url = '',
   checkedAt = 'Not available',
+  verdict = 'unavailable',
+  explanation = 'No approved website reputation provider is configured. No destination was opened or crawled.',
   onBackHome,
   onCheckAnotherLink,
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
+  const resultTitle = verdict === 'known_threat' ? 'Known threat' : verdict === 'suspicious' ? 'Suspicious' : verdict === 'no_match' ? 'No known match' : verdict === 'inconclusive' ? 'Could not decide' : 'Check unavailable';
   const [copied, setCopied] = useState(false);
 
   const hostname = (() => {
@@ -106,8 +111,8 @@ export default function LinkScanResultScreen({
               <View style={s.dangerBanner}>
                 <View style={s.dangerIcon}><Feather name="alert-circle" size={38} color={C.white} /></View>
                 <View style={s.dangerCopy}>
-                  <Text style={s.dangerTitle}>Could not decide</Text>
-                  <Text style={s.dangerSubtitle}>No approved website reputation provider is configured. No destination was opened or crawled.</Text>
+                  <Text style={s.dangerTitle}>{resultTitle}</Text>
+                  <Text style={s.dangerSubtitle}>{explanation}</Text>
                 </View>
               </View>
 
@@ -167,7 +172,7 @@ export default function LinkScanResultScreen({
                       <Text style={s.detailLabel}>Result</Text>
                       <View style={s.resultValue}>
                         <Feather name="alert-circle" size={17} color={C.red} />
-                        <Text style={s.resultValueText}>Check unavailable</Text>
+                        <Text style={s.resultValueText}>{resultTitle}</Text>
                       </View>
                     </View>
                     <View style={s.detailRow}>

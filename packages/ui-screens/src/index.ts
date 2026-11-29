@@ -1,3 +1,5 @@
+export { default as SecurityScannerFlow } from './SecurityScannerFlow';
+export type { SelectedFileForScreen, UrlCheckUiResult, UrlCheckVerdict } from './SecurityScannerFlow';
 export { default as SecurityScannerDashboard } from './SecurityScannerDashboard';
 export { default as SecurityScannerFileSelectionScreen } from './SecurityScannerFileSelectionScreen';
 export { default as SecurityScannerScanProgressScreen } from './SecurityScannerScanProgressScreen';

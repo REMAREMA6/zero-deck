@@ -166,10 +166,10 @@ export default function QuarantineDetailsScreen({
   return (
     <View style={styles.app}>
       <Sidebar
-        onHome={onHome}
-        onHistory={onHistory}
-        onSettings={onSettings}
-        onOpenQuarantine={onOpenQuarantine}
+        onHome={onHome ?? (() => {})}
+        onHistory={onHistory ?? (() => {})}
+        onSettings={onSettings ?? (() => {})}
+        onOpenQuarantine={onOpenQuarantine ?? (() => {})}
       />
       <View style={styles.main}>
         <View style={styles.topbar}>

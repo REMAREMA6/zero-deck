@@ -1,0 +1,182 @@
+import { useState } from 'react';
+import SecurityScannerDashboard from './SecurityScannerDashboard';
+import SecurityScannerFileSelectionScreen from './SecurityScannerFileSelectionScreen';
+import SecurityScannerScanProgressScreen from './SecurityScannerScanProgressScreen';
+import SecurityScannerResultScreen from './SecurityScannerResultScreen';
+import WebsiteLinkScreen from './WebsiteLinkScreen';
+import LinkScanResultScreen from './LinkScanResultScreen';
+import QuarantineScreen from './QuarantineScreen';
+import QuarantineDetailsScreen from './QuarantineDetailsScreen';
+
+export interface SelectedFileForScreen {
+  name: string;
+  sizeBytes: number;
+  declaredType: string;
+}
+
+export type UrlCheckVerdict = 'known_threat' | 'suspicious' | 'no_match' | 'inconclusive';
+
+export type UrlCheckUiResult =
+  | { status: 'completed'; verdict: UrlCheckVerdict; explanation: string }
+  | { status: 'unavailable'; explanation: string };
+
+type Screen =
+  | 'dashboard'
+  | 'file-selection'
+  | 'scan-progress'
+  | 'file-result'
+  | 'website-link'
+  | 'link-result'
+  | 'quarantine'
+  | 'quarantine-details';
+
+type Props = {
+  onBrowseFile: () => Promise<SelectedFileForScreen | null>;
+  onCheckUrl: (url: string, consent: boolean) => Promise<UrlCheckUiResult>;
+  onOpenAccount?: () => void;
+};
+
+function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return 'Size not reported';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAccount }: Props) {
+  const [screen, setScreen] = useState<Screen>('dashboard');
+  const [selectedFile, setSelectedFile] = useState<SelectedFileForScreen | null>(null);
+  const [url, setUrl] = useState('');
+  const [urlResult, setUrlResult] = useState<UrlCheckUiResult>({
+    status: 'unavailable',
+    explanation: 'No website check has been completed.',
+  });
+  const [checkedAt, setCheckedAt] = useState('Not available');
+
+  async function browseFile(): Promise<SelectedFileForScreen | null> {
+    const selected = await onBrowseFile();
+    setSelectedFile(selected);
+    return selected;
+  }
+
+  async function checkLink(value: string): Promise<void> {
+    setUrl(value);
+    setScreen('link-result');
+    setUrlResult({
+      status: 'unavailable',
+      explanation: 'Submitting the consented URL to the ZeroDeck website-check service.',
+    });
+    try {
+      const result = await onCheckUrl(value, true);
+      setUrlResult(result);
+      setCheckedAt(new Date().toLocaleString());
+    } catch {
+      setUrlResult({
+        status: 'unavailable',
+        explanation: 'The website-check service could not be reached. No completed result is available.',
+      });
+      setCheckedAt(new Date().toLocaleString());
+    }
+  }
+
+  if (screen === 'file-selection') {
+    return (
+      <SecurityScannerFileSelectionScreen
+        onBrowse={browseFile}
+        onContinue={(file) => {
+          setSelectedFile(file);
+          setScreen('scan-progress');
+        }}
+        onBackHome={() => setScreen('dashboard')}
+      />
+    );
+  }
+
+  if (screen === 'scan-progress') {
+    return (
+      <SecurityScannerScanProgressScreen
+        fileName={selectedFile?.name ?? 'Selected file'}
+        fileType={selectedFile?.declaredType ?? 'File type not reported'}
+        fileSize={selectedFile ? formatFileSize(selectedFile.sizeBytes) : 'Size not reported'}
+        onCancel={() => setScreen('file-selection')}
+        onBackHome={() => setScreen('dashboard')}
+        onShowResult={() => setScreen('file-result')}
+      />
+    );
+  }
+
+  if (screen === 'file-result') {
+    return (
+      <SecurityScannerResultScreen
+        fileName={selectedFile?.name ?? 'Selected file'}
+        fileType={selectedFile?.declaredType ?? 'File type not reported'}
+        fileSize={selectedFile ? formatFileSize(selectedFile.sizeBytes) : 'Size not reported'}
+        scanDate="Not performed"
+        scanTime=""
+        onBackHome={() => setScreen('dashboard')}
+        onViewQuarantine={() => setScreen('quarantine')}
+        onScanAnother={() => setScreen('file-selection')}
+      />
+    );
+  }
+
+  if (screen === 'website-link') {
+    return (
+      <WebsiteLinkScreen
+        initialUrl={url}
+        onBackHome={() => setScreen('dashboard')}
+        onCheckLink={(value) => void checkLink(value)}
+      />
+    );
+  }
+
+  if (screen === 'link-result') {
+    return (
+      <LinkScanResultScreen
+        url={url}
+        checkedAt={checkedAt}
+        verdict={urlResult.status === 'completed' ? urlResult.verdict : 'unavailable'}
+        explanation={urlResult.explanation}
+        onBackHome={() => setScreen('dashboard')}
+        onCheckAnotherLink={() => {
+          setUrl('');
+          setScreen('website-link');
+        }}
+      />
+    );
+  }
+
+  if (screen === 'quarantine') {
+    return (
+      <QuarantineScreen
+        onBackHome={() => setScreen('dashboard')}
+        onScanFile={() => setScreen('file-selection')}
+        onOpenDetails={() => setScreen('quarantine-details')}
+      />
+    );
+  }
+
+  if (screen === 'quarantine-details') {
+    return (
+      <QuarantineDetailsScreen
+        onBack={() => setScreen('quarantine')}
+        onHome={() => setScreen('dashboard')}
+        onHistory={() => setScreen('dashboard')}
+        onSettings={onOpenAccount}
+        onOpenQuarantine={() => setScreen('quarantine')}
+      />
+    );
+  }
+
+  return (
+    <SecurityScannerDashboard
+      onSelectFile={() => setScreen('file-selection')}
+      onCheckLink={(value) => {
+        setUrl(value);
+        setScreen('website-link');
+      }}
+      onOpenQuarantine={() => setScreen('quarantine')}
+      onOpenAccount={onOpenAccount}
+    />
+  );
+}

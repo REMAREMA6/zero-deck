@@ -24,10 +24,11 @@ type Props = {
   onBackHome?: () => void;
   onScanFile?: () => void;
   onViewDetails?: (file: QuarantineFile) => void;
+  onOpenDetails?: () => void;
 };
 
 export default function QuarantineScreen({
-  onBackHome, onScanFile, onViewDetails,
+  onBackHome, onScanFile, onViewDetails, onOpenDetails,
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 950;
@@ -174,8 +175,9 @@ export default function QuarantineScreen({
               <View style={s.emptyPanel}>
                 <View style={s.emptyIcon}><Feather name="inbox" size={39} color={C.blue} /></View>
                 <Text style={s.emptyTitle}>No quarantined files</Text>
-                <Text style={s.emptyText}>Files you quarantine will appear here.</Text>
-                <Pressable style={s.scanButton} onPress={onScanFile}><Feather name="file-plus" size={17} color={C.blue} /><Text style={s.scanButtonText}>Scan a file</Text></Pressable>
+                <Text style={s.emptyText}>Quarantine storage is unavailable. No files are moved or stored by this build.</Text>
+                <Pressable style={s.scanButton} onPress={onScanFile}><Feather name="file-plus" size={17} color={C.blue} /><Text style={s.scanButtonText}>Choose a file</Text></Pressable>
+                <Pressable style={[s.scanButton, { marginTop: 10 }]} onPress={onOpenDetails}><Feather name="info" size={17} color={C.blue} /><Text style={s.scanButtonText}>View quarantine details</Text></Pressable>
               </View>
             </View>
           </ScrollView>

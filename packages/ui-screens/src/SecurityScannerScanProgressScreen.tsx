@@ -15,7 +15,7 @@ type Props = {
   fileSize?: string;
   onCancel?: () => void;
   onBackHome?: () => void;
-  onScanComplete?: () => void;
+  onShowResult?: () => void;
 };
 
 export default function SecurityScannerScanProgressScreen({
@@ -24,7 +24,7 @@ export default function SecurityScannerScanProgressScreen({
   fileSize = 'Size not reported',
   onCancel,
   onBackHome,
-  onScanComplete,
+  onShowResult,
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1000;
@@ -116,6 +116,7 @@ export default function SecurityScannerScanProgressScreen({
               >
                 <Text style={s.cancelText}>{cancelled ? 'Back' : 'Back to file selection'}</Text>
               </Pressable>
+              {!!onShowResult && <Pressable onPress={onShowResult} style={[s.cancelButton, { marginTop: 12 }]}><Text style={s.cancelText}>View analysis status</Text></Pressable>}
             </View>
 
             <View style={s.info}>

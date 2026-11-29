@@ -16,12 +16,13 @@ const C = {
 type Props = {
   onBackHome?: () => void;
   onCheckLink?: (url: string) => void;
+  initialUrl?: string;
 };
 
-export default function WebsiteLinkScreen({ onBackHome, onCheckLink }: Props) {
+export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl = '' }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(initialUrl);
   const [attempted, setAttempted] = useState(false);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('Please enter a valid URL (e.g. https://example.com)');
