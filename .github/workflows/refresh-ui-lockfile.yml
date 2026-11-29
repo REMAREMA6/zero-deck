@@ -6,6 +6,8 @@ on:
     paths:
       - 'package.json'
       - 'apps/*/package.json'
+      - 'packages/*/package.json'
+      - '.github/workflows/refresh-ui-lockfile.yml'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
   workflow_dispatch:
