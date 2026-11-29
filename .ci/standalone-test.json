@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-003",
+  "branch": "ci/standalone/round-002c/web-dashboard-tablet",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "At the 768px tablet viewport, what does the running Web dashboard render and how does it fit the viewport?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "dashboard layout and empty state at tablet",
+  "expectedObservation": "Dashboard and empty state are visible, no visible element extends horizontally beyond the viewport, and browser runtime evidence captures DOM, visibility, events, network and visual artifacts."
+}
