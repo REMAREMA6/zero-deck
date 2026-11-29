@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-011",
+  "branch": "ci/standalone/round-002c/web-website-consent",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "What requests and visible states occur before and after explicit URL-sharing consent?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "website check requires consent and never fetches the destination in the browser",
+  "expectedObservation": "The check is disabled before consent, the submitted request contains the URL and consent, the provider-unavailable state is shown, and the browser never fetches the destination."
+}
