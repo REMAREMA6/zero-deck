@@ -256,7 +256,12 @@ export default function SecurityScannerResultScreen({
                   </View>
 
                   <View style={[s.actions, !desktop && s.actionsMobile]}>
-                    <Pressable style={s.primaryButton} onPress={onViewQuarantine}>
+                    <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="View quarantine"
+                style={s.primaryButton}
+                onPress={onViewQuarantine}
+              >
                       <MaterialCommunityIcons name="shield-check" size={21} color={C.white} />
                       <Text style={s.primaryButtonText}>View quarantine</Text>
                     </Pressable>
@@ -264,7 +269,12 @@ export default function SecurityScannerResultScreen({
                       <Feather name="trash-2" size={19} color={C.blue} />
                       <Text style={s.outlineButtonText}>Delete unavailable</Text>
                     </Pressable>
-                    <Pressable style={s.textButton} onPress={onScanAnother}>
+                    <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Scan another file"
+                style={s.textButton}
+                onPress={onScanAnother}
+              >
                       <Text style={s.textButtonText}>Scan another file</Text>
                     </Pressable>
                   </View>
