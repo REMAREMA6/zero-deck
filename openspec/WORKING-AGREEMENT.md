@@ -209,12 +209,16 @@ This section records the Product Owner's decision [ZD-WF-DEC-2026-11-29-04](../d
 
 Reverse Engineering, Product Management, OpenSpec Architecture and Development must consult the complete current `software-rules/` collection before relevant work, regardless of who authored each record. The requirement is not limited to Reverse Engineering-authored rules. Each role considers relevant records with their actual target, provenance, evidence, authority, maturity and limitations.
 
-### Two different rule purposes
+### Two named rule families and separate evidence classes
 
-- **Rules of the software / target-software rules** describe what a named reference product or ZeroDeck itself actually does, supported by source/runtime evidence. They are essential for replication, comparison and debugging.
-- **Rules used to build the software / construction-context rules** describe Product Manager proposals and inferences, Product Owner decisions, architecture and engineering choices, platform constraints and workflow decisions used to shape or constrain ZeroDeck. They help explain the product's construction and guide future work/debugging, but they do not prove actual runtime behaviour.
+Use the exact names established by [ZD-WF-DEC-2026-11-29-05](../developer-workspace/decisions/2026-11-29-software-rules-classification-names.md):
 
-Both are important. Keep them distinct in documentation and reasoning. A rule about a reference target is not automatically a ZeroDeck requirement; a construction decision is not an observation of implemented behaviour.
+- **Reference Software Rules (RSR):** rules extracted from identified external/reference software, including open-source projects, and used as reference inputs while understanding, designing and building ZeroDeck. They describe the named reference target, not ZeroDeck.
+- **ZeroDeck Product Software Rules (ZPSR):** rules describing ZeroDeck itself. Preserve the distinction between intended/declared product rules (PM proposals, requirements, Owner decisions/contracts with authority and maturity) and implemented product rules (supported by ZeroDeck's own source code or runtime evidence).
+
+The existing **Runtime** and **Source Code** classifications are evidence/capture classes, not rule families. Runtime means observed by executing the named target; Source Code means extracted by inspecting the named target's source. Either can apply to RSR or ZPSR. Documentation-derived constraints, PM proposals and Owner declarations retain their own origin labels.
+
+If ZeroDeck adopts an idea from reference software, record the adopted product rule separately as ZPSR with its own rationale, authority and status. Intended/declared ZPSR is not proof of implemented behaviour.
 
 ### Rules can be challenged through discussion
 
