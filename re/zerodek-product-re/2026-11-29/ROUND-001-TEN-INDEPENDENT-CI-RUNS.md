@@ -89,3 +89,23 @@ When notified:
 ### Next action
 
 Correct the harness so it determines isolation from the selected test's actual execution result (not the file's collected count), and generate a valid artifact name independent of the slash-containing branch name. Then run a focused harness verification before launching the next Owner-authorized investigation batch. Do not infer the status of CI-002 through CI-010 from CI-001; each run requires its own evidence review.
+
+
+## Focused harness correction and verification
+
+**Correction commit on `main`:** `6feb1bbf47a583bd54a92b30c1000a517efdb82d`  
+**Verification run:** [46296702290](https://github.com/REMAREMA6/zero-deck/actions/runs/46296702290)  
+**Verification branch:** `ci/standalone/runner-fix/ci-001-picker-cancelled`  
+**Verification commit:** `5303f8c391ccae9227427f50ccd3d6fbee4f79b9`  
+**Artifact:** [zerodeck-46296702290-1-evidence](https://github.com/REMAREMA6/zero-deck/actions/runs/46296702290/artifacts/15324228248)
+
+The corrected runner was tested against the same picker-cancellation case:
+
+- Vitest still collected seven test cases, with one selected test passed and six siblings skipped.
+- The runner identified exactly one selected assertion by its full test name and status instead of incorrectly requiring `numTotalTests === 1`.
+- The structured evidence JSON recorded the selected test, status, duration, suite title, and suite totals.
+- The artifact name `zerodeck-46296702290-1-evidence` was accepted by GitHub.
+- All three evidence files (manifest, raw Vitest JSON and structured selected-test evidence JSON) were uploaded successfully.
+- All workflow steps completed successfully.
+
+**Conclusion:** The two CI-001 harness defects are corrected and the focused runner verification passed. This verifies the standalone Vitest selection/reporting and artifact-upload path. It does not add real Android device evidence or prove the complete application flow.
