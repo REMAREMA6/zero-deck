@@ -11,7 +11,9 @@ ZeroDeck's product-design work is closed and first-party implementation is alrea
 - Define boundaries for identity and authorization, on-device file analysis, local quarantine, and gated URL reputation lookup.
 - Record security, privacy, data ownership, failure, revocation, testing, and operational constraints.
 - Map approved product requirements, RE evidence, PM stack recommendations, owner decisions and the existing interface source to architecture responsibilities and implementation work.
-- Require downstream agents to inspect predecessor workspaces and preserve decision authority/status across handoffs.
+- Require all agent roles to consult the complete Software Rules collection regardless of authorship; distinguish target-software rules from construction-context rules; preserve authority/status; and raise proposed rule changes for Product Owner discussion rather than silently overriding them.
+- Reconcile intended architecture with actual Developer implementation and verification evidence, then update outcome-level task status and remaining work before the next Developer handoff.
+- Require the Developer to implement and verify one decomposed task per execution cycle, then stop and report.
 - Make reuse and integration of the existing owner-supplied UI an explicit implementation outcome.
 - Create an ordered Developer implementation plan with acceptance evidence and explicit decision gates.
 - Keep unresolved product, platform, provider, security, legal, and operational questions visible; do not silently choose values or vendors.
