@@ -314,3 +314,46 @@ The following remain intentionally open because their exact values do not change
 - The client stack baseline is adopted from PM's upstream recommendation as described in D11. Backend runtime/framework and supporting packages remain Developer implementation choices where not selected upstream (the current implementation uses Node.js 24/Fastify). Hosting remains open and requires later review.
 
 These questions are tracked in the architecture open-decision register and the relevant tasks. If investigation shows that an answer changes an owner-approved product policy or this architecture's boundaries, stop and return the issue to the Product Owner rather than silently changing the contract.
+
+## Software Rules governance and change discussion
+
+The architecture follows Product Owner decision [ZD-WF-DEC-2026-11-29-04](../../../developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md).
+
+The full Software Rules collection is required context for Reverse Engineering, Product Management, Architecture and Development. Consultation is global: agents must consider applicable rules regardless of authorship and preserve each record's target, provenance, evidence, limitations, authority and maturity.
+
+Two purposes must remain distinct:
+
+- **Target-software rules** describe actual source/runtime behaviour of a named reference product or, after evidence exists, ZeroDeck itself. They support replication, implementation comparison and debugging.
+- **Construction-context rules** describe the requirements, proposals, owner decisions, architecture choices, implementation decisions and engineering constraints used to build ZeroDeck. They explain the construction context and guide later work/debugging; they do not prove actual runtime behaviour.
+
+These records are mandatory context for consideration, not immutable law. If an agent finds an applicable rule mistaken, unsuitable, outdated or conflicting, it must surface the evidence, impact and alternatives to the Product Owner. It must not silently ignore or independently override the rule. Owner-authorized changes are recorded as new/superseding decisions and propagated to affected architecture, requirements and tasks.
+
+## Developer implementation reconciliation — 2026-11-29
+
+The Architect reviewed the current Developer reconciliation report, implementation tracker, source-level implementation evidence and cited CI results. The current Developer assessment covers all 53 outcomes:
+
+| Status | Count | Outcome IDs |
+|---|---:|---|
+| Done | 16 | 1.6, 2.2, 2.4, 3.1–3.9, 4.1–4.4 |
+| Partial | 13 | 1.1, 1.2, 1.3, 2.1, 2.3, 2.5, 2.6, 6.1, 6.2, 6.3, 6.7, 6.8, 6.9 |
+| Blocked | 4 | 4.5, 5.2, 6.5, 6.6 |
+| Not started | 20 | 1.4, 1.5, 2.7, 4.6, 4.7, 5.1, 5.3–5.8, 6.4, 7.1–7.7 |
+
+These are Developer-reported implementation statuses supported by the Developer's evidence register; they are not an independent assertion that all completed outcomes are production-ready. The Architect outcome plan now marks the 16 reported completed outcomes and retains partial, blocked and not-started outcomes as open. Detailed evidence, caveats and remaining acceptance gaps remain in the Developer tracker.
+
+### Current architecture-to-implementation findings
+
+- **Client baseline:** existing Next.js/TypeScript Web and Expo/React Native/TypeScript Android clients align with the inherited PM/Owner baseline.
+- **Backend and persistence:** current Node.js 24/Fastify first-party API and PostgreSQL 17 implementation fit the approved first-party backend and PostgreSQL-core boundary; these concrete backend choices remain Developer implementation choices.
+- **Identity and authorization:** implementation includes shared account identity, credential/session lifecycle, recovery, fresh-authentication guard, authoritative permission/entitlement/activation gates, protected-work revocation/cancellation and account deletion. The cited CI runs verify the implemented paths; production email delivery, unresolved abuse thresholds and applicable-market legal review remain separate.
+- **MVP-01:** local file-selection adapters, canonical result mapping and local orchestration are implemented and tested. No production analysis engine is selected. Safe parsing/resource isolation (4.5) is blocked pending supported formats and resource budgets; support matrix and full data-minimization validation remain open.
+- **MVP-02:** quarantine feasibility, key lifecycle, retention and platform storage operations remain unimplemented or blocked. Do not infer quarantine implementation from the existing screens or product rules.
+- **MVP-03:** input, provider-port, gate, result and redaction work is partial. No production provider is selected or activated; production dispatch remains gated by provider, terms, consent, cost and owner decisions.
+- **Interface:** the 51-file owner-supplied screen source is preserved and SHA-verified, but SCR-02–SCR-09 have not yet been integrated into the current Web/Android apps. Outcome 2.7 remains Not Started and is the next Developer outcome under the current sequence.
+- **Verification:** GitHub Actions is the execution environment. The Developer's tracker cites passing runs for completed work. This reconciliation does not claim deployed runtime, full supported-platform coverage or production readiness.
+
+### Architect ownership and next handoff
+
+The Architect owns this architecture and its outcome-level plans. The Developer owns detailed task decomposition and implementation. This update reconciles what is intended, what the Developer has already implemented and verified, and what remains.
+
+The Developer's next action is outcome 2.7. The Developer must first break that outcome into small, verifiable implementation tasks in its own workspace, select the next dependency-ready task, implement and verify exactly one task, update its tracker/evidence, then stop and report before starting another. Any rule or architecture conflict must be raised for Product Owner discussion rather than silently overridden.
