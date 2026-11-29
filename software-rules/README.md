@@ -55,6 +55,12 @@ See [Origin, Ownership and Target Register](ORIGIN-AND-OWNERSHIP.md) before inte
 - Reference-software behaviour must not be transferred to ZeroDeck without an explicit product decision.
 - Unknown is not false, absent, safe, or not applicable.
 
+## Current provenance inventory
+
+The current register identifies 42 reference source-code rule records, 28 documentation-derived rule records, 27 Product Manager Agent inferred/planned statements, and separate Product Owner decision records. These are different classes and must not be added together as though they were 97 ZeroDeck implementation rules. See [ORIGIN-AND-OWNERSHIP.md](ORIGIN-AND-OWNERSHIP.md) for the exact ID groups, targets, overlaps and sources.
+
+The scenario and property inventories are investigation/planning structures. They identify what should be investigated or resolved for the intended MVP; their presence does not prove that the corresponding behaviour exists in the ZeroDeck implementation.
+
 ## Existing capture status
 
 The current machine-readable capture has 7 investigation scenarios, 0 executions, 0 observations, 0 ZeroDeck runtime rules, 0 ZeroDeck source rules, 3 declared contracts, 14 evidence records and 15 facet coverage records.
@@ -76,4 +82,4 @@ IP address tracking/investigation remains excluded from this MVP. Do not add unr
 
 ## Maturity
 
-The rule-origin and authority classification is being normalized under the restructuring plan and tracker. This does not make the underlying product capture complete or replication-sufficient. Required properties, evidence gaps, conflicts and unresolved owner decisions remain visible in [OPEN-PROPERTIES.md](OPEN-PROPERTIES.md) and the Phase 6 audit.
+The rule-origin and authority classification has been normalized under the restructuring plan and tracker. This does not make the underlying product capture complete or replication-sufficient. Required properties, evidence gaps, conflicts and unresolved owner decisions remain visible in [OPEN-PROPERTIES.md](OPEN-PROPERTIES.md) and the Phase 6 audit.
