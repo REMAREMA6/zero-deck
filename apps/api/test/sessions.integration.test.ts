@@ -332,4 +332,58 @@ describe('shared account sessions with PostgreSQL', () => {
     expect(await sessions.authenticateToken(session!.sessionToken)).toBeNull();
     expect(await sessions.authenticate(email, 'test-only-password')).toBeNull();
   });
+  it('returns sanitized failures when the authentication database is unavailable', async () => {
+    const failingApp = buildApp({
+      database: {
+        query: vi.fn(async () => {
+          throw new Error('database unavailable; credential=must-not-leak');
+        }),
+      } as never,
+      sessionService: {
+        authenticate: vi.fn(async () => {
+          throw new Error('database unavailable; password=must-not-leak');
+        }),
+        authenticateToken: vi.fn(async () => {
+          throw new Error('database unavailable; token=must-not-leak');
+        }),
+        rotateCurrent: vi.fn(async () => {
+          throw new Error('database unavailable; token=must-not-leak');
+        }),
+        revokeCurrent: vi.fn(),
+        revokeAll: vi.fn(),
+        revokeSession: vi.fn(),
+      },
+    });
+
+    try {
+      const signIn = await failingApp.inject({
+        method: 'POST',
+        url: '/v1/sessions',
+        payload: { email: 'person@example.test', password: 'secret-password' },
+      });
+      const profile = await failingApp.inject({
+        method: 'GET',
+        url: '/v1/session',
+        headers: { authorization: 'Bearer secret-token' },
+      });
+      const rotation = await failingApp.inject({
+        method: 'POST',
+        url: '/v1/sessions/current/rotate',
+        headers: { authorization: 'Bearer secret-token' },
+      });
+
+      for (const response of [signIn, profile, rotation]) {
+        expect(response.statusCode).toBe(500);
+        expect(response.json()).toEqual({
+          error: { code: 'INTERNAL_ERROR', message: 'The request could not be completed.' },
+        });
+        expect(response.body).not.toContain('must-not-leak');
+        expect(response.body).not.toContain('secret-password');
+        expect(response.body).not.toContain('secret-token');
+      }
+    } finally {
+      await failingApp.close();
+    }
+  });
+
 });
