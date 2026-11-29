@@ -346,6 +346,10 @@ export default function SecurityScannerDashboard({
   const screen = activeNav as ScreenName;
 
   const goTo = (name: string) => {
+    if (name === 'Quarantine' && onOpenQuarantine) {
+      onOpenQuarantine();
+      return;
+    }
     if (name === 'History' || name === 'Settings') {
       setNotice(`${name} is not available in the current MVP scope.`);
       return;
@@ -471,6 +475,7 @@ export default function SecurityScannerDashboard({
                         <Pressable
                           onPress={selectFile}
                           accessibilityRole="button"
+                          accessibilityLabel="Scan file"
                           style={({ pressed }) => [s.primaryButton, pressed && s.pressed]}
                         >
                           <Text style={s.primaryButtonText}>Scan file</Text>
@@ -500,6 +505,8 @@ export default function SecurityScannerDashboard({
                           />
                           <Pressable
                             onPress={checkUrl}
+                            accessibilityRole="button"
+                            accessibilityLabel="Check"
                             style={({ pressed }) => [s.checkButton, pressed && s.pressed]}
                           >
                             <Text style={s.checkButtonText}>Check</Text>
