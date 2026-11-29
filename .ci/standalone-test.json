@@ -1,0 +1,10 @@
+{
+  "id": "CI-006",
+  "branch": "ci/standalone/round-001/ci-006-read-error-sanitized",
+  "purpose": "diagnostic",
+  "question": "How is a native provider read exception represented at the adapter boundary, and are provider details hidden?",
+  "package": "@zerodeck/android",
+  "file": "test/file-selection.test.ts",
+  "testName": "reports read failures without exposing provider details",
+  "expectedObservation": "The adapter rejects with the stable AndroidFileAccessError unreadable and does not propagate the private provider path."
+}
