@@ -1,8 +1,8 @@
 # Developer Handoff — Core Product Architecture
 
 **Handoff status:** Revised by Architect on 2026-11-29 to incorporate upstream RE/PM workspaces, owner decisions, the inherited client stack and the existing interface source.  
-**Implementation status:** In progress. The Developer tracker last recorded 14 Done, 14 Partial, 4 Blocked and 19 Not Started across 51 existing outcomes. These are Developer assessments; this updated architecture adds two outcomes that the Developer must add to its tracker.  
-**Next Developer action:** Complete outcome 1.6 (upstream/implementation reconciliation) before the next implementation slice. The Owner has directed the Developer to resume after this architecture update; this does not authorize hosted integrations or production-provider activation.  
+**Implementation status:** In progress. After completing outcome 1.6 and adding outcome 2.7, the Developer tracker records 15 Done, 14 Partial, 4 Blocked and 20 Not Started across 53 outcomes. These are Developer assessments, not a claim that the whole MVP is complete.  
+**Next Developer action:** Resume the independent active outcome 4.3 (engine/threat-intelligence evidence evaluation). Outcome 2.7 remains Not Started and must be completed before further UI feature implementation. The Owner has directed the Developer to resume; this does not authorize hosted integrations or production-provider activation.  
 **Canonical outcome-level implementation plans:** [tasks.md](../tasks.md)  
 **Architecture:** [design.md](../design.md)  
 **Traceability:** [requirement-traceability.md](requirement-traceability.md)  
