@@ -198,8 +198,8 @@ describe('Android session rotation client', () => {
         'https://api.example.test/',
         'valid-token',
         storage,
-        vi.fn(async (url, init) => {
-          expect(url).toBe('https://api.example.test/v1/session');
+        vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+          expect(String(url)).toBe('https://api.example.test/v1/session');
           expect(new Headers(init?.headers).get('authorization')).toBe('Bearer valid-token');
           return new Response(JSON.stringify(profile), { status: 200 });
         }),
