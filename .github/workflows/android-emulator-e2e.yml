@@ -72,7 +72,7 @@ jobs:
           # The runner already has the pinned JDK 17; this plugin is only needed to auto-download another JDK.
           sed -i '/foojay-resolver-convention/d' "$settings_file"
           mkdir -p "$HOME/.gradle"
-          printf 'org.gradle.java.installations.auto-download=false\n' >> "$HOME/.gradle/gradle.properties"
+          printf 'org.gradle.java.installations.auto-download=false\\n' >> "$HOME/.gradle/gradle.properties"
           if grep -q 'foojay-resolver-convention' "$settings_file"; then
             echo 'Foojay auto-download plugin was not removed from the included build.' >&2
             exit 1
@@ -116,7 +116,8 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
-          profile: Pixel_2
+          # Use the SDK hardware-profile ID, not the display label (Pixel_2).
+          profile: pixel_7_pro
           disable-animations: true
           emulator-boot-timeout: 600
           script: |
