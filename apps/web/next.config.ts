@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     'expo-clipboard',
     'react-native-svg',
     'lucide-react-native',
+    '@zerodeck/ui-screens',
   ],
   turbopack: {
     resolveAlias: {

@@ -20,7 +20,8 @@
     "expo-clipboard": "~58.0.4",
     "lucide-react-native": "^1.66.0",
     "react-native-safe-area-context": "~5.10.1",
-    "react-native-svg": "~15.16.0"
+    "react-native-svg": "~15.16.0",
+    "@zerodeck/ui-screens": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
