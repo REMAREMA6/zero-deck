@@ -30,7 +30,7 @@ permissions:
 
 concurrency:
   group: zerodeck-android-emulator-e2e-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   android-native-e2e:
