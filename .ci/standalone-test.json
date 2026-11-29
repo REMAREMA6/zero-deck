@@ -1,0 +1,10 @@
+{
+  "id": "CI-002",
+  "branch": "ci/standalone/round-001/ci-002-metadata-before-read",
+  "purpose": "investigative",
+  "question": "Does selecting a document read its contents before the caller explicitly requests readBytes()?",
+  "package": "@zerodeck/android",
+  "file": "test/file-selection.test.ts",
+  "testName": "keeps selection metadata only until explicit readBytes is called",
+  "expectedObservation": "Selection returns metadata with supportStatus not_evaluated; arrayBuffer has not been called before readBytes(), then is called once after explicit read."
+}
