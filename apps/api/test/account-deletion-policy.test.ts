@@ -19,12 +19,15 @@ describe('approved account deletion policy', () => {
     expect(schedule.auditRetention.retainUntil.toISOString()).toBe('2027-12-28T12:34:56.789Z');
     expect(schedule.auditRetention.purpose).toContain('account-deletion');
     expect(schedule.auditRetention.reason).toContain('12 months');
-    console.log('[CI-022 runtime observation]', JSON.stringify({
-      deletionDueAt: schedule.deletionDueAt.toISOString(),
-      auditRetainUntil: schedule.auditRetention.retainUntil.toISOString(),
-      purpose: schedule.auditRetention.purpose,
-      reason: schedule.auditRetention.reason,
-    }));
+    console.log(
+      '[CI-022 runtime observation]',
+      JSON.stringify({
+        deletionDueAt: schedule.deletionDueAt.toISOString(),
+        auditRetainUntil: schedule.auditRetention.retainUntil.toISOString(),
+        purpose: schedule.auditRetention.purpose,
+        reason: schedule.auditRetention.reason,
+      }),
+    );
   });
 
   it('clamps month-end retention dates instead of overflowing into the following month', async () => {
@@ -36,10 +39,13 @@ describe('approved account deletion policy', () => {
 
     expect(schedule.deletionDueAt.toISOString()).toBe('2026-02-28T00:00:00.000Z');
     expect(schedule.auditRetention.retainUntil.toISOString()).toBe('2027-02-28T00:00:00.000Z');
-    console.log('[CI-023 runtime observation]', JSON.stringify({
-      requestedAt: requestedAt.toISOString(),
-      deletionDueAt: schedule.deletionDueAt.toISOString(),
-      auditRetainUntil: schedule.auditRetention.retainUntil.toISOString(),
-    }));
+    console.log(
+      '[CI-023 runtime observation]',
+      JSON.stringify({
+        requestedAt: requestedAt.toISOString(),
+        deletionDueAt: schedule.deletionDueAt.toISOString(),
+        auditRetainUntil: schedule.auditRetention.retainUntil.toISOString(),
+      }),
+    );
   });
 });
