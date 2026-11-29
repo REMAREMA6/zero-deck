@@ -1,0 +1,59 @@
+appId: com.zerodeck.app.e2e
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Your security"
+- tapOn:
+    text: "Scan file"
+- assertVisible: "Choose a file to review"
+- tapOn:
+    text: "Browse device"
+- assertVisible: "zerodeck-native-e2e-fixture.txt"
+- tapOn:
+    text: "Continue to analysis status"
+- assertVisible: "Analysis unavailable"
+- assertVisible: "No scan was started."
+- tapOn:
+    text: "View analysis status"
+- assertVisible: "Analysis status"
+- assertVisible: "Not performed"
+- tapOn:
+    text: "View quarantine"
+- assertVisible: "Quarantined files"
+- assertVisible: "No quarantined files"
+- tapOn:
+    text: "View quarantine details"
+- assertVisible: "Quarantine details unavailable"
+- tapOn:
+    text: "Back to list"
+- assertVisible: "Quarantined files"
+- tapOn:
+    text: "Back to Home"
+- assertVisible: "Your security"
+- tapOn:
+    id: "Website URL to check"
+- inputText: "https://example.invalid"
+- tapOn:
+    id: "Check"
+- assertVisible: "Check a website link"
+- tapOn:
+    id: "Check link"
+- assertVisible: "Link scan result"
+- assertVisible: "Blocked"
+- assertVisible: "No request was sent because explicit URL-sharing consent was not granted."
+- tapOn:
+    id: "Back to dashboard"
+- assertVisible: "Your security"
+- tapOn:
+    id: "Website URL to check"
+- inputText: "https://example.invalid"
+- tapOn:
+    id: "Check"
+- assertVisible: "Check a website link"
+- tapOn:
+    id: "Consent to sharing this URL with the approved reputation provider"
+- tapOn:
+    id: "Check link"
+- assertVisible: "Link scan result"
+- assertVisible: "Unavailable"
+- assertVisible: "No production website reputation provider is configured in this test build."
