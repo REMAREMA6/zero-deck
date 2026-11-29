@@ -1,9 +1,9 @@
 {
-  "id": "CI-019",
+  "id": "CI-020",
   "purpose": "verification",
-  "question": "Does the Android client reject an incomplete successful session profile without erasing or overwriting the stored credential?",
+  "question": "Does Android session restoration return the complete server-authoritative profile for a valid credential without modifying the stored credential?",
   "package": "@zerodeck/android",
   "file": "test/session-client.test.ts",
-  "testName": "rejects an incomplete profile without changing secure storage",
-  "expectedObservation": "An HTTP 200 response missing required profile fields is rejected with reason invalid_response; the possibly valid stored credential remains unchanged and no secure-storage write or clear occurs."
+  "testName": "restores a valid server-authoritative session profile",
+  "expectedObservation": "The client requests GET /v1/session with the supplied bearer credential and returns the complete accountId, sessionId, email and emailVerified profile; it does not write or clear secure storage."
 }
