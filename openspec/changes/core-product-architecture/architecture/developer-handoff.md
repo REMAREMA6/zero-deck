@@ -117,8 +117,8 @@ Before continuing implementation, the Developer Agent—not the Architect—must
 2. Correct its execution plan's inaccurate "empty application surface" assumption and record the existing owner-supplied screen source as a mandatory UI input.
 3. Reconcile the Developer technical decisions, repository baseline, task breakdown and 53-outcome tracker against the updated architecture. Preserve valid existing work; identify deviations and missing evidence rather than discarding or blindly accepting code.
 4. Use the installed `planning-and-task-breakdown` skill to update its own small, verifiable execution plan and task breakdown.
-5. Integrate the preserved screens through outcome 2.7, preserving visuals and replacing demo behaviour with real state or truthful unavailable states.
-6. Resume the existing implementation queue (including 4.3) only after the reconciliation and planning records are updated.
+5. Add outcome 2.7 to the Developer execution queue as the required UI-integration outcome; schedule it before further UI implementation and do not create replacement screens.
+6. Resume the existing independent implementation queue (including 4.3) immediately after outcome 1.6 and the Developer planning records are reconciled; 4.3 does not depend on UI integration.
 7. Implement and test continuously, then report evidence against the Architect's acceptance criteria.
 
 The Developer's detailed breakdown belongs in its own `developer-workspace/` (or the project's designated Developer planning location), not by expanding the Architect's `tasks.md` into step-by-step subtasks.
