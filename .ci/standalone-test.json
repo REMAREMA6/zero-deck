@@ -1,0 +1,10 @@
+{
+  "id": "CI-007",
+  "branch": "ci/standalone/round-001/ci-007-file-mutated",
+  "purpose": "boundary-investigation",
+  "question": "Can the adapter detect that the file content size changed between selection and reading?",
+  "package": "@zerodeck/android",
+  "file": "test/file-selection.test.ts",
+  "testName": "detects a file that changed size after selection",
+  "expectedObservation": "readBytes() rejects with AndroidFileAccessError reason changed when returned byte length differs from selected metadata."
+}
