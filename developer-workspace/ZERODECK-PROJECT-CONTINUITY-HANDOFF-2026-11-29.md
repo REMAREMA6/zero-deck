@@ -183,11 +183,11 @@ Do not treat these as independently verified claims merely because they are summ
 
 The Developer tracker currently records 53 Architect outcomes across Done/Partial/Blocked/Not Started, but it contains an internal count inconsistency: its summary table says 17 Done while its enumerated list and adjacent note identify 16 Done. The Architect design and tasks registry use 16 Done. Reconcile this explicitly; do not silently choose a count.
 
-## 10. Active work at handoff — Round 001 independent CI probes
+## 10. Active work — Round 001 CI review and runtime-evidence-first investigation
 
 ### Purpose and execution model
 
-A runtime test strategy and inventory were added on 2026-11-29. Testing has two purposes:
+The governing Product Owner decision is now [ZD-WF-DEC-2026-11-29-06](decisions/2026-11-29-runtime-evidence-first-testing-and-investigation-rounds.md). Runtime evidence is the primary test output; PASS/FAIL is secondary. Investigation proceeds one problem at a time: investigate, establish cause, fix, verify with runtime evidence, then move to the next problem. Testing has two purposes:
 
 - **Investigative/diagnostic/boundary probes:** interrogate runtime behaviour and reduce uncertainty. An unexpected observation may be the intended discovery; do not automatically “fix” it.
 - **Verification/regression tests:** check already-defined expected behaviour and confirm a correction remains fixed.
@@ -213,16 +213,13 @@ Standalone workflow: [`.github/workflows/standalone-test.yml`](../.github/workfl
 
 At the last launch snapshot, nine runs were `in_progress` and one was `queued`. All ten independent workflow runs had been created. **This does not prove all ten were executing simultaneously.** GitHub's published Free-plan standard hosted runner concurrency limit is 20 jobs; ten is within that ceiling if other jobs do not consume the slots. Actual scheduling may queue jobs.
 
-### Critical wait instruction
+### Owner's updated direction and current review state
 
-The Owner explicitly said: **do not wait for these runs to finish; the Owner will notify when Round 001 is complete.** Therefore, until the Owner says the round is complete:
+The earlier wait instruction has been superseded by the Owner's latest explicit direction to inspect one failure first, update the testing decision, and then proceed with a focused CI batch. CI-001 has now been inspected and its evidence/diagnosis is recorded in the Round 001 record.
 
-- Do not poll these runs or inspect final logs/artifacts.
-- Do not launch replacement runs.
-- Do not launch Round 002.
-- Do not repeatedly check status or use another workflow as a substitute.
+Do not assume the other nine runs have the same outcome. Review them individually when they are relevant to the current investigation. The first inspected run exposed two harness defects (incorrect selected-test counting and an invalid artifact name). Correct and verify the harness before using it for a new batch; otherwise new runs would repeat a known harness failure instead of providing useful application evidence.
 
-When the Owner says Round 001 is complete, inspect all ten workflow runs, job steps, logs and artifacts. For each test, report separately: CI execution status; actual observed system behaviour; interpretation; what the evidence establishes/does not establish; follow-up. Investigate unexpected observations and establish root cause before editing production code. Update the inventory and round record. Only then prepare the next batch; wait for explicit Owner direction before launching it if not already given.
+For each run, distinguish execution status, observed runtime behaviour, interpretation and failure category. A unit test using mocks does not establish real Android device behaviour. The next batch must focus on one current investigation, contain no more than 30 independent CI runs, and produce structured runtime evidence from every run.
 
 ### Test inventory is not final
 
@@ -250,9 +247,9 @@ Round 001 execution record: [`ROUND-001-TEN-INDEPENDENT-CI-RUNS.md`](../re/zerod
 
 ## 12. Engineering method and CI discipline
 
-The Owner's governing principle is:
+Apply Product Owner decision [ZD-WF-DEC-2026-11-29-06](decisions/2026-11-29-runtime-evidence-first-testing-and-investigation-rounds.md). The Owner's governing principle is:
 
-**Interrogate the running system. Collect evidence. Narrow the problem. Establish the root cause. Then make an informed correction and verify it.**
+**Runtime is the truth. Extract step-by-step evidence from the running system. Resolve one identified problem at a time: investigate, establish the cause, fix it, verify the fix with runtime evidence, then move forward.**
 
 - No speculative production edits to see whether a test passes.
 - Diagnostic test failure is not automatically a product defect; understand what the probe was designed to reveal.
@@ -260,9 +257,12 @@ The Owner's governing principle is:
 - Use cheap checks first: static/config/format → focused unit → type/build/dependency → focused integration → broader regression → expensive browser/device E2E.
 - Do not launch an emulator workflow when a known lint/dependency/compile issue will stop it before the target UI path.
 - Count repeated failures by underlying issue, not workflow number. After up to three occurrences of the same issue, stop trial-and-error and research the exact root cause using repository implementation, official docs, upstream issues/release notes and logs. Three is a ceiling, not a target; research sooner when evidence is strong.
-- Record commit SHA, workflow revision, run ID, failed step, exact error, logs/artifacts, diagnosis, correction and verification.
+- Every investigation and verification must produce structured runtime evidence, including successful outcomes. For UI flows, distinguish event receipt, handler execution, state/data creation, DOM/native view presence, actual visibility/usability and final user-visible outcome.
+- Record commit SHA, workflow revision, run ID, environment, step-by-step runtime observations, relevant screenshots/snapshots/traces, diagnosis, correction and verification. Raw logs alone are insufficient.
+- Separate application behaviour failures from test/harness failures, evidence-collection failures and CI/infrastructure failures.
+- Use focused CI batches of up to 30 independent runs, never more than 30, and only for the current investigation. Do not run unrelated probes merely to fill a batch.
 - Do not claim a UI path was verified if the workflow never reached it.
-- When Owner says to wait for completion notification, do not poll, replace or launch expensive work.
+- Follow the Owner's latest explicit direction about which existing runs to inspect and when to launch a batch; older wait instructions are superseded only to the extent of that newer authorization.
 
 Detailed procedure: [`GITHUB-ACTIONS-EXECUTION-PROCEDURE.md`](../re/zerodek-product-re/2026-11-27/GITHUB-ACTIONS-EXECUTION-PROCEDURE.md).
 
@@ -279,9 +279,11 @@ Repomix files are read-only snapshots and may be stale relative to the active re
 
 ## 14. Immediate next actions
 
-1. **Wait for the Owner's Round 001 completion notification.** Do not inspect/poll the ten runs before that notification.
-2. Once notified, inspect all ten CIs and artifacts; interpret each against its manifest question and purpose; establish root cause for any unexpected behaviour before code changes.
-3. Record batch findings in the Round 001 record and update the runtime test inventory. Do not launch Round 002 until Round 001 is fully reviewed and the Owner authorizes the next batch.
+1. CI-001 has been inspected. Its selected test passed, but the CI failed because the harness counted six skipped tests as part of the one-test isolation check and because the artifact name contained forbidden `/` characters. This does not establish an application defect or real Android device behaviour.
+2. Correct and verify those two harness defects before relying on another batch.
+3. Build the next focused investigation batch from the current known issue/uncertainty. Use no more than 30 independent CI runs; each must produce structured runtime evidence and relate to the same current investigation. Do not include unrelated tests.
+4. Review the batch evidence, establish the cause of the current issue, fix it, and verify the correction with runtime evidence before moving to another issue.
+5. Review CI-002 through CI-010 individually when their evidence is needed; do not assume their results match CI-001. Update the Round 001 record and inventory with actual observations.
 4. Separately, reconcile the discrepancies in §11 against the latest Developer tracker, Architect tasks/registry, current source and evidence. Do not rewrite historical records without preserving the reason and decision trail.
 5. Confirm the Product Owner's disposition of the reconciled architecture before resuming the normal Developer implementation queue, as required by the Architect registry/Owner handoff decision.
 6. Once the architecture handoff is accepted and the active test round is reviewed, select the next eligible Developer outcome/task from the live tracker/registry. Decompose it with the Developer planning skill, implement and verify exactly one task, update the Developer tracker/evidence, and stop to report.
@@ -305,4 +307,4 @@ Repomix files are read-only snapshots and may be stale relative to the active re
 
 ## New-chat opening instruction (copy this into the first message)
 
-You are resuming work on ZeroDeck. Read `ZERODECK-PROJECT-CONTINUITY-HANDOFF-2026-11-29.md` completely, then follow its mandatory first-session procedure. Do not treat this file as a substitute for the current GitHub repository: verify the latest `main` state and read the linked authoritative artifacts. Preserve all Product Owner decisions, authority/provenance distinctions and role boundaries. The ten Round 001 CI runs must not be polled or inspected until I tell you the round is complete. Do not launch Round 002. When I notify you, inspect the entire batch, interpret the evidence, update the records, and report before proceeding. Do not make speculative code changes. Work one Developer task per execution cycle and stop to report.
+You are resuming work on ZeroDeck. Read `ZERODECK-PROJECT-CONTINUITY-HANDOFF-2026-11-29.md` completely, then follow its mandatory first-session procedure. Do not treat this file as a substitute for the current GitHub repository: verify the latest `main` state and read the linked authoritative artifacts. Preserve all Product Owner decisions, authority/provenance distinctions and role boundaries. Apply decision ZD-WF-DEC-2026-11-29-06: runtime evidence is the primary output; investigate one problem at a time; fix and verify it before moving on; use focused CI batches of no more than 30 independent runs. CI-001 has been inspected and its harness defects are recorded. Correct and verify the harness before launching the next focused batch. Do not infer app behaviour from CI status alone or from mocked unit tests. Do not make speculative production changes. Work one Developer task per execution cycle and stop to report.
