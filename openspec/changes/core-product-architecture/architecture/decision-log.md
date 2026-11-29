@@ -1,7 +1,7 @@
 # Core Product Architecture — Decision Log
 
 **Change:** `core-product-architecture`  
-**Status:** Reconciled by Architect on 2026-11-29 against the complete Software Rules collection and current Developer implementation/evidence; OpenSpec validation of this latest revision is pending. Product Owner architecture review remains pending. This does not approve hosted integrations, production-provider activation or deployment.  
+**Status:** Reconciled by Architect on 2026-11-29 against the complete Software Rules collection and current Developer implementation/evidence; OpenSpec validation passed in GitHub Actions run [46236885254](https://github.com/REMAREMA6/zero-deck/actions/runs/46236885254). Product Owner architecture review remains pending. This does not approve hosted integrations, production-provider activation or deployment.  
 **Decision detail:** [design.md](../design.md)  
 **Requirement mapping:** [requirement-traceability.md](requirement-traceability.md)  
 **Deferred questions:** [open-decision-register.md](open-decision-register.md)
