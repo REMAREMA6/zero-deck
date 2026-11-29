@@ -6,7 +6,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"e2e/**\"",
     "predev": "node ../../scripts/copy-ui-icon-fonts.mjs",
     "prebuild": "node ../../scripts/copy-ui-icon-fonts.mjs",
     "test:e2e": "playwright test"
