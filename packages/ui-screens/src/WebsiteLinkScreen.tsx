@@ -31,9 +31,10 @@ type Props = {
   onBackHome?: () => void;
   onCheckLink?: (url: string, consent: boolean) => void;
   initialUrl?: string;
+  onOpenAccount?: () => void;
 };
 
-export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl = '' }: Props) {
+export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl = '', onOpenAccount }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
   const [url, setUrl] = useState(initialUrl);
@@ -134,9 +135,16 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                 Security <Text style={s.brandAccent}>Scanner</Text>
               </Text>
             )}
-            <Feather name="user" size={20} color={C.navy} />
-            <Text style={s.userText}>Account</Text>
-            <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Account"
+              onPress={onOpenAccount}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            >
+              <Feather name="user" size={20} color={C.navy} />
+              <Text style={s.userText}>Account</Text>
+              <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            </Pressable>
           </View>
 
           <ScrollView

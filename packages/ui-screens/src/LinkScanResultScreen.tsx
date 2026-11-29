@@ -41,6 +41,7 @@ type Props = {
   explanation?: string;
   onBackHome?: () => void;
   onCheckAnotherLink?: () => void;
+  onOpenAccount?: () => void;
 };
 
 export default function LinkScanResultScreen({
@@ -50,6 +51,7 @@ export default function LinkScanResultScreen({
   explanation = 'No approved website reputation provider is configured. No destination was opened or crawled.',
   onBackHome,
   onCheckAnotherLink,
+  onOpenAccount,
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 900;
@@ -135,11 +137,18 @@ export default function LinkScanResultScreen({
                 Security <Text style={s.brandAccent}>Scanner</Text>
               </Text>
             )}
-            <View style={s.userIcon}>
-              <Feather name="user" size={17} color={C.navy} />
-            </View>
-            <Text style={s.userText}>Account</Text>
-            <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Account"
+              onPress={onOpenAccount}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            >
+              <View style={s.userIcon}>
+                <Feather name="user" size={17} color={C.navy} />
+              </View>
+              <Text style={s.userText}>Account</Text>
+              <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={[s.page, !desktop && s.pageMobile]}>

@@ -46,6 +46,7 @@ type Props = {
   onBackHome?: () => void;
   onViewQuarantine?: () => void;
   onScanAnother?: () => void;
+  onOpenAccount?: () => void;
 };
 
 export default function SecurityScannerResultScreen({
@@ -63,6 +64,7 @@ export default function SecurityScannerResultScreen({
   onBackHome,
   onViewQuarantine,
   onScanAnother,
+  onOpenAccount,
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1000;
@@ -140,9 +142,16 @@ export default function SecurityScannerResultScreen({
                 🛡 Security <Text style={s.brandAccent}>Scanner</Text>
               </Text>
             )}
-            <Feather name="user" size={20} color={C.navy} />
-            <Text style={s.user}>Account</Text>
-            <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Account"
+              onPress={onOpenAccount}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            >
+              <Feather name="user" size={20} color={C.navy} />
+              <Text style={s.user}>Account</Text>
+              <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={[s.page, !desktop && s.pageMobile]}>

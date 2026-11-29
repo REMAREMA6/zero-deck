@@ -47,6 +47,7 @@ type Props = {
   onScanFile?: () => void;
   onViewDetails?: (file: QuarantineFile) => void;
   onOpenDetails?: () => void;
+  onOpenAccount?: () => void;
 };
 
 export default function QuarantineScreen({
@@ -54,6 +55,7 @@ export default function QuarantineScreen({
   onScanFile,
   onViewDetails,
   onOpenDetails,
+  onOpenAccount,
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 950;
@@ -143,11 +145,18 @@ export default function QuarantineScreen({
                 Security <Text style={s.brandAccent}>Scanner</Text>
               </Text>
             )}
-            <View style={s.userIcon}>
-              <Feather name="user" size={17} color={C.navy} />
-            </View>
-            <Text style={s.userText}>Account</Text>
-            <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Account"
+              onPress={onOpenAccount}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            >
+              <View style={s.userIcon}>
+                <Feather name="user" size={17} color={C.navy} />
+              </View>
+              <Text style={s.userText}>Account</Text>
+              <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={[s.page, !desktop && s.pageMobile]}>

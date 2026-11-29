@@ -119,6 +119,12 @@ test('file selection reads metadata only and reports the unavailable analysis st
 
   await page.getByRole('button', { name: 'Scan file', exact: true }).click();
   await expect(page.getByText('Choose a file to review', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await page.getByRole('button', { name: 'Open security workspace' }).click();
+  await expect(page.getByText('Your security', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Scan file', exact: true }).click();
+  await expect(page.getByText('Choose a file to review', { exact: true })).toBeVisible();
 
   const continueButton = page.getByRole('button', {
     name: 'Continue to analysis status',
@@ -177,6 +183,13 @@ test('website check requires consent and never fetches the destination in the br
     }),
   );
 
+  await page.getByLabel('Website URL to check').fill('https://reputation.example/path');
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await page.getByRole('button', { name: 'Open security workspace' }).click();
+  await expect(page.getByText('Your security', { exact: true })).toBeVisible();
   await page.getByLabel('Website URL to check').fill('https://reputation.example/path');
   await page.getByRole('button', { name: 'Check', exact: true }).click();
   await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
@@ -256,7 +269,14 @@ test('quarantine list and details show unavailable states without invented recor
       'Quarantine is not available in this build. No files are stored or isolated here.',
     ),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await page.getByRole('button', { name: 'Open security workspace' }).click();
+  await expect(page.getByText('Your security', { exact: true })).toBeVisible();
+  await page.getByText('Quarantine', { exact: true }).first().click();
   await page.getByRole('button', { name: 'View quarantine details', exact: true }).click();
   await expect(page.getByText('Quarantine details unavailable', { exact: true })).toBeVisible();
   await expect(page.getByText(/No quarantined item is available to display/)).toBeVisible();
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await expect(page).toHaveURL(/\/account$/);
 });

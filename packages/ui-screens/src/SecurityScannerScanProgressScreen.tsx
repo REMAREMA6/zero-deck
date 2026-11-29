@@ -30,6 +30,7 @@ type Props = {
   onCancel?: () => void;
   onBackHome?: () => void;
   onShowResult?: () => void;
+  onOpenAccount?: () => void;
 };
 
 export default function SecurityScannerScanProgressScreen({
@@ -39,6 +40,7 @@ export default function SecurityScannerScanProgressScreen({
   onCancel,
   onBackHome,
   onShowResult,
+  onOpenAccount,
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1000;
@@ -93,9 +95,16 @@ export default function SecurityScannerScanProgressScreen({
                 🛡 Security <Text style={s.brandAccent}>Scanner</Text>
               </Text>
             )}
-            <Feather name="user" size={20} color={C.navy} />
-            <Text style={s.user}>Account</Text>
-            <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Account"
+              onPress={onOpenAccount}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            >
+              <Feather name="user" size={20} color={C.navy} />
+              <Text style={s.user}>Account</Text>
+              <Feather name="chevron-down" size={16} color="#8CA0BC" />
+            </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={[s.page, !desktop && s.pageMobile]}>

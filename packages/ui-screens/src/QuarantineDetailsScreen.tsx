@@ -163,10 +163,16 @@ export default function QuarantineDetailsScreen({
       <View style={styles.main}>
         <View style={styles.topbar}>
           <View />
-          <View style={styles.userMenu}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Account"
+            onPress={onSettings}
+            activeOpacity={0.82}
+            style={styles.userMenu}
+          >
             <UserCircle size={24} color={NAVY} fill="#E7EFFB" />
             <Text style={styles.userText}>Account</Text>
-          </View>
+          </TouchableOpacity>
         </View>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
           <View style={[styles.helpBar, compact && styles.helpBarCompact]}>

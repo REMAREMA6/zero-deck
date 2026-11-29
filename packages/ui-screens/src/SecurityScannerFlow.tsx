@@ -99,6 +99,7 @@ export default function SecurityScannerFlow({
   if (screen === 'file-selection') {
     return (
       <SecurityScannerFileSelectionScreen
+        onOpenAccount={onOpenAccount}
         onBrowse={browseFile}
         onContinue={(file) => {
           setSelectedFile(file);
@@ -112,6 +113,7 @@ export default function SecurityScannerFlow({
   if (screen === 'scan-progress') {
     return (
       <SecurityScannerScanProgressScreen
+        onOpenAccount={onOpenAccount}
         fileName={selectedFile?.name ?? 'Selected file'}
         fileType={selectedFile?.declaredType ?? 'File type not reported'}
         fileSize={selectedFile ? formatFileSize(selectedFile.sizeBytes) : 'Size not reported'}
@@ -125,6 +127,7 @@ export default function SecurityScannerFlow({
   if (screen === 'file-result') {
     return (
       <SecurityScannerResultScreen
+        onOpenAccount={onOpenAccount}
         fileName={selectedFile?.name ?? 'Selected file'}
         fileType={selectedFile?.declaredType ?? 'File type not reported'}
         fileSize={selectedFile ? formatFileSize(selectedFile.sizeBytes) : 'Size not reported'}
@@ -146,6 +149,7 @@ export default function SecurityScannerFlow({
   if (screen === 'website-link') {
     return (
       <WebsiteLinkScreen
+        onOpenAccount={onOpenAccount}
         initialUrl={url}
         onBackHome={() => setScreen('dashboard')}
         onCheckLink={(value, consent) => void checkLink(value, consent)}
@@ -156,6 +160,7 @@ export default function SecurityScannerFlow({
   if (screen === 'link-result') {
     return (
       <LinkScanResultScreen
+        onOpenAccount={onOpenAccount}
         url={url}
         checkedAt={checkedAt}
         verdict={urlResult.status === 'completed' ? urlResult.verdict : urlResult.status}
@@ -172,6 +177,7 @@ export default function SecurityScannerFlow({
   if (screen === 'quarantine') {
     return (
       <QuarantineScreen
+        onOpenAccount={onOpenAccount}
         onBackHome={() => setScreen('dashboard')}
         onScanFile={() => setScreen('file-selection')}
         onOpenDetails={() => setScreen('quarantine-details')}
