@@ -5,7 +5,7 @@
   "package": "@zerodeck/api",
   "file": "test/account-deletion.integration.test.ts",
   "testName": "rejects an unconfirmed deletion request without disabling the account",
-  "expectedObservation": "PostgreSQL runtime log reports HTTP 422, account status active, existing session still valid, and zero account_deletion_requests rows.",
+  "expectedObservation": "PostgreSQL runtime log reports HTTP 422, account status active, existing session still valid, and zero account_deletion_requests rows. Formatting preflight included.",
   "runner": "vitest",
   "requiresDatabase": true
 }
