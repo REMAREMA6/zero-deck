@@ -1,9 +1,9 @@
 {
-  "id": "CI-018",
+  "id": "CI-019",
   "purpose": "verification",
-  "question": "When the Android client cannot reach the session API at all, does restoration report unavailability and preserve the possibly valid local credential?",
+  "question": "Does the Android client reject an incomplete successful session profile without erasing or overwriting the stored credential?",
   "package": "@zerodeck/android",
   "file": "test/session-client.test.ts",
-  "testName": "preserves the stored credential when session verification cannot reach the API",
-  "expectedObservation": "A network exception is normalized to SessionRestoreError reason unavailable; the stored credential remains unchanged and secure storage clear is not called."
+  "testName": "rejects an incomplete profile without changing secure storage",
+  "expectedObservation": "An HTTP 200 response missing required profile fields is rejected with reason invalid_response; the possibly valid stored credential remains unchanged and no secure-storage write or clear occurs."
 }
