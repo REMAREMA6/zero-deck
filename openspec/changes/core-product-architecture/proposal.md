@@ -2,15 +2,17 @@
 
 ## Why
 
-ZeroDeck's product design is closed, but the product has no first-party implementation or approved technical architecture yet. The project needs one traceable, testable architecture that turns the owner-approved MVP contracts into implementation work without silently converting provisional product material or deferred questions into decisions.
+ZeroDeck's product-design work is closed and first-party implementation is already in progress. The existing architecture did not adequately carry forward the Product Management stack direction, the owner's existing screen implementation, later owner decisions or the actual Developer implementation state. The project needs a coherent, traceable architecture that incorporates these upstream inputs without silently converting provisional product material or deferred questions into decisions.
 
 ## What Changes
 
-- Establish a platform-neutral system architecture for the shared ZeroDeck identity across Web and Android.
-- Define the initial local-first core build around PostgreSQL, real PostgreSQL-backed development/CI tests, and no live hosted integrations.
+- Establish a cross-platform architecture for the shared ZeroDeck identity, using the inherited Expo/React Native Android and separate React/Next.js Web baseline.
+- Define the initial local-first core build around PostgreSQL and real PostgreSQL-backed CI tests, with Neon and other hosted integrations deferred to a later approved stage.
 - Define boundaries for identity and authorization, on-device file analysis, local quarantine, and gated URL reputation lookup.
 - Record security, privacy, data ownership, failure, revocation, testing, and operational constraints.
-- Map approved product requirements and owner decisions to architecture responsibilities and implementation work.
+- Map approved product requirements, RE evidence, PM stack recommendations, owner decisions and the existing interface source to architecture responsibilities and implementation work.
+- Require downstream agents to inspect predecessor workspaces and preserve decision authority/status across handoffs.
+- Make reuse and integration of the existing owner-supplied UI an explicit implementation outcome.
 - Create an ordered Developer implementation plan with acceptance evidence and explicit decision gates.
 - Keep unresolved product, platform, provider, security, legal, and operational questions visible; do not silently choose values or vendors.
 
@@ -29,5 +31,5 @@ This change explicitly opts out of OpenSpec delta specs because it does not chan
 ## Impact
 
 - Planning records under `openspec/changes/core-product-architecture/` and `openspec/tasks-registry.md`.
-- Future application modules, PostgreSQL schema, platform adapters, API boundaries, automated tests, and CI workflows, once implementation is separately authorized.
-- No application code, production provider, hosted database, deployment target, or live integration is introduced by this architecture change.
+- Existing application modules, PostgreSQL schema/migrations, platform adapters, API boundaries, automated tests and CI workflows must be reconciled against the updated architecture.
+- The architecture update itself changes planning records only; it does not edit application code, select a production provider, activate a hosted database or authorize deployment/live integration.
