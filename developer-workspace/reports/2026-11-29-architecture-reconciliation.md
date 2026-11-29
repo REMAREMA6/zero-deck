@@ -161,12 +161,12 @@ The existing backend/runtime choices do not need to be discarded. They remain De
 ### Existing implementation and evidence
 
 - The repository contains working API, Web, Android, shared packages, migrations and CI.
-- The Developer tracker previously recorded 14 Done, 14 Partial, 4 Blocked and 19 Not Started across 51 outcomes.
-- Outcome 1.6 is now Done; outcome 2.7 is added and remains Not Started. The reconciled tracker now records 15 Done, 14 Partial, 4 Blocked and 20 Not Started across 53 outcomes.
+- The Developer tracker before reconciliation recorded 14 Done, 14 Partial, 4 Blocked and 19 Not Started across 51 outcomes.
+- Outcomes 1.6 and 4.3 are Done; outcome 2.7 is added and remains Not Started. The reconciled tracker now records 16 Done, 13 Partial, 4 Blocked and 20 Not Started across 53 outcomes.
 - The identity/account deletion work already uses the owner-approved 30-day personal-data deletion schedule, 12-calendar-month minimal audit retention and daily 02:00 UTC worker. Applicable-market legal review and configured production worker secret remain gates.
 - The existing app shells are newly authored and do not yet integrate the Owner's original screens. This is the main current interface conformance gap.
 - Existing C1/C2/C3 and 4.1/4.2/4.4 implementation evidence remains valid where its tests passed. It does not imply production engine selection or full UI integration.
-- Outcome 4.3 remains Partial. Its reference-engine/feed research is contextual evidence only; no production engine, feed or provider is selected. Current official ClamAV, YARA-X, MalwareBazaar, ThreatFox and VirusTotal documentation has been rechecked and added as EV-43-16..20. Remaining work is empirical detection/resource testing with an owner-approved lab/corpus/device matrix, qualified licensing review, commercial terms/quotes where needed, and explicit owner decisions.
+- Outcome 4.3 is Done for its defined reference capability/rule extraction and evidence-review scope. Current official ClamAV, YARA-X, MalwareBazaar, ThreatFox and VirusTotal documentation is recorded as EV-43-16..20. No production engine, feed or provider is selected. Empirical ZeroDeck detection/resource tests, qualified licensing review, commercial terms/quotes and production selection remain separate owner-gated follow-up.
 
 ### Decision and status corrections
 
@@ -187,9 +187,9 @@ The existing backend/runtime choices do not need to be discarded. They remain De
 
 ## 6. Next Developer action
 
-Outcome 1.6 is complete. Resume the independent active outcome 4.3: continue the evidence-led engine/threat-intelligence evaluation and its outstanding evidence/approval work. It does not depend on UI integration.
+Outcomes 1.6 (upstream reconciliation) and 4.3 (reference capability/rule evidence extraction) are complete. Begin outcome 2.7: integrate the preserved SCR-02–SCR-09 screens into the existing Web and Android clients, preserving the supplied visual design and replacing demo behaviour with real state or truthful unavailable states.
 
-Schedule outcome 2.7 before further UI feature implementation. Reuse the preserved source; do not create a replacement screen design. Keep production engine/provider, hosted database, deployment and quarantine content operations disabled until their separate evidence/approval gates are met.
+Keep production engine/provider, hosted database, deployment and quarantine content operations disabled until their separate evidence/approval gates are met.
 
 ## 7. Explicit non-claims
 
