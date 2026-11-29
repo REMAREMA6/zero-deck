@@ -183,7 +183,13 @@ test.afterEach(async ({ page }, testInfo) => {
               tag: parent.tagName.toLowerCase(),
               id: parent.id || null,
               className: typeof parent.className === 'string' ? parent.className.slice(0, 240) : '',
-              bounds: { x: parentRect.x, y: parentRect.y, width: parentRect.width, height: parentRect.height, right: parentRect.right },
+              bounds: {
+                x: parentRect.x,
+                y: parentRect.y,
+                width: parentRect.width,
+                height: parentRect.height,
+                right: parentRect.right,
+              },
               clientWidth: parent.clientWidth,
               scrollWidth: parent.scrollWidth,
               overflowX: parentStyle.overflowX,
@@ -195,14 +201,25 @@ test.afterEach(async ({ page }, testInfo) => {
             id: element.id || null,
             className: typeof element.className === 'string' ? element.className.slice(0, 240) : '',
             text: (element.innerText || element.textContent || '').trim().slice(0, 160),
-            bounds: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, right: rect.right },
+            bounds: {
+              x: rect.x,
+              y: rect.y,
+              width: rect.width,
+              height: rect.height,
+              right: rect.right,
+            },
             clientWidth: element.clientWidth,
             scrollWidth: element.scrollWidth,
             overflowX: style.overflowX,
             ancestors,
           };
         })
-        .filter((item) => item.bounds.x < -1 || item.bounds.right > window.innerWidth + 1 || item.scrollWidth > item.clientWidth + 1)
+        .filter(
+          (item) =>
+            item.bounds.x < -1 ||
+            item.bounds.right > window.innerWidth + 1 ||
+            item.scrollWidth > item.clientWidth + 1,
+        )
         .slice(0, 60);
       return {
         url: location.href,
