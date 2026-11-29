@@ -217,6 +217,8 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
               </View>
 
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Check link"
                 style={[s.checkButton, !consent && { opacity: 0.55 }]}
                 disabled={!consent}
                 onPress={checkLink}
