@@ -116,3 +116,31 @@ For every future record, capture where applicable:
 - whether the statement is merely reference knowledge, a proposed ZeroDeck requirement, an owner-approved contract, or an observed ZeroDeck implementation fact.
 
 If the source was not supplied or cannot be identified from the existing record, say so. Do not invent or research a replacement source during provenance cleanup.
+
+
+## 10. Other investigated references and non-selected candidates
+
+The following names are present in the existing Phase 3 prior-art register and/or the current 4.3 evaluation report. This list is an index of investigated or evaluated references, not a claim that source-code rules were extracted from every item.
+
+| Reference | Existing repository record | Treatment in the current rule inventory |
+|---|---|---|
+| Google Safe Browsing API v4 | Phase 3 prior-art register, SRC-03 | API/documentation reference and commercial-use restriction; no source-code rule group listed. |
+| Google Web Risk Lookup API | Phase 3 register, SRC-04; Phase 4 DOC-03 | Documentation-derived provider contract; no source-code extraction. |
+| `muety/safe-browse-url-lookup` | Phase 3 register, SRC-05; pinned revision is recorded in its research source links | Wrapper/reference only; no extracted rule group listed. |
+| Cisco-Talos/ClamAV | Phase 3 register, SRC-06; Phase 7 runtime map; 4.3 evaluation report | Reference engine and runtime/build/test evidence; no Phase 4 source-code rule group listed. |
+| URLhaus / abuse.ch | Phase 3 prior-art register | Threat-intelligence source/terms investigation; no software rule group listed. |
+| LibreAV | Phase 3 prior-art register | Non-selected candidate; no rule group listed. |
+| YARA | Phase 3 prior-art register | Non-selected candidate; no rule group listed. |
+| Quark | Phase 3 prior-art register | Non-selected candidate; no rule group listed. |
+| Androguard | Phase 3 prior-art register | Non-selected candidate; no rule group listed. |
+| MobSF | Phase 3 prior-art register | Non-selected candidate; no rule group listed. |
+| YARA-X | 4.3 engine/threat-intelligence evaluation report | Evaluated candidate; no Reverse Engineering Agent source-code rule group is listed in the Phase 4 extraction. |
+| Google Play Protect / Play Integrity | 4.3 engine/threat-intelligence evaluation report | Evaluated platform capability; no source-code rule group listed. |
+| MalwareBazaar | 4.3 engine/threat-intelligence evaluation report | Threat-intelligence source evaluation; no source-code rule group listed. |
+| ThreatFox | 4.3 engine/threat-intelligence evaluation report and Phase 7 HypatiaDatabases feed evidence | Threat-intelligence feed/reference evidence; not a ZeroDeck rule source. |
+| VirusTotal | 4.3 engine/threat-intelligence evaluation report | Service/terms evaluation; no source-code rule group listed. |
+| ClamAV CVD | 4.3 engine/threat-intelligence evaluation report and Phase 7 reference evidence | Signature database/update evidence associated with ClamAV; not a ZeroDeck rule group. |
+
+The Phase 3 register also identifies the Android storage, Storage Access Framework and Keystore documentation as the selected prior-art basis for quarantine/platform constraints; these are catalogued separately as DOC-01 and DOC-02.
+
+**Boundary:** where the existing repository records a candidate but no extracted rule group, this register deliberately leaves it as a candidate/reference only. It does not imply that a source was inspected more deeply than the existing reports say, and it does not create new rules or provenance.
