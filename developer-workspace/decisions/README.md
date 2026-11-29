@@ -17,3 +17,29 @@ This directory preserves explicit Product Owner decisions and workflow correctio
 | Date | Decision | Status | Record |
 |---|---|---|---|
 | 2026-11-29 | Separate software-rule provenance and agent ownership | Active | [Software Rules provenance and agent ownership](2026-11-29-software-rules-provenance-and-agent-ownership.md) |
+
+## Existing project decisions and policies to preserve
+
+These records predate the new decision archive. They remain in their original locations and retain their original authority; this index does not rewrite or elevate them.
+
+| Date | Record | Authority / type | Why it matters for the post-build review |
+|---|---|---|---|
+| 2026-11-27 | [MVP scope decision — ZD-SCOPE-001](../../re/zerodek-product-re/2026-11-27/MVP-SCOPE-DECISION.md) | Product Owner-approved scope decision | Defines the bounded first MVP and explicitly preserves ZeroDeck as a broader product direction. |
+| 2026-11-27 | [Pro-gated link-check decision — ZD-DEC-2026-11-27-02](../../re/zerodek-product-re/2026-11-27/PRO-GATED-LINK-CHECK-DECISION.md) | Product Owner-approved business/access decision | Separates Pro entitlement from owner activation and prevents premature paid provider calls. |
+| 2026-11-28 | [Workspace and deliverable separation](../notes/workspace-and-deliverable-separation.md) | Product Owner correction / Developer working rule | Keeps agent evidence workspace, product implementation and deliverables distinct. |
+| 2026-11-28 | [Development branch policy](../notes/development-branch-policy.md) | Product Owner instruction | Establishes direct work on `main` and preserves the Architect-owned plan boundary. |
+| 2026-11-28 | [Account deletion and audit retention policy](../notes/account-deletion-retention-policy.md) | Product Owner-approved initial product policy | Records exact deletion and minimal audit-retention intervals and operational safeguards. |
+| Existing | [Developer technical decisions](../notes/technical-decisions.md) | Developer implementation choices within approved architecture; not a substitute for owner approval | Captures current stack, boundaries and technical choices that should be reviewed against implementation evidence. |
+| 2026-11-29 | [Software Rules provenance and agent ownership](2026-11-29-software-rules-provenance-and-agent-ownership.md) | Product Owner decision | Separates Reverse Engineering Agent capture, Product Manager Agent inference, Owner decisions and future ZeroDeck rules. |
+
+## Post-build review requirement
+
+At the post-build review, examine this index together with any new records added during implementation. Extract:
+- decisions that changed agent responsibilities or handoffs;
+- workflow failures and corrections that should become process rules;
+- decisions that were later superseded or refined;
+- assumptions that were prevented from becoming false requirements;
+- evidence/provenance practices that improved or weakened reliability;
+- changes that should be made to the next project's agent prompts, folder structure, trackers and approval gates.
+
+Do not treat an agent's technical choice as an owner decision, and do not treat an inferred product requirement as an approved policy. Record the authority of each item in the retrospective.
