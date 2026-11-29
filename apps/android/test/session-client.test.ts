@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  restoreSessionProfile,
   rotateSessionCredential,
+  SessionRestoreError,
   SessionRotationError,
   type SessionTokenStorage,
 } from '../src/session-client';
@@ -51,7 +53,7 @@ describe('Android session rotation client', () => {
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
-  it('does not replace local credentials when the server rejects the old token', async () => {
+  it('clears a definitively revoked local credential when the server rejects it', async () => {
     const { storage, values } = createStorage();
     values.set('session', 'old-token');
     const fetcher = vi.fn(async () => new Response(null, { status: 401 }));
@@ -59,7 +61,8 @@ describe('Android session rotation client', () => {
     await expect(
       rotateSessionCredential('https://api.example.test', 'old-token', storage, fetcher),
     ).rejects.toBeInstanceOf(SessionRotationError);
-    expect(values.get('session')).toBe('old-token');
+    expect(values.has('session')).toBe(false);
+    expect(storage.clear).toHaveBeenCalledOnce();
     expect(storage.write).not.toHaveBeenCalled();
   });
 
@@ -111,4 +114,74 @@ describe('Android session rotation client', () => {
     ).rejects.toMatchObject({ reason: 'invalid_response' });
     expect(storage.write).not.toHaveBeenCalled();
   });
+  it('clears a stale stored credential when session restoration receives 401', async () => {
+    const { storage, values } = createStorage();
+    values.set('session', 'revoked-token');
+
+    await expect(
+      restoreSessionProfile(
+        'https://api.example.test',
+        'revoked-token',
+        storage,
+        vi.fn(async () => new Response(null, { status: 401 })),
+      ),
+    ).resolves.toBeNull();
+
+    expect(values.has('session')).toBe(false);
+    expect(storage.clear).toHaveBeenCalledOnce();
+  });
+
+  it('preserves the stored credential during an API outage instead of treating it as revoked', async () => {
+    const { storage, values } = createStorage();
+    values.set('session', 'possibly-valid-token');
+
+    await expect(
+      restoreSessionProfile(
+        'https://api.example.test',
+        'possibly-valid-token',
+        storage,
+        vi.fn(async () => new Response(null, { status: 503 })),
+      ),
+    ).rejects.toMatchObject({ reason: 'unavailable' });
+
+    expect(values.get('session')).toBe('possibly-valid-token');
+    expect(storage.clear).not.toHaveBeenCalled();
+  });
+
+  it('preserves the stored credential when session verification cannot reach the API', async () => {
+    const { storage, values } = createStorage();
+
+    values.set('session', 'possibly-valid-token');
+    await expect(
+      restoreSessionProfile(
+        'https://api.example.test',
+        'possibly-valid-token',
+        storage,
+        vi.fn(async () => {
+          throw new Error('network unavailable');
+        }),
+      ),
+    ).rejects.toBeInstanceOf(SessionRestoreError);
+
+    expect(values.get('session')).toBe('possibly-valid-token');
+    expect(storage.clear).not.toHaveBeenCalled();
+  });
+
+  it('rejects an incomplete profile without changing secure storage', async () => {
+    const { storage, values } = createStorage();
+    values.set('session', 'possibly-valid-token');
+
+    await expect(
+      restoreSessionProfile(
+        'https://api.example.test',
+        'possibly-valid-token',
+        storage,
+        vi.fn(async () => new Response(JSON.stringify({ accountId: 'account-1' }), { status: 200 })),
+      ),
+    ).rejects.toMatchObject({ reason: 'invalid_response' });
+
+    expect(values.get('session')).toBe('possibly-valid-token');
+    expect(storage.clear).not.toHaveBeenCalled();
+  });
+
 });
