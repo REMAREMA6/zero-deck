@@ -1,0 +1,10 @@
+{
+  "id": "CI-009",
+  "branch": "ci/standalone/round-001/ci-009-secure-store-unavailable",
+  "purpose": "diagnostic",
+  "question": "What does the secure session storage adapter do when the native secure-storage capability is unavailable?",
+  "package": "@zerodeck/android",
+  "file": "test/session-storage.test.ts",
+  "testName": "fails closed when secure storage is unavailable",
+  "expectedObservation": "read(), write(), and clear() each reject with SecureSessionStorageUnavailableError."
+}
