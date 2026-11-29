@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { File } from 'expo-file-system';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createAndroidFileSelectionAdapter, type SelectedAndroidFile } from './src/file-selection';
 import {
   ActivityIndicator,
@@ -147,7 +148,7 @@ function getApiBaseUrl(): string | null {
   return value ? value.replace(/\/+$/, '') : null;
 }
 
-export default function App() {
+function AppContent() {
   const [screen, setScreen] = useState<Screen>('home');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -836,6 +837,14 @@ export default function App() {
         <Text style={styles.footer}>ZERO DECK · CHECKS ARE NOT GUARANTEES OF SAFETY</Text>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppContent />
+    </SafeAreaProvider>
   );
 }
 
