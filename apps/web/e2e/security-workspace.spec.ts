@@ -139,7 +139,7 @@ test('file selection reads metadata only and reports the unavailable analysis st
   await expect(page.getByText('Analysis unavailable', { exact: true })).toBeVisible();
   await expect(page.getByText('No scan was started.', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'View analysis status', exact: true }).click();
-  await expect(page.getByText('Could not decide', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Failed: Could not decide', { exact: true })).toBeVisible();
   await expect(
     page
       .getByText('The file could not be analysed by the available local engine.', { exact: true })
