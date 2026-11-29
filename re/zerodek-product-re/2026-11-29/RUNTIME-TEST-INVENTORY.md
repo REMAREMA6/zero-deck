@@ -183,3 +183,19 @@ Each run selected exactly one test, reported zero failures, and uploaded a run-s
 - The successful runs use Vitest with fake storage and injected fetchers. They prove the Android client/adapter contract under those controlled conditions, not Expo SecureStore on a device, a live API, or the complete native Android experience.
 
 **Batch 11–20 conclusion:** all ten defined cases have authoritative passing runs with matching runtime logs and uploaded artifacts. No Android product defect was found. CI-015, CI-017 and CI-018 were strengthened and rerun before closure.
+
+## CI-021–CI-023 — Android rotation outage and account-deletion schedule — VERIFIED
+
+All three cases were executed independently. The first CI-021 run passed, but its job log only reported the selected assertion name. The test was strengthened to print the actual request count, HTTP status, stored credential and secure-storage mutation counts, then rerun. The strengthened run is authoritative.
+
+| CI | Runtime observation from the authoritative log | Run / evidence |
+|---|---|---|
+| CI-021 | One rotation POST; HTTP 503; stored credential remains `possibly-valid-token`; secure writes = 0; secure clears = 0; client rejects as unavailable. | [Run 46308984724](https://github.com/REMAREMA6/zero-deck/actions/runs/46308984724) — `zerodeck-46308984724-1-evidence` |
+| CI-022 | Approved policy returns deletion due at `2026-12-28T12:34:56.789Z` and audit retention through `2027-12-28T12:34:56.789Z`, with the expected purpose and reason. | [Run 46308993958](https://github.com/REMAREMA6/zero-deck/actions/runs/46308993958) — `zerodeck-46308993958-1-evidence` |
+| CI-023 | Request at `2026-01-29T00:00:00.000Z` resolves to deletion due `2026-02-28T00:00:00.000Z` and audit retention through `2027-02-28T00:00:00.000Z`; no March overflow. | [Run 46309001945](https://github.com/REMAREMA6/zero-deck/actions/runs/46309001945) — `zerodeck-46309001945-1-evidence` |
+
+Each authoritative job log was inspected. Each run selected exactly one test, reported one pass and zero failures, and uploaded its evidence artifact. No production-code defect was established; CI-021 strengthened the test's request and side-effect evidence, while CI-022/023 confirmed the existing approved schedule implementation.
+
+**Scope boundary / next investigation:** CI-022/023 are policy-calculation unit tests, not database lifecycle tests. The next account-deletion cases in `apps/api/test/account-deletion.integration.test.ts` require PostgreSQL. The standalone workflow currently does not provision a database, while Core CI uses PostgreSQL 17 and sets `DATABASE_URL`. Do not classify a missing-database run as a product defect or launch those integration cases until the standalone runner has a deliberate, isolated PostgreSQL setup.
+
+**Batch outcome:** CI-021–CI-023 are verified. One batch branch was used: `ci/standalone/round-004/android-account-deletion-policy`. No production source was changed.
