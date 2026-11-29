@@ -143,7 +143,7 @@ export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAc
       <LinkScanResultScreen
         url={url}
         checkedAt={checkedAt}
-        verdict={urlResult.status === 'completed' ? urlResult.verdict : 'unavailable'}
+        verdict={urlResult.status === 'completed' ? urlResult.verdict : urlResult.status}
         explanation={urlResult.explanation}
         onBackHome={() => setScreen('dashboard')}
         onCheckAnotherLink={() => {
