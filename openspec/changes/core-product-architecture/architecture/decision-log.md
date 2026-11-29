@@ -29,6 +29,11 @@
 | ZD-ARCH-018 | Downstream agents must inspect predecessor workspaces and inherit decisions with authority/status preserved | Owner-directed | Workflow decision `ZD-WF-DEC-2026-11-29-03`. | Only if the Owner changes the agent succession model |
 | ZD-ARCH-019 | Account deletion: delete personal account data 30 days after confirmed request; retain minimal deletion audit record for 12 calendar months after deletion; daily worker at 02:00 UTC | Owner-directed | Owner-approved policy in `developer-workspace/notes/account-deletion-retention-policy.md`; applicable-market legal review remains a production gate. | Only by a new Owner decision and required legal review |
 
+
+| ZD-ARCH-020 | All agents consult the full Software Rules collection; distinguish target-software rules from construction-context rules | Owner-directed | Product Owner decision `ZD-WF-DEC-2026-11-29-04`; both rule purposes are required context and must retain provenance, target and authority. | Only through a new Product Owner decision |
+| ZD-ARCH-021 | Software Rules are mandatory context for consideration but may be challenged through explicit Product Owner discussion; no silent or unilateral override | Owner-directed | Product Owner decision `ZD-WF-DEC-2026-11-29-04`; agents must present evidence, impact and alternatives, and preserve decision history after an authorized change. | Only through a new Product Owner decision |
+| ZD-ARCH-022 | Architect reconciles intended architecture with actual Developer implementation/evidence and updates outcome plans; Developer implements one task per work cycle then stops | Owner-directed workflow | Product Owner decision `ZD-WF-DEC-2026-11-29-04`; preserves Architect outcome-plan ownership and Developer implementation/decomposition ownership. | Only through a new Product Owner decision |
+
 ## Decision limitations
 
 - "Owner-directed" means the boundary is explicitly present in the working agreement or an owner decision. It does not imply approval of every technical detail described nearby.
