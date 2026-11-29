@@ -45,11 +45,11 @@ These are not source-code rules and not runtime observations. They are constrain
 
 | IDs | Document/target | Source already recorded | Classification |
 |---|---|---|---|
-| `DOC-01` | Android storage and Storage Access Framework | Official pages `https://developer.android.com/training/data-storage` and `https://developer.android.com/guide/topics/providers/document-provider`; accessed 2026-11-27; sections listed in Phase 4 §2. | Reference Documentation-Derived Constraints |
-| `DOC-02` | Android Keystore | Official page `https://developer.android.com/privacy-and-security/keystore`; accessed 2026-11-27; sections listed in Phase 4 §2. | Reference Documentation-Derived Constraints |
-| `DOC-03` | Google Web Risk Lookup API | Official Lookup, REST, ThreatType, caching and pricing pages; URLs and access date 2026-11-27 listed in Phase 4 §2. | Reference Documentation-Derived Constraints |
+| `DOC-01`; rule IDs `AND-STO-001..005`, `AND-SAF-001..006` | Android storage and Storage Access Framework | Official pages `https://developer.android.com/training/data-storage` and `https://developer.android.com/guide/topics/providers/document-provider`; accessed 2026-11-27; sections listed in Phase 4 §2 and rule locations in §4. | Reference Documentation-Derived Constraints (11 extracted rules) |
+| `DOC-02`; rule IDs `AND-KEY-001..005` | Android Keystore | Official page `https://developer.android.com/privacy-and-security/keystore`; accessed 2026-11-27; sections listed in Phase 4 §2 and rule locations in §4. | Reference Documentation-Derived Constraints (5 extracted rules) |
+| `DOC-03`; rule IDs `WR-API-001..012` | Google Web Risk Lookup API | Official Lookup, REST, ThreatType, caching and pricing pages; URLs and access date 2026-11-27 listed in Phase 4 §2 and rule locations in §5. | Reference Documentation-Derived Constraints (12 extracted rules) |
 
-These records constrain or inform possible designs. They do not establish which platform/provider ZeroDeck has selected or what ZeroDeck currently implements.
+These records constrain or inform possible designs. They do not establish which platform/provider ZeroDeck has selected or what ZeroDeck currently implements. **Count:** 28 documentation-derived rule records are explicitly identified here (16 Android storage/SAF/Keystore constraints and 12 Web Risk API contract rules).
 
 ## 5. Product Manager Agent — inferred/planned product material
 
