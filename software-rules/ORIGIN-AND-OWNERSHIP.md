@@ -147,3 +147,16 @@ The Phase 3 register also identifies the Android storage, Storage Access Framewo
 
 
 **Owner-rule overlap note:** `ZD-OWNER-001..006` in `OWNER-RULES.md` and `ZD-LINK-OWNER-001..005` in the Phase 4 extraction are two existing representations of owner-declared decisions. Their coverage overlaps; do not add their counts together or interpret the second set as five additional independent owner approvals. The owner-decision records remain authoritative.
+
+## 11. Purpose classification and cross-agent consultation
+
+**Owner decision:** [ZD-WF-DEC-2026-11-29-04](../developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md).
+
+Every record must be understood through two independent questions:
+
+- **What does this describe?** Rules of the target software (source/runtime behaviour of a named reference or of ZeroDeck itself), or construction-context rules (decisions, requirements, constraints, proposals and engineering context used to build ZeroDeck).
+- **What is its authority and maturity?** Reference evidence, documentation-derived constraint, PM inference/proposal, Product Owner decision, Architect decision/proposal, Developer implementation decision, or another explicitly identified class.
+
+The purpose classification does not replace the existing provenance/evidence classes. For example, a Reverse Engineering source-code rule about Hypatia is a target-software rule for Hypatia and reference knowledge for ZeroDeck construction; a PM proposal is construction-context material, not evidence of actual ZeroDeck behaviour; a ZeroDeck source/runtime rule, once captured, describes ZeroDeck itself.
+
+The Reverse Engineering Agent, Product Manager Agent, OpenSpec Architect Agent and Developer Agent must all consult the full Software Rules collection before relevant work, regardless of authorship. They must consider applicable rules, not blindly treat them as unquestionable law. If a rule appears wrong, unsuitable, outdated or conflicting, the agent must present the evidence, impact and alternatives to the Product Owner for discussion. No agent may silently ignore or unilaterally override it. Owner-authorized changes must be recorded as new/superseding decisions with history preserved.
