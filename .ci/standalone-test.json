@@ -6,5 +6,6 @@
   "package": "@zerodeck/android",
   "file": "test/file-selection.test.ts",
   "testName": "keeps selection metadata only until explicit readBytes is called",
-  "expectedObservation": "Selection returns metadata with supportStatus not_evaluated; arrayBuffer has not been called before readBytes(), then is called once after explicit read."
+  "expectedObservation": "Selection returns metadata with supportStatus not_evaluated; arrayBuffer has not been called before readBytes(), then is called once after explicit read.",
+  "investigationNote": "Adapter-level selection/read boundary; no production change unless runtime evidence contradicts."
 }
