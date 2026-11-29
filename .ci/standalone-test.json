@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-013",
+  "branch": "ci/standalone/round-002c/web-url-result-semantics",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "How does the UI distinguish a no-known-match result from an inconclusive result?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "no-known-match and inconclusive URL results are not presented as safe",
+  "expectedObservation": "The UI shows distinct no-known-match and could-not-decide states and does not claim safety; runtime evidence is retained."
+}
