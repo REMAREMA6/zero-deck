@@ -211,7 +211,7 @@ test('website check requires consent and never fetches the destination in the br
     consent: true,
   });
   await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/No approved provider response was available/)).toBeVisible();
+  await expect(page.getByText(/No approved provider response was available/).first()).toBeVisible();
   expect(destinationRequested).toBe(false);
 });
 
