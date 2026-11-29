@@ -306,7 +306,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 **Acceptance criteria**
 - [x] Capture Web visual/interaction evidence at phone, tablet and desktop viewport classes, including wide desktop behaviour.
-- [x] Verify Android shared-flow integration, navigation/component behaviour, typecheck and Expo export; capture native emulator/device evidence when a runner is available.
+- [x] Verify Android shared-flow integration, navigation/component behaviour, typecheck and Expo export; record that native emulator/device evidence is unavailable because no runner is configured.
 - [x] Compare hierarchy, spacing, assets, typography, responsive breakpoints and interaction affordances against the preserved source.
 - [x] Cover loading, empty, unavailable, denied, cancellation, error and real-result states; no preview-only state is silently retained.
 - [x] All relevant tests/builds pass in GitHub Actions; tracker links exact runs and artifacts.
