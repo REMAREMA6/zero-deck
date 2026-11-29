@@ -1,11 +1,10 @@
 {
-  "id": "CI-026",
-  "purpose": "boundary",
-  "question": "Does an unconfirmed account-deletion request return a validation error without disabling the account, revoking its existing session or creating a deletion request?",
-  "package": "@zerodeck/api",
-  "file": "test/account-deletion.integration.test.ts",
-  "testName": "rejects an unconfirmed deletion request without disabling the account",
-  "expectedObservation": "PostgreSQL runtime log reports HTTP 422, account status active, existing session still valid, and zero account_deletion_requests rows. Formatting preflight included. Recheck after final formatting adjustment.",
-  "runner": "vitest",
-  "requiresDatabase": true
+  "id": "CI-021",
+  "purpose": "verification",
+  "question": "When session rotation returns HTTP 503, does the Android client preserve the possibly valid credential and avoid both replacement writes and local credential clearing?",
+  "package": "@zerodeck/android",
+  "file": "test/session-client.test.ts",
+  "testName": "does not clear a possibly valid credential when rotation is temporarily unavailable",
+  "expectedObservation": "Runtime log reports exactly one POST, HTTP 503, the unchanged stored credential, zero secure writes and zero secure clears; the client rejects with reason unavailable.",
+  "runner": "vitest"
 }
