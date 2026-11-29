@@ -607,14 +607,6 @@ function AppContent() {
 
   if (screen === 'security-workspace' && profile) {
     const browseFile = async (): Promise<SelectedFileForScreen | null> => {
-      if (isNativeE2E) {
-        return {
-          name: 'zerodeck-native-e2e-fixture.txt',
-          sizeBytes: 42,
-          declaredType: 'text/plain',
-        };
-      }
-
       const selected = await fileSelection.select();
       if (!selected) return null;
       return {
