@@ -104,7 +104,7 @@ export default function LinkScanResultScreen({
                 <Feather name="archive" size={21} color="#E1EAF6" />
                 <Text style={s.navText}>Quarantine</Text>
                 <View style={s.badge}>
-                  <Text style={s.badgeText}>2</Text>
+                  <Text style={s.badgeText}>0</Text>
                 </View>
               </Pressable>
               <Pressable style={s.navItem}>
