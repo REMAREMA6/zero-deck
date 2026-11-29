@@ -6,7 +6,6 @@ on:
       - 'ci/standalone/**'
     paths:
       - '.ci/standalone-test.json'
-      - '.github/workflows/standalone-test.yml'
 
 permissions:
   contents: read
