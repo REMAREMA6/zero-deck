@@ -1,0 +1,10 @@
+{
+  "id": "CI-010",
+  "branch": "ci/standalone/round-001/ci-010-secure-store-write-error",
+  "purpose": "diagnostic",
+  "question": "Does a native secure-store write exception propagate through the storage adapter?",
+  "package": "@zerodeck/android",
+  "file": "test/session-storage.test.ts",
+  "testName": "propagates secure-store write failures",
+  "expectedObservation": "write() rejects with the native secure-store failure rather than silently succeeding."
+}
