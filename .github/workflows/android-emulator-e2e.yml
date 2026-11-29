@@ -69,6 +69,8 @@ jobs:
           cd apps/android/android
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk /tmp/zerodeck-product-release.apk
+          mkdir -p ../e2e/artifacts
+          cp /tmp/zerodeck-product-release.apk ../e2e/artifacts/zerodeck-product-release.apk
 
       - name: Prebuild and compile the standalone native E2E APK
         env:
@@ -78,6 +80,7 @@ jobs:
           cd apps/android/android
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk /tmp/zerodeck-ui-e2e-release.apk
+          cp /tmp/zerodeck-ui-e2e-release.apk ../e2e/artifacts/zerodeck-native-e2e-release.apk
 
       - name: Install Maestro UI automation
         run: |
