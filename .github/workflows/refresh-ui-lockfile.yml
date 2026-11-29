@@ -103,6 +103,12 @@ jobs:
       - name: Build all clients and backend
         run: pnpm build
 
+      - name: Install Playwright Chromium
+        run: pnpm --filter @zerodeck/web exec playwright install --with-deps chromium
+
+      - name: Web responsive and interaction tests
+        run: pnpm --filter @zerodeck/web test:e2e
+
       - name: Upload lockfile and build evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -113,3 +119,5 @@ jobs:
             pnpm-lock.yaml
             apps/web/.next
             apps/android/dist
+            apps/web/test-results
+            apps/web/playwright-report

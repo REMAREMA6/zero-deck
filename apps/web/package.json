@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "predev": "node ../../scripts/copy-ui-icon-fonts.mjs",
-    "prebuild": "node ../../scripts/copy-ui-icon-fonts.mjs"
+    "prebuild": "node ../../scripts/copy-ui-icon-fonts.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@zerodeck/contracts": "workspace:*",
@@ -29,6 +30,7 @@
     "@types/react-dom": "^19.2.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4",
-    "react-native": "0.88.0"
+    "react-native": "0.88.0",
+    "@playwright/test": "^1.56.1"
   }
 }
