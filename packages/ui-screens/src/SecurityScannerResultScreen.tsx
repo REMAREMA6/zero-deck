@@ -46,7 +46,7 @@ type Props = {
   onBackHome?: () => void;
   onViewQuarantine?: () => void;
   onScanAnother?: () => void;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (() => void) | undefined;
 };
 
 export default function SecurityScannerResultScreen({
