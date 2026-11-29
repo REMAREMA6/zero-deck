@@ -430,8 +430,10 @@ export default function SecurityScannerDashboard({
               </View>
             )}
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Account"
               style={s.userButton}
-              onPress={() => setNotice('User account menu is not connected yet.')}
+              onPress={onOpenAccount}
             >
               <Feather name="user" size={20} color={C.navy} />
               <Text style={s.userText}>Account</Text>

@@ -84,7 +84,7 @@ for (const viewport of viewports) {
 test('account and authentication navigation remain reachable', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openDashboard(page);
-  await page.getByText('Account', { exact: true }).click();
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole('button', { name: 'Open security workspace' })).toBeVisible();
   await page.getByRole('button', { name: 'Open security workspace' }).click();
