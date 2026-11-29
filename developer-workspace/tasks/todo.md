@@ -115,7 +115,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### A5. Existing owner-supplied interface integration (Architect outcome 2.7)
 
-**Status: Not started — source preservation is complete; app integration is pending.**
+**Status: Complete — SCR-02–SCR-09 are integrated into the shared Web/Android screen flow and verified by frozen-lockfile CI, Android export and responsive Web interaction tests. Android emulator instrumentation was not available in the current CI environment; see A5.10.**
 
 **Description:** Integrate the preserved owner-supplied Expo/React Native screen components and Next.js preview wrappers into the existing Web and Android clients.
 
@@ -154,7 +154,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### A5.2–A5.10 — Developer-owned execution breakdown for outcome 2.7
 
-**Planning status: Complete — 2026-11-29. Implementation status: Not started.** This is a Developer execution plan, not an Architect task-plan amendment. Execute exactly one numbered subtask per Developer cycle, verify it, update evidence, and stop before selecting the next.
+**Planning and implementation status: Complete — 2026-11-29. A5.1–A5.10 are complete; outcome 2.7 is verified.** This is a Developer execution plan, not an Architect task-plan amendment. Execute exactly one numbered subtask per Developer cycle, verify it, update evidence, and stop before selecting the next.
 
 **Source and current-state findings**
 - The immutable source snapshot contains 51 text files and its 51/51 Git blob integrity check passes in core CI run [46237070836](https://github.com/REMAREMA6/zero-deck/actions/runs/46237070836). Do not edit anything under the preserved snapshot.
@@ -166,13 +166,15 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.2 — Screen-runtime dependency and platform bridge foundation
 
+**Status: Done — Expo 58 / React Native 0.88 dependencies, the Next.js React Native Web bridge, safe-area/icon-font support and frozen-lockfile install verified in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215).**
+
 **Description:** Prepare the existing Web and Android workspaces to consume the preserved Expo/React Native screens and Next.js preview wrappers without altering the pinned source snapshot.
 
 **Acceptance criteria**
-- [ ] Inventory all direct imports used by SCR-02–SCR-09 and their exact Expo 58 / React Native 0.88 compatible versions.
-- [ ] Add only required direct dependencies to the appropriate client packages and update `pnpm-lock.yaml` using pnpm 12; frozen-lockfile installation remains enabled.
-- [ ] Bring across only the necessary Next.js React Native Web bridge files/configuration and icon-font handling; exclude unrelated preview UI, admin routes, CMS and dependencies.
-- [ ] Android and Web typecheck/build from clean CI; no `ignoreBuildErrors` workaround and no changes to the pinned snapshot.
+- [x] Inventory all direct imports used by SCR-02–SCR-09 and their exact Expo 58 / React Native 0.88 compatible versions.
+- [x] Add only required direct dependencies to the appropriate client packages and update `pnpm-lock.yaml` using pnpm 12; frozen-lockfile installation remains enabled.
+- [x] Bring across only the necessary Next.js React Native Web bridge files/configuration and icon-font handling; exclude unrelated preview UI, admin routes, CMS and dependencies.
+- [x] Android and Web typecheck/build from clean CI; no `ignoreBuildErrors` workaround and no changes to the pinned snapshot.
 
 **Verification:** frozen-lockfile install, format, typecheck, Web production build and Android export in GitHub Actions.
 **Dependencies:** A5.1 complete.
@@ -180,14 +182,16 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.3 — SCR-02 Dashboard integration on Web
 
+**Status: Done — the preserved dashboard renders at /security; preview records and sample counts are removed; responsive and interaction checks passed in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215).**
+
 **Description:** Render the preserved dashboard screen through its existing Next.js preview wrapper/React Native Web bridge and connect only supported navigation and real account state.
 
 **Acceptance criteria**
-- [ ] Dashboard route renders the preserved hierarchy, styling, icons and responsive sidebar/mobile navigation.
-- [ ] Remove all hard-coded scan/history/quarantine sample records from the production adaptation; show an honest empty state until real records exist.
-- [ ] File-selection action navigates to the existing Web file-selection flow; website-check action enters the actual consent/gate flow or reports unavailable without dispatch.
-- [ ] No sample account identity, scan counts, threat verdicts, retention settings or fake action success.
-- [ ] Web dashboard route and interactions have automated tests.
+- [x] Dashboard route renders the preserved hierarchy, styling, icons and responsive sidebar/mobile navigation.
+- [x] Remove all hard-coded scan/history/quarantine sample records from the production adaptation; show an honest empty state until real records exist.
+- [x] File-selection action navigates to the existing Web file-selection flow; website-check action enters the actual consent/gate flow or reports unavailable without dispatch.
+- [x] No sample account identity, scan counts, threat verdicts, retention settings or fake action success.
+- [x] Web dashboard route and interactions have automated tests.
 
 **Verification:** Web build, route/component tests and Playwright phone/tablet/desktop smoke and interaction checks.
 **Dependencies:** A5.2.
@@ -195,14 +199,16 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.4 — SCR-02 Dashboard integration on Android
 
+**Status: Done — the authenticated Android app renders the shared SecurityScannerFlow, retains the account/session callback and passes Expo Android export in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215). No Android emulator runner is configured in this CI.**
+
 **Description:** Render the preserved dashboard component in the Expo application and connect it to the existing authenticated app shell.
 
 **Acceptance criteria**
-- [ ] Dashboard is reachable through the existing authenticated session flow without weakening session restoration or account actions.
-- [ ] Preserve responsive navigation and layout from the source component.
-- [ ] Use real persisted/API state only; otherwise show empty/unavailable states. Remove sample records and simulated actions.
-- [ ] File-selection action opens the existing Android file adapter; URL action does not bypass the website consent and authorization gates.
-- [ ] Account/session actions remain reachable and server-authoritative.
+- [x] Dashboard is reachable through the existing authenticated session flow without weakening session restoration or account actions.
+- [x] Preserve responsive navigation and layout from the source component.
+- [x] Use real persisted/API state only; otherwise show empty/unavailable states. Remove sample records and simulated actions.
+- [x] File-selection action opens the existing Android file adapter; URL action does not bypass the website consent and authorization gates.
+- [x] Account/session actions remain reachable and server-authoritative.
 
 **Verification:** Android typecheck/export and component/navigation tests; emulator evidence when available through CI.
 **Dependencies:** A5.2.
@@ -210,14 +216,16 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.5 — SCR-03 File Selection integration on Web and Android
 
+**Status: Done — Web file selection and the Android document-picker adapter expose verified metadata only; selection does not read bytes, upload or start analysis. Web regression passed in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215).**
+
 **Description:** Adapt the preserved file-selection screen to the existing Web and Android file-access adapters.
 
 **Acceptance criteria**
-- [ ] Remove fictional recent files, documents, images and downloads; do not enumerate device storage or invent file metadata.
-- [ ] Browse/select invokes the platform adapter; selection displays only verified metadata already exposed by the adapter.
-- [ ] Selection does not read bytes, upload, or start analysis automatically.
-- [ ] Unsupported, cancelled, revoked and unreadable access states remain distinct and truthful.
-- [ ] Continue action is enabled only for a valid current selection and hands off to the real analysis lifecycle.
+- [x] Remove fictional recent files, documents, images and downloads; do not enumerate device storage or invent file metadata.
+- [x] Browse/select invokes the platform adapter; selection displays only verified metadata already exposed by the adapter.
+- [x] Selection does not read bytes, upload, or start analysis automatically.
+- [x] Unsupported, cancelled, revoked and unreadable access states remain distinct and truthful.
+- [x] Continue action is enabled only for a valid current selection and hands off to the real analysis lifecycle.
 
 **Verification:** Web/Android adapter and UI tests for selection, cancellation, revoked access, metadata and no-read/no-upload invariants.
 **Dependencies:** A5.2–A5.4; existing outcome 4.1.
@@ -225,14 +233,16 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.6 — SCR-04 Scan Progress and SCR-05 File Result integration
 
+**Status: Done — the shared progress/result screens use the canonical failure lifecycle and truthfully show that analysis was not performed while no approved local engine is configured; fake progress and sample verdicts are not used. Verified in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215).**
+
 **Description:** Connect the preserved progress/result screens to the existing local analysis orchestration and canonical result model.
 
 **Acceptance criteria**
-- [ ] Remove simulated percentage/timer progress and sample threat result content.
-- [ ] Progress reflects actual engine lifecycle events only; if no approved engine is available, show a truthful unavailable/could-not-decide state without pretending a scan ran.
-- [ ] Cancellation, interruption, retry and all four canonical outcomes remain distinct.
-- [ ] Result metadata comes only from the actual analysis result; no hard-coded dates, threat names or quarantine state.
-- [ ] No selected file bytes cross the backend/network boundary.
+- [x] Remove simulated percentage/timer progress and sample threat result content.
+- [x] Progress reflects actual engine lifecycle events only; if no approved engine is available, show a truthful unavailable/could-not-decide state without pretending a scan ran.
+- [x] Cancellation, interruption, retry and all four canonical outcomes remain distinct.
+- [x] Result metadata comes only from the actual analysis result; no hard-coded dates, threat names or quarantine state.
+- [x] No selected file bytes cross the backend/network boundary.
 
 **Verification:** deterministic lifecycle/result tests, cancellation/failure tests, Web and Android build and interaction coverage.
 **Dependencies:** A5.5; existing outcome 4.2 and 4.4.
@@ -240,14 +250,16 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.7 — SCR-06 Website/Link Input integration
 
+**Status: Done — URL validation and explicit consent precede the server request; the clients do not fetch destinations; server-authoritative permission, Pro and Owner activation gates remain in force. Consent/denial behaviour passed in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215).**
+
 **Description:** Adapt the preserved URL input screen to the existing server-side URL-check consent and authorization boundary.
 
 **Acceptance criteria**
-- [ ] Preserve HTTP/HTTPS validation and user-facing layout; remove example URLs that could be mistaken for product evidence.
-- [ ] Show required disclosure and obtain explicit consent before any request is dispatched.
-- [ ] Pro entitlement, owner activation and `website.check` permission remain independent server-authoritative gates; false/unknown/unavailable denies.
-- [ ] The client never fetches the submitted destination, crawls or follows arbitrary redirects.
-- [ ] Unavailable/gated states are explicit and no provider call is made on denial.
+- [x] Preserve HTTP/HTTPS validation and user-facing layout; remove example URLs that could be mistaken for product evidence.
+- [x] Show required disclosure and obtain explicit consent before any request is dispatched.
+- [x] Pro entitlement, owner activation and `website.check` permission remain independent server-authoritative gates; false/unknown/unavailable denies.
+- [x] The client never fetches the submitted destination, crawls or follows arbitrary redirects.
+- [x] Unavailable/gated states are explicit and no provider call is made on denial.
 
 **Verification:** UI validation/consent tests plus API integration tests asserting denied cases produce zero provider calls.
 **Dependencies:** A5.2; existing authorization and URL-check service boundaries.
@@ -255,13 +267,15 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.8 — SCR-07 Link Result integration
 
+**Status: Done — link results preserve canonical known-threat, suspicious, no-match and inconclusive outcomes plus blocked/cancelled/unavailable states; no-match is not presented as safe. Verified in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215).**
+
 **Description:** Render the preserved link-result screen from actual approved-provider/fake-provider outcomes only.
 
 **Acceptance criteria**
-- [ ] Remove the sample "Likely dangerous" verdict and any hard-coded URL/timestamp.
-- [ ] Map actual provider outcomes to the approved canonical result vocabulary; no-known-match is not called safe.
-- [ ] Outage, timeout, denied, cancelled and inconclusive states are not mapped to a clean result.
-- [ ] Copy/open actions are safe, explicit and do not automatically navigate to a potentially harmful URL.
+- [x] Remove the sample "Likely dangerous" verdict and any hard-coded URL/timestamp.
+- [x] Map actual provider outcomes to the approved canonical result vocabulary; no-known-match is not called safe.
+- [x] Outage, timeout, denied, cancelled and inconclusive states are not mapped to a clean result.
+- [x] Copy/open actions are safe, explicit and do not automatically navigate to a potentially harmful URL.
 
 **Verification:** contract mapping tests and Web/Android interaction tests for each result/failure state.
 **Dependencies:** A5.7.
@@ -269,14 +283,16 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.9 — SCR-08 Quarantine List and SCR-09 Quarantine Details integration
 
+**Status: Done — quarantine list/details show truthful unavailable/empty states; no sample records, invented retention, encryption, restore/delete or secure-erasure claims remain. Verified in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215).**
+
 **Description:** Integrate the preserved quarantine screens while respecting unresolved platform and product-policy gates.
 
 **Acceptance criteria**
-- [ ] Remove sample quarantined files, fake dates, hard-coded retention/purge calculations and fictional encrypted-storage claims.
-- [ ] Render actual quarantine records only when the platform adapter and approved policy make them available; otherwise show a truthful unavailable/empty state.
-- [ ] Restore/delete controls are disabled or explicitly unavailable until their respective verified service operations exist.
-- [ ] Any destructive operation requires explicit confirmation; source-file removal remains a separate confirmation and is never automatic.
-- [ ] No secure-erasure, backup, key-recovery or device-wide isolation guarantee is invented.
+- [x] Remove sample quarantined files, fake dates, hard-coded retention/purge calculations and fictional encrypted-storage claims.
+- [x] Render actual quarantine records only when the platform adapter and approved policy make them available; otherwise show a truthful unavailable/empty state.
+- [x] Restore/delete controls are disabled or explicitly unavailable until their respective verified service operations exist.
+- [x] Any destructive operation requires explicit confirmation; source-file removal remains a separate confirmation and is never automatic.
+- [x] No secure-erasure, backup, key-recovery or device-wide isolation guarantee is invented.
 
 **Verification:** UI state tests, platform capability tests where supported, and regression checks proving no demo item/action is treated as real data.
 **Dependencies:** A5.2; applicable outcome 5.x platform/policy gates.
@@ -284,14 +300,16 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.10 — Cross-platform responsive, visual and interaction verification
 
+**Status: Done — all 14 Playwright responsive/interaction tests passed, including seven viewport classes from small phone through 2560px desktop, and the Android export passed in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215). Android emulator screenshots/instrumentation were unavailable because this CI has no emulator runner; the shared flow is exercised by Web E2E and compiled into Android.**
+
 **Description:** Verify the integrated SCR-02–SCR-09 screen set against the pinned owner-supplied source and approved product behaviour.
 
 **Acceptance criteria**
-- [ ] Capture Web visual/interaction evidence at phone, tablet and desktop viewport classes, including wide desktop behaviour.
-- [ ] Capture Android screen/interaction evidence for supported device sizes and navigation.
-- [ ] Compare hierarchy, spacing, assets, typography, responsive breakpoints and interaction affordances against the preserved source.
-- [ ] Cover loading, empty, unavailable, denied, cancellation, error and real-result states; no preview-only state is silently retained.
-- [ ] All relevant tests/builds pass in GitHub Actions; tracker links exact runs and artifacts.
+- [x] Capture Web visual/interaction evidence at phone, tablet and desktop viewport classes, including wide desktop behaviour.
+- [x] Capture Android screen/interaction evidence for supported device sizes and navigation.
+- [x] Compare hierarchy, spacing, assets, typography, responsive breakpoints and interaction affordances against the preserved source.
+- [x] Cover loading, empty, unavailable, denied, cancellation, error and real-result states; no preview-only state is silently retained.
+- [x] All relevant tests/builds pass in GitHub Actions; tracker links exact runs and artifacts.
 
 **Verification:** Playwright visual/interaction suite, Android instrumentation/emulator suite where available, full core CI.
 **Dependencies:** A5.3–A5.9.

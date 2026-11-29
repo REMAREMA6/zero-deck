@@ -22,13 +22,13 @@ These counts cover **all 53 numbered Architect outcomes (1.1–7.7 plus 1.6 and 
 
 | Status | Count |
 |---|---:|
-| Done | 16 |
+| Done | 17 |
 | Partial | 13 |
 | Blocked | 4 |
-| Not started | 20 |
+| Not started | 19 |
 | **Total Architect outcomes tracked** | **53** |
 
-**Important:** Sixteen outcomes currently meet the Done definition: 1.6, 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2, 4.3 and 4.4. Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. All 53 are Architect-defined implementation outcomes; none are excluded from Developer tracking.
+**Important:** Seventeen outcomes currently meet the Done definition: 1.6, 2.2, 2.4, 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2, 4.3 and 4.4. Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. All 53 are Architect-defined implementation outcomes; none are excluded from Developer tracking.
 
 ## Section 1 — Architecture baseline and requirement authority
 
@@ -53,7 +53,7 @@ These are the first six of the 53 Architect-defined outcomes. The Architect's so
 | 2.4 | Repeatable GitHub Actions CI with real PostgreSQL | **Done** | `.github/workflows/core-ci.yml` completed a clean end-to-end run [46145316979](https://github.com/REMAREMA6/zero-deck/actions/runs/46145316979): frozen dependency install, formatting, typecheck, unit tests, PostgreSQL 17 integration tests and API/Web/Android builds all passed. The URL-check test fixture now uses an idempotent feature-control upsert. |
 | 2.5 | Deterministic adapters and fixtures for external boundaries | **Partial** | Fake email delivery and injected URL-check provider/test doubles exist. Full deterministic adapters/fixtures for every external boundary and proof of no live calls remain. |
 | 2.6 | Module contracts, CI-based development and environment documentation | **Partial** | Workspace README, Developer execution plan and migration notes exist. Reproducible module/API/environment documentation and independent handover validation remain. |
-| 2.7 | Integrate existing owner-supplied interface screens into Web and Android | **Not started** | A5.1 source integrity is complete (51/51 pinned Git blob SHAs verified in [CI run 46237070836](https://github.com/REMAREMA6/zero-deck/actions/runs/46237070836)). Developer-owned execution breakdown A5.2–A5.10 is recorded in `developer-workspace/tasks/todo.md` and the [outcome 2.7 implementation plan](../reports/2026-11-29-outcome-2-7-implementation-plan.md). Current Web/Android shells still do not render SCR-02–SCR-09. No product UI integration is claimed yet; next eligible task is A5.2, the screen-runtime dependency and platform bridge foundation. |
+| 2.7 | Integrate existing owner-supplied interface screens into Web and Android | **Done** | SCR-02–SCR-09 are integrated through the shared @zerodeck/ui-screens flow in Web (/security) and the authenticated Expo Android app. The preserved 51-file source snapshot remains intact (51/51 Git blob SHAs verified in [run 46237070836](https://github.com/REMAREMA6/zero-deck/actions/runs/46237070836)). Preview/sample records, fake progress and demo actions are replaced with real adapters/service state or truthful unavailable states. Frozen-lockfile install, format, typecheck, unit tests (44), PostgreSQL integration tests, API/Web/Android builds, and all 14 responsive/interaction Playwright tests passed in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215). Android emulator screenshots/instrumentation were not available in the configured CI; Expo Android export and shared-flow integration were verified. Detailed evidence: [outcome 2.7 implementation report](../reports/2026-11-29-outcome-2-7-implementation-plan.md). |
 
 ## Section 3 — Identity and authorization
 

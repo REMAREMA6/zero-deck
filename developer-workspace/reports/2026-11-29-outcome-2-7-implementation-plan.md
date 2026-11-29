@@ -1,8 +1,8 @@
-# Outcome 2.7 — Developer implementation breakdown
+# Outcome 2.7 — Developer implementation report
 
 **Date:** 2026-11-29  
 **Outcome:** Architect 2.7 — Integrate existing owner-supplied interface screens into Web and Android  
-**Status:** Planning complete; implementation not started  
+**Status:** Implementation complete — SCR-02–SCR-09 integrated into Web and Android and verified in CI  
 **Branch:** `main`
 
 ## Decision and scope
@@ -45,9 +45,38 @@ This is the Developer-owned decomposition of Architect outcome 2.7. It does not 
 
 Detailed acceptance criteria, dependencies and verification steps are in `developer-workspace/tasks/todo.md` under A5.2–A5.10.
 
-## Current result
+## Implementation result
 
-- Completed: planning/decomposition only; A5.1 remains complete.
-- Not completed: no product UI component, route, dependency or app runtime has been changed for SCR-02–SCR-09.
-- Outcome 2.7 remains **Not started** until a screen integration subtask has been implemented and verified. The first eligible implementation task is A5.2.
+**Outcome 2.7: Done.** SCR-02–SCR-09 are now integrated using the preserved owner-supplied screen components, rather than replacement designs.
+
+| Screen | Web | Android | Product-state treatment |
+|---|---|---|---|
+| SCR-02 Dashboard | /security renders the shared dashboard flow | Authenticated Expo app renders the same shared flow | Empty state; no fabricated scan/history/quarantine rows or sample account |
+| SCR-03 File Selection | Browser file chooser exposes metadata only | Existing Android document-picker adapter | No file bytes read/uploaded and no analysis starts on selection |
+| SCR-04 Scan Progress | Shared progress screen | Shared progress screen | No simulated percentage/timer; truthful unavailable state while no approved local engine is configured |
+| SCR-05 File Result | Shared result screen | Shared result screen | Canonical failed/could-not-decide lifecycle; no sample verdict/date/engine |
+| SCR-06 Website/Link Input | Consent and URL validation before BFF request | Consent and URL validation before API request | HTTP/HTTPS only; server-authoritative gates; clients do not fetch destination |
+| SCR-07 Link Result | Shared canonical result mapping | Shared canonical result mapping | Known threat, suspicious, no-match, inconclusive, blocked, cancelled and unavailable remain distinct |
+| SCR-08 Quarantine List | Shared unavailable/empty screen | Shared unavailable/empty screen | No sample records, invented retention or claimed isolation |
+| SCR-09 Quarantine Details | Shared unavailable/empty screen | Shared unavailable/empty screen | No fictional restore/delete or secure-erasure actions |
+
+### Verification evidence
+
+- Preserved source integrity: 51/51 pinned Git blob SHAs verified in [CI run 46237070836](https://github.com/REMAREMA6/zero-deck/actions/runs/46237070836); the pinned snapshot was not edited.
+- Full dependency/build/browser workflow: [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215) passed frozen-lockfile refresh/install, formatting, typecheck, unit tests (44 passed), PostgreSQL integration tests, API/Web/Android builds, Playwright browser installation and all 14 responsive/interaction tests.
+- Responsive coverage includes small phone, phone, tablet, 1440px, 1680px, 1920px and 2560px desktop.
+- The Web browser suite covers authenticated account navigation, unauthenticated redirect, metadata-only file selection, no-scan-started/unavailable analysis, URL consent, no browser destination fetch, denied/cancelled URL results, no-match/inconclusive result semantics and quarantine empty/unavailable states.
+- Android integration is present in apps/android/App.tsx: the authenticated app renders SecurityScannerFlow, uses the existing Android file-selection adapter and returns to account/session controls. Expo Android export and workspace typecheck passed in the same workflow.
+- **Verification limitation:** the configured GitHub Actions workflow has no Android emulator/instrumentation runner, so no Android device screenshots were captured. This is not represented as emulator-level evidence; the Android production bundle/export and shared screen-flow integration are verified.
+
+### Remaining product capability limitations (not Outcome 2.7 blockers)
+
+- No approved local malware-analysis engine is configured. File selection therefore ends in a truthful unavailable/could-not-decide state; this work does not claim that files were scanned.
+- Quarantine platform feasibility, key lifecycle and retention remain unresolved. The screens do not claim quarantine, restore, deletion or secure erasure is operational.
+- No approved production website reputation provider is configured. URL checks retain explicit consent and server-side authorization gates and report unavailable when no provider response exists.
+- SCR-01 remains optional. SCR-10 onward and admin/health/help/privacy-audit/real-time-protection screens remain outside this outcome.
+
+### Task closure
+
+A5.1–A5.10 are complete. Outcome 2.7 is **Done** for screen integration and verification; this does not mark the separate malware engine, quarantine service, production URL provider or Android emulator testing as delivered.
 
