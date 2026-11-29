@@ -2,12 +2,12 @@ appId: com.zerodeck.app
 ---
 - launchApp:
     clearState: true
-- assertVisible: "See clearly."
-- tapOn: "Sign in"
-- assertVisible: "Welcome back."
-- assertVisible: "Email address"
-- tapOn: "Back"
-- assertVisible: "See clearly."
-- tapOn: "Create account"
-- assertVisible: "Create your account."
-- assertVisible: "Registration stays disabled until the owner-approved password policy is configured."
+- assertVisible: 'See clearly.'
+- tapOn: 'Sign in'
+- assertVisible: 'Welcome back.'
+- assertVisible: 'Email address'
+- tapOn: 'Back'
+- assertVisible: 'See clearly.'
+- tapOn: 'Create account'
+- assertVisible: 'Create your account.'
+- assertVisible: 'Registration stays disabled until the owner-approved password policy is configured.'
