@@ -109,3 +109,16 @@ The standalone CI runner now supports one Playwright test per independent workfl
 
 
 Round 002 Web runtime pilot: [ROUND-002-WEB-UI-RUNTIME-PILOT.md](./ROUND-002-WEB-UI-RUNTIME-PILOT.md). The 320px browser test exposed right-edge clipping that the old document-width assertion missed. Runtime ancestor measurements identified the narrow grid's retained `alignItems: flex-start`; `gridNarrow` now uses `alignItems: stretch`, and [run 46297400804](https://github.com/REMAREMA6/zero-deck/actions/runs/46297400804) passed with a new visible-element bounds assertion. The remaining 13 Web Playwright cases also passed as separate independent CIs with runtime evidence. Round 002 is complete; see [the full record](./ROUND-002-WEB-UI-RUNTIME-PILOT.md).
+
+
+## Active investigation queue — CI-002
+
+**Active: CI-002 only.** Do not start CI-003 until CI-002 is investigated, any confirmed product issue is fixed and verified, the tracker is updated, and the Owner is told the next item.
+
+- Original workflow: [46292066104](https://github.com/REMAREMA6/zero-deck/actions/runs/46292066104)
+- Target: `apps/android/test/file-selection.test.ts` — `keeps selection metadata only until explicit readBytes is called`.
+- Investigative question: does selecting a document return metadata only and defer reading bytes until explicit `readBytes()`?
+- Evidence expected: selection metadata including `supportStatus: not_evaluated`; zero `arrayBuffer()` calls before explicit read; exactly one call after explicit read.
+- Existing run: selected case passed (1 passed, 6 skipped), but the workflow failed due to the known harness isolation-count bug and invalid slash-containing artifact name. This is not an application failure and does not establish real Android provider behaviour.
+- Classification remains open: inspect the adapter and test; decide from evidence whether a device-level runtime probe is needed. No speculative product edit.
+- Close only after a clear diagnosis and, if needed, a verified correction. Record evidence and update the Developer tracker before moving to the next item.
