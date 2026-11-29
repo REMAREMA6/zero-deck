@@ -340,6 +340,26 @@ for (const viewport of viewports) {
       document: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
     }));
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+
+    const horizontallyClippedElements = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('body *'))
+        .map((node) => {
+          const element = node as HTMLElement;
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            text: (element.innerText || element.textContent || '').trim().slice(0, 120),
+            left: rect.left,
+            right: rect.right,
+            visible: rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+              style.visibility !== 'hidden' && Number(style.opacity) > 0,
+          };
+        })
+        .filter((item) => item.visible && (item.left < -1 || item.right > window.innerWidth + 1))
+        .slice(0, 30),
+    );
+    expect(horizontallyClippedElements).toEqual([]);
     if (viewport.name === 'wide-desktop-2560') {
       const frame = page.getByTestId('security-workspace-frame');
       const bounds = await frame.boundingBox();
