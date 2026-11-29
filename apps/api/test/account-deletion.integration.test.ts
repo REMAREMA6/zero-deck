@@ -56,7 +56,19 @@ describe('policy-gated account deletion with PostgreSQL', () => {
       [accountId],
     );
     expect(state.rows[0]?.status).toBe('active');
-    expect(await sessions.authenticateToken(issued!.sessionToken)).not.toBeNull();
+    const restoredSession = await sessions.authenticateToken(issued!.sessionToken);
+    expect(restoredSession).not.toBeNull();
+    const deletionRequests = await pool.query(
+      'SELECT 1 FROM account_deletion_requests WHERE account_id = $1',
+      [accountId],
+    );
+    expect(deletionRequests.rowCount).toBe(0);
+    console.log('[CI-024 runtime observation]', JSON.stringify({
+      accountStatus: state.rows[0]?.status,
+      existingSessionValid: restoredSession !== null,
+      deletionRequestRows: deletionRequests.rowCount,
+      outcome: 'policy_unavailable_no_state_change',
+    }));
   });
 
   it('requires fresh password authentication and schedules deletion without claiming it is complete', async () => {
@@ -195,6 +207,24 @@ describe('policy-gated account deletion with PostgreSQL', () => {
       const expired = await deletion.executeDueDeletions();
       expect(expired.deletedAccounts).toBe(0);
       expect(expired.expiredAuditRecords).toBe(1);
+      console.log('[CI-025 runtime observation]', JSON.stringify({
+        wrongPasswordStatus: wrongPassword.statusCode,
+        requestStatus: request.statusCode,
+        requestBody: request.json(),
+        sessionAfterRequestValid: false,
+        accountBeforeDueRows: accountBeforeDue.rowCount,
+        dueExecution: executed,
+        accountAfterDueRows: accountAfterDue.rowCount,
+        credentialsAfterDueRows: credentialsAfterDue.rowCount,
+        sessionsAfterDueRows: sessionsAfterDue.rowCount,
+        retainedAudit: {
+          accountId: retainedAudit.rows[0]?.account_id,
+          status: retainedAudit.rows[0]?.status,
+          completedAt: retainedAudit.rows[0]?.completed_at?.toISOString(),
+          retainUntil: retainedAudit.rows[0]?.audit_retain_until?.toISOString(),
+        },
+        expiredExecution: expired,
+      }));
     } finally {
       await app.close();
     }
@@ -234,6 +264,19 @@ describe('policy-gated account deletion with PostgreSQL', () => {
         [issued!.accountId],
       );
       expect(account.rows[0]?.status).toBe('active');
+      const stillValidSession = await sessions.authenticateToken(issued!.sessionToken);
+      expect(stillValidSession).not.toBeNull();
+      const deletionRequests = await pool.query(
+        'SELECT 1 FROM account_deletion_requests WHERE account_id = $1',
+        [issued!.accountId],
+      );
+      expect(deletionRequests.rowCount).toBe(0);
+      console.log('[CI-026 runtime observation]', JSON.stringify({
+        responseStatus: response.statusCode,
+        accountStatus: account.rows[0]?.status,
+        existingSessionValid: stillValidSession !== null,
+        deletionRequestRows: deletionRequests.rowCount,
+      }));
     } finally {
       await app.close();
     }
