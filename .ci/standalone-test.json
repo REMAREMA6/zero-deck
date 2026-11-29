@@ -1,0 +1,10 @@
+{
+  "id": "CI-001",
+  "branch": "ci/standalone/round-001/ci-001-picker-cancelled",
+  "purpose": "diagnostic",
+  "question": "At the Android document-picker boundary, what does the adapter return when the user cancels selection?",
+  "package": "@zerodeck/android",
+  "file": "test/file-selection.test.ts",
+  "testName": "treats picker cancellation as no selection",
+  "expectedObservation": "select() resolves to null; no file selection is produced."
+}
