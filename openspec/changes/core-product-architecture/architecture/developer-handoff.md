@@ -1,8 +1,8 @@
 # Developer Handoff — Core Product Architecture
 
-**Handoff status:** Revised by Architect on 2026-11-29 to incorporate upstream RE/PM workspaces, owner decisions, the inherited client stack and the existing interface source.  
-**Implementation status:** In progress. After completing outcomes 1.6 and 4.3 and adding outcome 2.7, the Developer tracker records 16 Done, 13 Partial, 4 Blocked and 20 Not Started across 53 outcomes. These are Developer assessments, not a claim that the whole MVP is complete.  
-**Next Developer action:** Begin outcome 2.7: integrate the preserved owner-supplied screens into the existing Web and Android clients. Do not redesign from scratch; replace demo behaviour with real state or truthful unavailable states. This does not authorize hosted integrations or production-provider activation.  
+**Handoff status:** Reconciled by Architect on 2026-11-29 against the full Software Rules collection, Owner decisions, upstream RE/PM workspaces, current Developer implementation, tracker and verification evidence.  
+**Implementation status:** In progress across 53 outcomes: Developer tracker reports 16 Done, 13 Partial, 4 Blocked and 20 Not Started. Architect tasks.md now reflects those statuses. These are scoped Developer assessments, not a claim that the whole MVP is complete or production-ready.  
+**Next Developer action:** Begin outcome 2.7 (preserved owner-supplied UI integration). First create a small, dependency-aware Developer breakdown; then implement and verify exactly one next subtask, update the Developer tracker/evidence, and stop to report. Do not start a second task in the same cycle. Do not redesign from scratch; replace demo behaviour with real state or truthful unavailable states. This does not authorize hosted integrations or production-provider activation.  
 **Canonical outcome-level implementation plans:** [tasks.md](../tasks.md)  
 **Architecture:** [design.md](../design.md)  
 **Traceability:** [requirement-traceability.md](requirement-traceability.md)  
@@ -122,3 +122,19 @@ Outcomes 1.6 and 4.3 are complete; their consultation and evidence are recorded 
 The Developer's detailed breakdown belongs in its own `developer-workspace/` (or the project's designated Developer planning location), not by expanding the Architect's `tasks.md` into step-by-step subtasks.
 
 The Architect does not perform or pre-write that breakdown. The Architect's responsibility resumes when architectural clarification, an architecture update, or assessment of reported outcome evidence is needed.
+
+## Software Rules governance and rule challenges
+
+The Developer must consult the complete `software-rules/` collection before each relevant task, regardless of which agent authored a record. The same requirement applies to Reverse Engineering, Product Management and Architecture.
+
+Distinguish:
+- **Target-software rules:** actual source/runtime behaviour of a named reference or ZeroDeck itself. These support replication, comparison and debugging.
+- **Construction-context rules:** product proposals, Owner decisions, architecture and engineering constraints used to build ZeroDeck. These explain the construction context and guide work but do not prove actual runtime behaviour.
+
+Software Rules are mandatory context for consideration, not immutable law. If a rule seems mistaken, unsuitable, outdated or conflicting, the Developer must cite it, present evidence, impact and alternatives, and raise it for discussion with the Architect/Product Owner. The Developer must not silently ignore or independently override it. Owner-authorized changes must be recorded and propagated before affected work proceeds.
+
+See [ZD-WF-DEC-2026-11-29-04](../../../developer-workspace/decisions/2026-11-29-software-rules-governance-and-agent-consideration.md).
+
+## Architect reconciliation boundary
+
+This handoff follows the Architect's current reconciliation: the architecture must describe intended product design, implemented and verified work, and remaining work. Architect owns the outcome-level architecture and tasks; Developer owns the detailed coding-task breakdown, implementation and continuous verification. The Developer's first implementation cycle after this handoff is limited to one subtask.
