@@ -167,3 +167,14 @@ Update this tracker in the same implementation increment that changes status. Ev
 - **Verification:** [46299820017](https://github.com/REMAREMA6/zero-deck/actions/runs/46299820017) completed successfully. Evidence confirms one selected assertion, status `passed`, zero failures, and successful artifact upload `zerodeck-46299820017-1-evidence`.
 - **Diagnosis/limits:** CI-002 is an adapter-contract test and proves the adapter boundary with a controlled file handle. It is not claimed as a native Android document-provider instrumentation test. The inspected Expo File wiring does not introduce a content read in the selection handler. No evidence supports a product-code change.
 - **Stop point:** CI-002 is closed. Do not start CI-003 or native Android emulator work until the Owner is told the next single item and authorizes continuation.
+
+
+## CI-003 — local file read does not cross network boundary — CLOSED
+
+- **Original run:** [46292069420](https://github.com/REMAREMA6/zero-deck/actions/runs/46292069420).
+- **Investigation:** Inspected `apps/android/src/file-selection.ts`, `apps/android/App.tsx`, and `apps/android/test/file-selection.test.ts`. The adapter reads from the selected document handle through `arrayBuffer()` only when `readBytes()` is explicitly called. App selection wiring does not initiate a content read or network request.
+- **Test strengthened:** The selected assertion now proves that selection performs no `arrayBuffer()` read, `fetch` remains unused before and after the explicit read, the returned bytes equal `[1, 2, 3]`, and `arrayBuffer()` is called exactly once.
+- **Runner correction:** Applied the already verified standalone runner correction (exact selected-test isolation and safe run-ID artifact naming).
+- **Verification:** [46301150288](https://github.com/REMAREMA6/zero-deck/actions/runs/46301150288) completed successfully. Exact selected test passed (1 passed, 6 skipped; zero failures), and evidence artifact `zerodeck-46301150288-1-evidence` uploaded successfully.
+- **Conclusion/limits:** No product-code defect was found and no production code was changed. This is a mocked adapter-level boundary test, not native Android document-provider instrumentation, and the `fetch` assertion does not prove the absence of every possible network mechanism elsewhere in the app.
+- **Status:** Closed. Stop and report CI-004 as the next item; do not begin it without authorization.
