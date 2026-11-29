@@ -76,7 +76,7 @@ The backend owns account state, credential verification, recovery challenges, se
 
 **Alternatives considered:** separate platform accounts (rejected: contradicts one product identity); client-authoritative entitlements (rejected: stale or tampered clients could bypass gates); third-party identity vendor (not selected: no owner/provider approval and it would introduce a deferred external dependency).
 
-The eight approved authentication decisions remain exact: email/password; unverified account creation with restricted use of unverified email; optional MFA; verified-email single-use time-limited recovery; 7-day inactivity and 30-day absolute session limits; current-session logout and logout-all at launch; individual-session revocation supported by the service; fresh authentication before sensitive account changes/deletion. Exact challenge expiry, resend limits, rate thresholds, renewal cadence and deletion schedule remain unresolved.
+The eight approved authentication decisions remain exact: email/password; unverified account creation with restricted use of unverified email; optional MFA; verified-email single-use time-limited recovery; 7-day inactivity and 30-day absolute session limits; current-session logout and logout-all at launch; individual-session revocation supported by the service; fresh authentication before sensitive account changes/deletion. Exact challenge expiry, resend limits, rate thresholds and renewal cadence remain unresolved. The initial account-deletion schedule is owner-approved and recorded in D7; applicable-market legal review remains a production gate.
 
 ### D2. Modular monolith for the initial backend
 
@@ -309,8 +309,8 @@ The following remain intentionally open because their exact values do not change
 - Analysis engine, threat-intelligence source, verdict thresholds, update trust and representative validation corpus.
 - Quarantine cipher/key lifecycle, integrity identifier algorithm, retention period/start event, capacity, metadata backup and platform recovery details.
 - URL parser/canonicalization details, provider choice/terms, URL length, timeouts, concurrency, quota/reset values, hard spend ceiling and alert thresholds.
-- Data classification, audit fields/access/retention, backup expiry, deletion schedule/legal exceptions, RTO/RPO, availability targets, incident roles and support commitments.
+- Data classification, audit fields/access/retention, backup expiry, legal exceptions, RTO/RPO, availability targets, incident roles and support commitments. The account-deletion schedule is approved; quarantine retention remains open.
 - Launch jurisdictions and qualified legal/privacy review.
-- Frontend/backend language and framework choices, selected by the Developer within these architecture boundaries and documented before implementation locks them in.
+- The client stack baseline is adopted from PM's upstream recommendation as described in D11. Backend runtime/framework and supporting packages remain Developer implementation choices where not selected upstream (the current implementation uses Node.js 24/Fastify). Hosting remains open and requires later review.
 
 These questions are tracked in the architecture open-decision register and the relevant tasks. If investigation shows that an answer changes an owner-approved product policy or this architecture's boundaries, stop and return the issue to the Product Owner rather than silently changing the contract.
