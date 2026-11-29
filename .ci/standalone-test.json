@@ -1,9 +1,9 @@
 {
-  "id": "CI-013",
-  "purpose": "verification",
-  "question": "When session rotation returns HTTP 401, does the Android client treat the credential as definitively revoked, clear the stored credential, and avoid persisting a replacement?",
+  "id": "CI-014",
+  "purpose": "diagnostic",
+  "question": "If the server rotates a session successfully but local secure persistence fails, does the Android client attempt compensating server-side revocation and clear local storage?",
   "package": "@zerodeck/android",
   "file": "test/session-client.test.ts",
-  "testName": "clears a definitively revoked local credential when the server rejects it",
-  "expectedObservation": "A 401 produces SessionRotationError reason unauthenticated; the existing local credential is cleared exactly once and no replacement token is written."
+  "testName": "revokes the new server credential if secure persistence fails",
+  "expectedObservation": "After the rotation endpoint returns a replacement credential, secure storage write fails; the client sends DELETE to /v1/sessions/current using the new bearer credential, clears local storage, and rejects with reason secure_storage."
 }
