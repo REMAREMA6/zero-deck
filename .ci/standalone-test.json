@@ -1,9 +1,9 @@
 {
-  "id": "CI-012",
+  "id": "CI-013",
   "purpose": "verification",
-  "question": "When the Android client receives a successful session rotation response, does it persist the replacement credential securely, send the old credential to the correct rotation endpoint, and return metadata without exposing the replacement token?",
+  "question": "When session rotation returns HTTP 401, does the Android client treat the credential as definitively revoked, clear the stored credential, and avoid persisting a replacement?",
   "package": "@zerodeck/android",
   "file": "test/session-client.test.ts",
-  "testName": "stores the replacement token in secure storage and returns only session metadata",
-  "expectedObservation": "A POST is sent to /v1/sessions/current/rotate with the old bearer token; the replacement token is written to secure storage; the returned object contains accountId, sessionId and absoluteExpiresAt but not sessionToken; local credential clearing does not occur."
+  "testName": "clears a definitively revoked local credential when the server rejects it",
+  "expectedObservation": "A 401 produces SessionRotationError reason unauthenticated; the existing local credential is cleared exactly once and no replacement token is written."
 }
