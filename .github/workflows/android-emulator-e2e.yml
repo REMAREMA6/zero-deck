@@ -120,9 +120,9 @@ jobs:
             echo "=== CPU virtualization flags ==="
             grep -m1 -Eo 'vmx|svm' /proc/cpuinfo
             echo "=== Android emulator ==="
-            emulator -version
+            "$ANDROID_HOME/emulator/emulator" -version
             echo "=== ADB ==="
-            adb version
+            "$ANDROID_HOME/platform-tools/adb" version
           } 2>&1 | tee apps/android/e2e/artifacts/emulator-runner-preflight.log
 
       - name: Boot Android emulator and exercise native app/screens
@@ -131,6 +131,10 @@ jobs:
           # GitHub-hosted Linux VMs may not expose nested KVM. The emulator itself
           # documents this opt-in to its TCG software CPU fallback when -accel off.
           ANDROID_I_WANT_MY_TCG: 'yes'
+          # TCG-backed hosted emulators are much slower than hardware-accelerated devices.
+          # Maestro's Android driver defaults to a short startup window; allow cold install/dexopt.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '240000'
+          MAESTRO_CLI_LOG_PATTERN_CONSOLE: '%d{HH:mm:ss.SSS} [%5level] %logger.%method: %msg%n'
         with:
           api-level: 35
           target: google_apis
