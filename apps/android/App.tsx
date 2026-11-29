@@ -211,7 +211,9 @@ export default function App() {
         return;
       }
       if (!profileResponse.ok) {
-        setError('The new session could not be verified because the account service is unavailable.');
+        setError(
+          'The new session could not be verified because the account service is unavailable.',
+        );
         return;
       }
 
@@ -241,10 +243,7 @@ export default function App() {
       if (profile) setProfile({ ...profile, sessionId: rotated.sessionId });
       setNotice('Session credential rotated. The previous credential can no longer be used.');
     } catch (rotationError) {
-      if (
-        rotationError instanceof SessionRotationError &&
-        rotationError.reason !== 'unavailable'
-      ) {
+      if (rotationError instanceof SessionRotationError && rotationError.reason !== 'unavailable') {
         setProfile(null);
         setScreen('home');
       }

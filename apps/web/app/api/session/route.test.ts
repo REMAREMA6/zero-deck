@@ -16,7 +16,9 @@ describe('Web stale-session boundary', () => {
       vi.fn(async (_url: URL, init: RequestInit) => {
         expect(new Headers(init.headers).get('authorization')).toBe('Bearer revoked-token');
         return new Response(
-          JSON.stringify({ error: { code: 'UNAUTHENTICATED', message: 'Authentication is required.' } }),
+          JSON.stringify({
+            error: { code: 'UNAUTHENTICATED', message: 'Authentication is required.' },
+          }),
           { status: 401, headers: { 'content-type': 'application/json' } },
         );
       }),
@@ -54,16 +56,17 @@ describe('Web stale-session boundary', () => {
     vi.stubEnv('API_INTERNAL_URL', 'https://api.example.test');
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        new Response(
-          JSON.stringify({
-            accountId: 'account-1',
-            sessionId: 'session-1',
-            email: 'person@example.test',
-            emailVerified: true,
-          }),
-          { status: 200, headers: { 'content-type': 'application/json' } },
-        ),
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              accountId: 'account-1',
+              sessionId: 'session-1',
+              email: 'person@example.test',
+              emailVerified: true,
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } },
+          ),
       ),
     );
 

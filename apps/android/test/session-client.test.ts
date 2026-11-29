@@ -176,7 +176,9 @@ describe('Android session rotation client', () => {
         'https://api.example.test',
         'possibly-valid-token',
         storage,
-        vi.fn(async () => new Response(JSON.stringify({ accountId: 'account-1' }), { status: 200 })),
+        vi.fn(
+          async () => new Response(JSON.stringify({ accountId: 'account-1' }), { status: 200 }),
+        ),
       ),
     ).rejects.toMatchObject({ reason: 'invalid_response' });
 
@@ -223,5 +225,4 @@ describe('Android session rotation client', () => {
     expect(values.get('session')).toBe('possibly-valid-token');
     expect(storage.clear).not.toHaveBeenCalled();
   });
-
 });

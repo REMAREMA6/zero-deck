@@ -16,13 +16,14 @@ afterEach(() => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        new Response(
-          JSON.stringify({
-            error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' },
-          }),
-          { status: 401, headers: { 'content-type': 'application/json' } },
-        ),
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              error: { code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect.' },
+            }),
+            { status: 401, headers: { 'content-type': 'application/json' } },
+          ),
       ),
     );
 
@@ -42,7 +43,6 @@ afterEach(() => {
     expect(JSON.stringify(body)).not.toContain('wrong-password');
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
-
 });
 
 describe('Web session cookie boundary', () => {

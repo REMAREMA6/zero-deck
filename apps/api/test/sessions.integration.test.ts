@@ -385,5 +385,4 @@ describe('shared account sessions with PostgreSQL', () => {
       await failingApp.close();
     }
   });
-
 });
