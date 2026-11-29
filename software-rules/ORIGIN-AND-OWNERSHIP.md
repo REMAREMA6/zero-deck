@@ -4,15 +4,22 @@
 **Decision:** [ZD-WF-DEC-2026-11-29-01](../developer-workspace/decisions/2026-11-29-software-rules-provenance-and-agent-ownership.md)  
 **Purpose:** Make the creator, target, evidence type, source and intended use of every existing rule group explicit.
 
-## 1. The three things this directory must never conflate
+## 1. Two rule families; evidence class is a separate dimension
 
-1. **Reference-software behaviour:** what another, named software actually does, as supported by source inspection or runtime evidence.
-2. **Product Manager inference/planning:** what the Product Manager Agent researched, inferred, proposed or planned that ZeroDeck should do.
-3. **ZeroDeck implementation behaviour:** what the actual ZeroDeck application does, captured from its own runtime or source code after implementation.
+Use the Product Owner's explicit names from [ZD-WF-DEC-2026-11-29-05](../developer-workspace/decisions/2026-11-29-software-rules-classification-names.md):
 
-The first two are inputs used to build ZeroDeck. They are not rules of the ZeroDeck implementation. The third category is the one that describes ZeroDeck itself.
+1. **Reference Software Rules (RSR):** rules extracted from identified external/reference software, including open-source projects, and used as reference inputs when understanding, designing and building ZeroDeck. They describe the named reference target, not ZeroDeck.
+2. **ZeroDeck Product Software Rules (ZPSR):** rules describing ZeroDeck itself. These include intended/declared product rules (PM proposals, requirements, Owner decisions/contracts, with authority and maturity preserved) and implemented product rules (supported by ZeroDeck's own source code or runtime evidence).
 
-## 2. Reverse Engineering Agent — source-code rule groups
+The existing **Runtime** and **Source Code** classifications are evidence/capture classes, not rule families:
+- Runtime = observed by executing the named target.
+- Source Code = extracted by inspecting the named target's source.
+- Either class can apply to RSR or ZPSR, provided the named target is explicit.
+- Official documentation-derived constraints, PM proposals and Owner declarations retain their own origin labels; do not mislabel them as Runtime or Source Code.
+
+A rule discovered in reference software remains RSR even if ZeroDeck later adopts the idea. Record the adopted ZeroDeck product rule separately as ZPSR with its own authority, rationale and status. Intended/declared ZPSR is not proof of implemented behaviour.
+
+## 2. Reference Software Rules (RSR) — Reverse Engineering Agent source-code rule groups
 
 These records are extracted from inspected source code. Their target is the named reference project, not ZeroDeck.
 
@@ -27,7 +34,7 @@ These records are extracted from inspected source code. Their target is the name
 
 **Count:** 42 source-code-derived rule records are explicitly identified above (31 Hypatia/HypatiaDatabases and 11 UI source rules).
 
-## 3. Reverse Engineering Agent — reference runtime/build/test evidence
+## 3. Reference Software Rules (RSR) — reference runtime/build/test evidence
 
 These records report executions or test/build outcomes from reference projects. They are runtime evidence about those reference projects; they are not ZeroDeck runtime observations.
 
@@ -39,7 +46,7 @@ These records report executions or test/build outcomes from reference projects. 
 
 The authoritative details, run identifiers, workflow commits, test counts, skipped paths and limitations remain in the Phase 7 reports. Do not summarize a successful upstream build/test as proof of detection efficacy or ZeroDeck conformance.
 
-## 4. Reverse Engineering Agent — documentation-derived constraints
+## 4. Reference documentation-derived constraints (separate evidence origin)
 
 These are not source-code rules and not runtime observations. They are constraints/contracts extracted from official documentation.
 
@@ -51,7 +58,7 @@ These are not source-code rules and not runtime observations. They are constrain
 
 These records constrain or inform possible designs. They do not establish which platform/provider ZeroDeck has selected or what ZeroDeck currently implements. **Count:** 28 documentation-derived rule records are explicitly identified here (16 Android storage/SAF/Keystore constraints and 12 Web Risk API contract rules).
 
-## 5. Product Manager Agent — inferred/planned product material
+## 5. ZeroDeck Product Software Rules (ZPSR) — Product Manager intended/declared material
 
 The following 27 statements were produced as Product Manager Agent product material. They are product research, synthesis, inference and workflow planning, not rules extracted from a software runtime or software source code.
 
@@ -63,7 +70,7 @@ The following 27 statements were produced as Product Manager Agent product mater
 
 Preserve the maturity/status of every statement. Some entries are explicitly proposed, planned, open, or unresolved. The presence of a rule ID does not mean the Product Owner approved it. The source is product material, not software evidence. This register does not add any source beyond the one already specified in the original file.
 
-## 6. Product Owner — explicit decisions
+## 6. ZeroDeck Product Software Rules (ZPSR) — Product Owner declared product decisions
 
 These are owner decisions, not rules extracted by either agent.
 
@@ -74,7 +81,7 @@ These are owner decisions, not rules extracted by either agent.
 
 These owner rules are intentionally separate from the Product Manager Agent's 27 product-material statements and from reference-software evidence.
 
-## 7. ZeroDeck's own rules — future capture after implementation
+## 7. ZeroDeck Product Software Rules (ZPSR) — implemented product rules / future capture
 
 The following categories are reserved for evidence about the actual `REMAREMA6/zero-deck` product:
 
@@ -83,7 +90,7 @@ The following categories are reserved for evidence about the actual `REMAREMA6/z
 | ZeroDeck Runtime Rules | Reverse Engineering Agent | Actual ZeroDeck build/version, environment, scenario, execution, observation and supporting evidence. | No ZeroDeck runtime rules captured in the current machine capture. |
 | ZeroDeck Source Code Rules | Reverse Engineering Agent | ZeroDeck repository revision, source file, code location and supporting evidence. | No ZeroDeck source rules captured in the current machine capture. |
 
-These categories must not be populated with Hypatia, HypatiaDatabases, ClamAV, the UI reference fork, platform/provider documentation, or Product Manager inference. After implementation, the Reverse Engineering Agent can inspect ZeroDeck itself and create these records with first-party provenance.
+These implemented-product categories must not be populated with Hypatia, HypatiaDatabases, ClamAV, the UI reference fork or platform/provider documentation. PM proposals and Owner declarations belong to the intended/declared ZPSR group above, not to implemented rules. After implementation, the Reverse Engineering Agent can inspect ZeroDeck itself and create Runtime or Source Code ZPSR records with first-party provenance.
 
 ## 8. Machine-readable capture boundary
 
