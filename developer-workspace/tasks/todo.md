@@ -419,7 +419,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### C5. Engine and threat-intelligence evidence and rule extraction (Architect outcome 4.3)
 
-**Status: Partial — evidence-led comparison recorded in [MVP-01 engine and threat-intelligence evaluation](../reports/mvp-01-engine-threat-intelligence-evaluation.md). No production engine/source is selected or enabled.**
+**Status: Partial — reference-derived capability/rule extraction and current official documentation verification are recorded in [MVP-01 engine and threat-intelligence evaluation](../reports/mvp-01-engine-threat-intelligence-evaluation.md). Empirical detection/resource benchmarks and owner/security/legal decisions remain outstanding. No production engine/source is selected or enabled.**
 
 **Description:** Extract and document the detection, file-processing, signature-database, threat-data, update-trust, privacy, failure and platform capabilities needed to reproduce MVP-01. Use existing software and platform references as evidence, not presumed ZeroDeck dependencies. Evaluate detection quality, licensing/redistribution, update trust, privacy, Web/Android support, resource use and cost only to understand the evidence and open decisions. Preserve the owner-approved local-by-default boundary; no production selection without explicit owner approval.
 
@@ -431,6 +431,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 - [x] Record that all investigated products are evidence references only; no third-party dependency or provider is recommended or selected.
 - [x] Define empirical detection, platform/resource, update-trust and cost evaluation protocols.
 - [x] Keep fake engine test-only; do not add a real engine, feed, provider, cloud path or sample upload.
+- [x] Recheck current official ClamAV, YARA-X, MalwareBazaar, ThreatFox and VirusTotal documentation; record current licensing/platform/update/API constraints and YARA-X truncation/timeout/block-scanning limits without calling a live provider API.
 
 **Outstanding**
 - [ ] Obtain owner/security approval for an isolated lab and lawful labelled benign/malicious corpus; run held-out detection-quality evaluation and independent result review.
@@ -438,7 +439,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 - [ ] Complete qualified license/redistribution review and obtain commercial terms/quotes where needed.
 - [ ] Obtain explicit owner approval of the engine, rule/signature sources, update trust policy, detection criteria and any external hash/IOC disclosure before production selection.
 
-**Verification:** The report records reference-derived capability/rule families with exact Phase 4/7 evidence IDs, source provenance, ZeroDeck-specific open decisions and evaluation limitations. Product/vendor comparisons are contextual evidence only, not dependency recommendations. Existing Phase 7 upstream CI observations are labelled as reference-project evidence, not ZeroDeck detection results. No malware was executed and no sample/API call was made.  
+**Verification:** The report records reference-derived capability/rule families with exact Phase 4/7 evidence IDs, source provenance, ZeroDeck-specific open decisions and evaluation limitations. Current official source checks are recorded as EV-43-16..20. Product/vendor comparisons are contextual evidence only, not dependency recommendations. Existing Phase 7 upstream CI observations are labelled as reference-project evidence, not ZeroDeck detection results. No malware was executed, no sample was uploaded, and no live provider/feed API or external hash/IOC query was made.  
 **Dependencies:** 4.2 engine port; owner/security approval for lab, corpus, platform matrix and release policy.  
 **Estimated scope:** Large; split empirical detection, platform/resource and supply-chain/license reviews after approvals.
 
