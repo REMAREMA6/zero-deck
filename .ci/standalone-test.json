@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-008",
+  "branch": "ci/standalone/round-002c/web-account-navigation",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "When the user opens Account and returns to the security workspace, what navigation events, route changes and rendered states occur?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "account and authentication navigation remain reachable",
+  "expectedObservation": "Account navigation reaches /account, the return action reaches the security workspace, and event/route/DOM/visibility evidence is retained."
+}
