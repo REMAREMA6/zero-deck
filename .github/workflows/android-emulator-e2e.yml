@@ -63,6 +63,21 @@ jobs:
       - name: Verify preserved owner-supplied interface source
         run: node scripts/verify-reference-interface.mjs
 
+      - name: Configure Gradle to use the installed Java toolchain
+        run: |
+          set -euo pipefail
+          settings_file="$(find node_modules/.pnpm -path '*/node_modules/@react-native/gradle-plugin/settings.gradle.kts' -print -quit)"
+          test -n "$settings_file"
+          grep -n 'foojay-resolver-convention' "$settings_file"
+          # The runner already has the pinned JDK 17; this plugin is only needed to auto-download another JDK.
+          sed -i '/foojay-resolver-convention/d' "$settings_file"
+          mkdir -p "$HOME/.gradle"
+          printf 'org.gradle.java.installations.auto-download=false\n' >> "$HOME/.gradle/gradle.properties"
+          if grep -q 'foojay-resolver-convention' "$settings_file"; then
+            echo 'Foojay auto-download plugin was not removed from the included build.' >&2
+            exit 1
+          fi
+
       - name: Prebuild and compile the standalone production Android APK
         run: |
           pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
