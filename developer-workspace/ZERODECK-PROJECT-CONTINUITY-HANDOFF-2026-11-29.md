@@ -1,0 +1,308 @@
+# ZeroDeck — Project Continuity & New-Chat Handoff
+
+**Snapshot date:** 2026-11-29  
+**Repository:** https://github.com/REMAREMA6/zero-deck  
+**Default working branch:** `main`  
+**Purpose:** Give a fresh ChatGPT session enough project-specific context to resume responsibly without depending on the previous chat.  
+**Status:** Living handoff snapshot. The GitHub repository and its current records remain authoritative; re-check them before acting.
+
+> **Important:** This is not a replacement for the project tracker, architecture, decisions, Software Rules, or test evidence. It is a map of those sources, a summary of durable context, and a precise handoff of the work that was active when this snapshot was written.
+
+---
+
+## 1. Start here — mandatory first-session procedure
+
+Do not start coding, changing architecture, launching tests, or proposing product decisions immediately after reading this handoff.
+
+1. Confirm the repository is `REMAREMA6/zero-deck`, inspect the current `main` revision, and check for new commits/changes since this snapshot.
+2. Read, in order:
+   - [`README.md`](../README.md)
+   - [`RULES.md`](../RULES.md)
+   - [`PLAN.md`](../PLAN.md)
+   - [`TRACKER.md`](../TRACKER.md) — historical Reverse Engineering (RE) assignment tracker, not the Developer's day-to-day tracker.
+   - [`developer-workspace/README.md`](README.md)
+   - [`developer-workspace/tasks/implementation-tracker.md`](tasks/implementation-tracker.md) — Developer's implementation and verification status.
+   - [`developer-workspace/tasks/todo.md`](tasks/todo.md) — detailed Developer checklist.
+   - [`developer-workspace/plans/core-product.md`](plans/core-product.md) — Developer execution plan.
+   - [`openspec/tasks-registry.md`](../openspec/tasks-registry.md)
+   - [`openspec/changes/core-product-architecture/proposal.md`](../openspec/changes/core-product-architecture/proposal.md), [`design.md`](../openspec/changes/core-product-architecture/design.md), and [`tasks.md`](../openspec/changes/core-product-architecture/tasks.md).
+3. Read the **complete current** `software-rules/` collection as required by Owner decision `ZD-WF-DEC-2026-11-29-04`. At minimum, begin with [`software-rules/README.md`](../software-rules/README.md), [`ORIGIN-AND-OWNERSHIP.md`](../software-rules/ORIGIN-AND-OWNERSHIP.md), [`SCOPE.md`](../software-rules/SCOPE.md), [`SCENARIOS.md`](../software-rules/SCENARIOS.md), [`OWNER-RULES.md`](../software-rules/OWNER-RULES.md), [`PRODUCT-MATERIAL-RULES.md`](../software-rules/PRODUCT-MATERIAL-RULES.md), [`FACET-MAP.md`](../software-rules/FACET-MAP.md), [`PAYLOAD-MAPPING.md`](../software-rules/PAYLOAD-MAPPING.md), [`PROPERTY-INVENTORY.md`](../software-rules/PROPERTY-INVENTORY.md), [`EVIDENCE.md`](../software-rules/EVIDENCE.md), [`OPEN-PROPERTIES.md`](../software-rules/OPEN-PROPERTIES.md), [`RULE-TRACEABILITY.md`](../software-rules/RULE-TRACEABILITY.md), and `capture.json`. Follow links to relevant underlying evidence and decisions; this list is not permission to skip the rest of the collection.
+4. Read the predecessor workspaces and deliverables relevant to the task: `re/zerodek-product-re/`, `product-management/`, `developer-workspace/`, and the current OpenSpec architecture. Do not rely on this summary instead of reading the relevant original artifacts.
+5. Inspect current source code, test files, workflows, decision records, and existing evidence for the task. Verify what is implemented and what actually passed; do not infer from checkboxes alone.
+6. Update the Developer-owned tracker and task breakdown when work starts, changes status, becomes blocked, or completes. Do not use the RE tracker as a substitute.
+
+If this handoff conflicts with newer repository evidence, the repository must be reconciled and the discrepancy recorded. Never silently choose whichever version is more convenient.
+
+## 2. What ZeroDeck is
+
+ZeroDeck is a startup/product direction for **ethical-hacking and penetration-testing tools**. It is not defined solely as an Android antivirus/security scanner. The available scanner-oriented materials represent one deliberately bounded first product slice within the broader startup direction.
+
+There are two repositories with different purposes:
+
+- **`REMAREMA6/zero-deck`** — the working product repository, application code, packages, CI, OpenSpec architecture, agent workspaces, decisions, project records and ZeroDeck-specific Software Rules capture.
+- **`lordwhitefire/Zerodek`** — the Owner's original repository containing the existing screen/UI source and product reference material. It is an owner-supplied starting interface/design asset, not an unrelated interface to recreate. The preserved source snapshot and exact blob verification are recorded under `developer-workspace/reference-interface/`.
+
+The project is already in first-party implementation. Do not repeat the old assumption that the application surface is empty. The existing interface must be reused and connected to real state/services; demo behaviour must not be mistaken for working product functionality.
+
+## 3. Product scope — owner-approved decisions
+
+### First MVP: exactly three capabilities
+
+Decision **`ZD-SCOPE-001`**, recorded in [`re/zerodek-product-re/2026-11-27/MVP-SCOPE-DECISION.md`](../re/zerodek-product-re/2026-11-27/MVP-SCOPE-DECISION.md):
+
+1. **MVP-01 — Manual file security analysis:** user selects a file and requests a manual security scan; the product returns a bounded result.
+2. **MVP-02 — Quarantine and file disposition:** handle confirmed threats and the associated review, restore and deletion workflows defined by approved requirements.
+3. **MVP-03 — Website and link checking:** user submits a website URL/link for a bounded security/reputation check.
+
+The MVP is intentionally limited to these three capabilities. The broader ZeroDeck product direction remains open for future product discovery.
+
+### MVP-03 has two independent gates
+
+Owner decision **`ZD-DEC-2026-11-27-02`**, [`PRO-GATED-LINK-CHECK-DECISION.md`](../re/zerodek-product-re/2026-11-27/PRO-GATED-LINK-CHECK-DECISION.md):
+
+- The account must have active **Pro entitlement**.
+- The Owner-controlled feature activation switch must be enabled.
+
+Both must be positively established. Missing, stale, unknown, unavailable or false gate state denies the operation. Do not call a provider if either gate is not satisfied. Pro does not mean unlimited usage. Provider choice, quotas, spend ceiling and activation timing remain separately gated/open.
+
+### Explicit exclusions and deferred work
+
+- IP address tracking/investigation is future candidate **CAP-13**, explicitly excluded from the MVP. Its meaning is not yet defined. Do not reinterpret it as IP scanning, geolocation, attribution or network discovery.
+- Standalone scan history, user/admin management portal, threat-indicator administration, help CMS, service-health/audit dashboard, automatic/background protection, browser extension, device privacy audit and other unapproved capabilities are not independent MVP features.
+- Cross-cutting requirements such as permissions, privacy, security, failure handling and performance still apply where relevant to the three MVP capabilities.
+- Do not promote screens/features into scope merely because they exist in the reference UI.
+
+## 4. Architecture baseline and engineering constraints
+
+The current architecture is in [`openspec/changes/core-product-architecture/`](../openspec/changes/core-product-architecture/). The design describes a **modular-monolith backend**, two platform clients and explicit local capability adapters.
+
+### Baseline
+
+- **Android:** Expo + React Native + TypeScript; native Android modules only where platform capabilities require them and have been validated.
+- **Web:** separate React/Next.js + TypeScript client. Do not assume browser and Android capabilities are identical.
+- **Shared packages:** TypeScript domain types, API contracts, validation and platform-independent business rules where useful. Do not force platform-specific UI/file access/storage into a false common abstraction.
+- **Backend:** first-party trusted backend and first-party authentication. Current implementation uses Node.js 24 and Fastify; these are Developer implementation choices, not Product Owner framework decisions.
+- **Database:** PostgreSQL for the initial core build and real PostgreSQL-backed CI integration tests. SQLite-only or mocks alone do not prove PostgreSQL behaviour.
+- **Managed database:** Neon is the preferred later managed PostgreSQL direction, not a core-build dependency.
+- **Hosted deployment/integrations:** Vercel, Neon, live email, billing, malware feeds and production URL reputation provider remain deferred until core exit evidence and separate Owner authorization.
+- **External boundaries:** use deterministic fake/test adapters during core development. Do not call production providers or use live credentials without the relevant approval.
+
+### Core product invariants
+
+- One ZeroDeck account identity across Web and Android; backend owns account/session/authorization/entitlement/activation truth.
+- Clients do not authorize protected operations using cached or client-supplied flags.
+- File analysis is user-initiated and local-first. File bytes are not uploaded to backend/provider in MVP-01.
+- Analysis outcomes remain distinct: confirmed threat, suspicious, no known threat found, and inconclusive/could not decide. A no-known-threat result is not a safety guarantee. Unsupported/unreadable/failed input must not become “clean.”
+- Quarantine is device-local and platform-specific. No cloud file/quarantine storage by default. Explicit user confirmation is required; verified copy before any separate source-removal choice; never delete original automatically. No invented crypto, retention or secure-erasure claims.
+- URL checking is a backend-controlled provider boundary. Client accepts HTTP/HTTPS only; explicit disclosure/consent is required before sending URL-related data. Do not fetch/crawl the submitted destination or follow arbitrary redirects. Enforce Pro and Owner activation independently, fail closed, and revalidate at dispatch.
+- No custom cryptography. Use established libraries/platform mechanisms; do not invent algorithms, thresholds, retention periods, quotas, provider selection, SLOs or spend limits.
+- The initial architecture is a modular monolith, not microservices. Do not add queues/distributed infrastructure without an accepted requirement or measured need.
+
+Read the full design for details, alternatives, open decisions and acceptance boundaries. This summary is not an implementation specification.
+
+## 5. Existing UI — preserve and integrate, do not redesign
+
+The Owner clarified that `lordwhitefire/Zerodek` is the Owner's own original repository and existing UI asset. Use the preserved source under `developer-workspace/reference-interface/` as the starting point.
+
+- Reuse the original screens/components and preserve visual hierarchy, layout, styles, assets and interaction patterns wherever compatible with the approved MVP.
+- Adapt navigation, platform bridges and callbacks only as needed.
+- Replace placeholder/sample data, fake progress and demo actions with real domain/service state or truthful unavailable/unsupported states.
+- Do not claim that a screen's demo interaction proves file scanning, quarantine, URL provider lookup or persistence works.
+- SCR-02–SCR-09 are the MVP screen integration target: Dashboard, File Selection, Scan Progress, File Result, Website/Link Input, Link Result, Quarantine List and Quarantine Details. SCR-01 Welcome is an optional entry reference unless separately approved. Do not promote screens beyond the MVP solely because they exist.
+
+Outcome 2.7 tracks this integration. Its status must be reconciled from the current Developer tracker, report and CI evidence; do not rely on an older status in one document.
+
+## 6. Software Rules — mandatory shared context and taxonomy
+
+Owner decisions **`ZD-WF-DEC-2026-11-29-01`**, **`-03`**, **`-04`** and **`-05`** govern provenance, inheritance and role handoffs. See `developer-workspace/decisions/`.
+
+Every role — Reverse Engineering, Product Management, OpenSpec Architect and Developer — must consult the **complete current `software-rules/` collection**, regardless of authorship. These records are mandatory context for consideration, not immutable law. If a rule appears wrong, stale, unsuitable or conflicting, cite the evidence, impact and alternatives and raise it for Product Owner discussion. No silent bypass or unilateral override.
+
+### Two rule families — which software the rule describes
+
+- **RSR — Reference Software Rules:** rules about a named external/reference project (for example Hypatia, HypatiaDatabases, ClamAV or the pinned UI source). They do not automatically become ZeroDeck requirements.
+- **ZPSR — ZeroDeck Product Software Rules:** rules about ZeroDeck. Distinguish intended/declared product material (PM proposals, requirements and Owner decisions, each with authority/maturity) from implemented product rules supported by ZeroDeck's own source or runtime evidence.
+
+### Evidence/origin class — how the statement is supported
+
+Runtime and Source Code are separate evidence/capture classes, not the two rule families. Either can apply to RSR or ZPSR when the target is explicit. Official documentation-derived constraints, PM inference/proposals and Owner decisions retain their own origin labels. Never relabel reference behaviour or PM proposal as implemented ZeroDeck behaviour.
+
+The current machine capture is explicitly incomplete and not replication-sufficient. Its current counts in `software-rules/README.md` are 7 scenarios, 0 executions, 0 observations, 0 ZeroDeck runtime rules, 0 ZeroDeck source rules, 3 declared contracts, 14 evidence records and 15 facet coverage records. Do not “fill” empty first-party collections using reference evidence.
+
+## 7. Roles, authority and handoffs
+
+The agent names are **sequential operating roles**, not necessarily separate models or people.
+
+- **Product Owner:** owns product scope/policy and explicit Owner decisions. Only the Owner can approve changes to Owner-level policy and separately gated operations.
+- **Reverse Engineering:** records what approved reference sources/runtime/docs support; preserves target and provenance. The outgoing RE assignment and its planned Phases 0–7 are closed. No Phase 8 exists.
+- **Product Management:** produces product research, reasoning, proposals, contracts and recommendations. Preserve proposed/provisional/approved status; do not promote proposals automatically.
+- **OpenSpec Architect:** owns architecture, decision log, open decisions, outcome-level plans and acceptance criteria. Must reconcile intended architecture with actual Developer implementation and verified evidence before Developer resumes implementation under the updated architecture.
+- **Developer:** owns source implementation, engineering choices within inherited constraints, detailed task breakdown, tests, CI evidence and its own tracker. After Architect handoff, select one eligible outcome/task, implement and verify **exactly one Developer task per execution cycle**, update evidence/tracker, then stop and report before starting another.
+
+The Architect does not own detailed coding task decomposition. The Developer does not silently change architecture or Owner policy. Hosted integration work is a later stage and must not begin until core exit evidence and separate Owner authorization.
+
+## 8. Repository map — where the truth lives
+
+| Path | Purpose / authority |
+|---|---|
+| `README.md` | Repository entry point and navigation |
+| `RULES.md` | Standing workspace, deliverable, Software Rules and agent governance |
+| `PLAN.md` | Original seven-phase RE engagement plan; all phases 0–7 are closed. Not the Developer's active implementation queue. |
+| `TRACKER.md` | RE assignment tracker/closeout; do not use as the Developer's detailed tracker. |
+| `CONTRIBUTING.md` | Repository contribution and resumption process |
+| `software-rules/` | ZeroDeck-specific Software Rules capture, open properties, provenance, scenarios, property map and traceability |
+| `re/zerodek-product-re/` | RE scope, evidence, source analysis, runtime/build reports and RE closeout |
+| `product-management/` | PM research, product contracts, platform/integration recommendations, reasoning and handoff |
+| `openspec/changes/core-product-architecture/` | Architect-owned core architecture and 53 outcome-level plan |
+| `openspec/tasks-registry.md` | Index of OpenSpec workstreams and next eligible outcome |
+| `developer-workspace/decisions/` | Cross-agent workflow, inheritance, provenance and ownership decisions |
+| `developer-workspace/reference-interface/` | Preserved Owner-supplied UI source snapshot and integrity evidence |
+| `developer-workspace/plans/` | Developer execution plan/decomposition |
+| `developer-workspace/tasks/` | Developer implementation tracker and detailed todo list |
+| `developer-workspace/notes/` | Developer technical decisions, repository baseline and task notes |
+| `developer-workspace/reports/` | Developer reconciliation, implementation and verification reports |
+| `.github/workflows/` | Core CI, Android emulator E2E, prior-art workflows and standalone test workflow |
+| `apps/`, `packages/` | Actual ZeroDeck application and shared package source; do not confuse with agent workspaces |
+
+Workspace ownership matters: keep RE evidence in `re/`, PM reasoning in `product-management/`, Developer evidence in `developer-workspace/`, Architect outcome plans in `openspec/`, and product source in `apps/`/`packages/`. Cross-reference other workspaces; do not copy records across them unnecessarily.
+
+## 9. Current implementation position (snapshot; verify live)
+
+The Architect's core architecture is recorded in `openspec/changes/core-product-architecture/`; the registry says the Architect reconciliation was updated on 2026-11-29 and **Product Owner review remains pending**. The registry identifies outcome **2.7 (existing UI integration)** as the next eligible Developer outcome, but the detailed documents have status discrepancies (see §11).
+
+The Developer implementation tracker reports substantial first-party work already exists:
+
+- pnpm monorepo with `apps/web`, `apps/android`, `apps/api`, and shared `packages` for contracts/domain/UI screens.
+- Node 24 / Fastify API, PostgreSQL migrations and real PostgreSQL integration tests.
+- Shared identity, email/password registration, password protection, recovery, sessions, revocation, fresh authentication, authoritative permissions/entitlements/activation, account deletion and cross-client security handling.
+- Local file-selection/access adapters and analysis orchestration with a deterministic fake engine; no production scanning engine is selected.
+- URL-check fake-provider/gate work; no production URL provider is selected or activated.
+- Existing owner-supplied SCR-02–SCR-09 screen integration is reported in progress, with Android emulator verification a key gate.
+
+Do not treat these as independently verified claims merely because they are summarized here. Inspect implementation, reports and the exact CI runs linked in the current Developer tracker. Production deployment/runtime and external provider integration are not claimed.
+
+The Developer tracker currently records 53 Architect outcomes across Done/Partial/Blocked/Not Started, but it contains an internal count inconsistency: its summary table says 17 Done while its enumerated list and adjacent note identify 16 Done. The Architect design and tasks registry use 16 Done. Reconcile this explicitly; do not silently choose a count.
+
+## 10. Active work at handoff — Round 001 independent CI probes
+
+### Purpose and execution model
+
+A runtime test strategy and inventory were added on 2026-11-29. Testing has two purposes:
+
+- **Investigative/diagnostic/boundary probes:** interrogate runtime behaviour and reduce uncertainty. An unexpected observation may be the intended discovery; do not automatically “fix” it.
+- **Verification/regression tests:** check already-defined expected behaviour and confirm a correction remains fixed.
+
+Test scope (unit/integration/E2E) is independent of purpose. Each independently identified test case/probe must have its **own GitHub Actions workflow run**, not a matrix or one suite with multiple jobs. Runs are launched in batches of up to ten. Review a whole batch before launching the next.
+
+### Round 001 — ten independent runs created
+
+Standalone workflow: [`.github/workflows/standalone-test.yml`](../.github/workflows/standalone-test.yml). Runner commit: `61c13e72a41b47f5c9ac382519fc764a5ed3ff7e`. Each run has its own branch, manifest, commit, workflow run, one-test Vitest selector and evidence artifact. The workflow asserts that Vitest reports exactly one test case. First batch is restricted to `@zerodeck/android`.
+
+| CI | Purpose | Probe | Branch suffix | GitHub Actions run |
+|---|---|---|---|---|
+| 001 | Diagnostic | Picker cancellation returns no selection | `ci-001-picker-cancelled` | [46292062926](https://github.com/REMAREMA6/zero-deck/actions/runs/46292062926) |
+| 002 | Investigative | Selection reads metadata only until explicit `readBytes()` | `ci-002-metadata-before-read` | [46292066104](https://github.com/REMAREMA6/zero-deck/actions/runs/46292066104) |
+| 003 | Boundary investigation | Android document read does not invoke network fetch | `ci-003-local-no-network` | [46292069420](https://github.com/REMAREMA6/zero-deck/actions/runs/46292069420) |
+| 004 | Diagnostic | Missing/revoked document handle rejected before read | `ci-004-missing-handle` | [46292072954](https://github.com/REMAREMA6/zero-deck/actions/runs/46292072954) |
+| 005 | Diagnostic | Permission revoked after selection is reported unavailable | `ci-005-permission-revoked` | [46292075577](https://github.com/REMAREMA6/zero-deck/actions/runs/46292075577) |
+| 006 | Diagnostic | Provider read error normalized without leaking provider detail | `ci-006-read-error-sanitized` | [46292079563](https://github.com/REMAREMA6/zero-deck/actions/runs/46292079563) |
+| 007 | Boundary investigation | File-size change after selection is detected | `ci-007-file-mutated` | [46292082511](https://github.com/REMAREMA6/zero-deck/actions/runs/46292082511) |
+| 008 | Verification | Secure session storage writes, reads and clears opaque credential | `ci-008-secure-store-cycle` | [46292085520](https://github.com/REMAREMA6/zero-deck/actions/runs/46292085520) |
+| 009 | Diagnostic | Secure storage unavailable fails closed | `ci-009-secure-store-unavailable` | [46292089290](https://github.com/REMAREMA6/zero-deck/actions/runs/46292089290) |
+| 010 | Diagnostic | Secure-store write failure propagates | `ci-010-secure-store-write-error` | [46292092826](https://github.com/REMAREMA6/zero-deck/actions/runs/46292092826) |
+
+At the last launch snapshot, nine runs were `in_progress` and one was `queued`. All ten independent workflow runs had been created. **This does not prove all ten were executing simultaneously.** GitHub's published Free-plan standard hosted runner concurrency limit is 20 jobs; ten is within that ceiling if other jobs do not consume the slots. Actual scheduling may queue jobs.
+
+### Critical wait instruction
+
+The Owner explicitly said: **do not wait for these runs to finish; the Owner will notify when Round 001 is complete.** Therefore, until the Owner says the round is complete:
+
+- Do not poll these runs or inspect final logs/artifacts.
+- Do not launch replacement runs.
+- Do not launch Round 002.
+- Do not repeatedly check status or use another workflow as a substitute.
+
+When the Owner says Round 001 is complete, inspect all ten workflow runs, job steps, logs and artifacts. For each test, report separately: CI execution status; actual observed system behaviour; interpretation; what the evidence establishes/does not establish; follow-up. Investigate unexpected observations and establish root cause before editing production code. Update the inventory and round record. Only then prepare the next batch; wait for explicit Owner direction before launching it if not already given.
+
+### Test inventory is not final
+
+[`RUNTIME-TEST-INVENTORY.md`](../re/zerodek-product-re/2026-11-29/RUNTIME-TEST-INVENTORY.md) records an initial scan:
+
+- 33 candidate test-related files: 30 source test/spec files, two Maestro flows and one Android E2E fixture (fixture is setup, not a test).
+- 140 source declarations; 132 Vitest declarations plus 14 Playwright instances = 146 initial framework-level instances.
+- One API authorization test contains a 5×5×5 matrix (125 combinations). Splitting those combinations would produce a provisional 270 cases, before reviewing other multi-scenario tests and Maestro decomposition.
+- **270 is not the final test count.** Test bodies still need purpose/question/observation classification and decomposition. Count actual independently meaningful cases, not files or declarations blindly.
+
+Round 001 execution record: [`ROUND-001-TEN-INDEPENDENT-CI-RUNS.md`](../re/zerodek-product-re/2026-11-29/ROUND-001-TEN-INDEPENDENT-CI-RUNS.md). Test strategy: [`RUNTIME-INVESTIGATIVE-AND-VERIFICATION-TEST-STRATEGY.md`](../re/zerodek-product-re/2026-11-29/RUNTIME-INVESTIGATIVE-AND-VERIFICATION-TEST-STRATEGY.md).
+
+## 11. Known discrepancies and unresolved gates — do not conceal
+
+1. **Developer outcome counts conflict.** `developer-workspace/tasks/implementation-tracker.md` summary says 17 Done, but the enumerated list/adjacent text and Architect records say 16. Reconcile using current code and evidence.
+2. **Outcome 2.7 status conflicts.** Developer tracker says UI integration is In Progress pending native verification; `openspec/tasks-registry.md` says it is the next eligible outcome and first source-integrity subtask is done; the Architect `tasks.md` table may still show it Not Started. Inspect the newest report and workflow state; reconcile Architect/Developer records rather than assuming.
+3. **Owner review of architecture pending.** The registry says Product Owner review of the reconciled architecture is pending. Do not describe the architecture as Owner-approved unless an explicit review decision exists.
+4. **Core implementation is not core-stage complete.** Outcomes remain Partial, Blocked and Not Started. No production deployment or live provider integration is authorized by this handoff.
+5. **Software Rules capture remains incomplete/not replication-sufficient.** Open properties and Owner decisions remain in `software-rules/OPEN-PROPERTIES.md`. Do not call it complete.
+6. **Quarantine retention/cryptographic/platform details remain gated/open.** Do not invent a retention period, cryptographic design, key lifecycle, secure-erasure guarantee or cross-platform capability.
+7. **MVP-03 provider, numeric usage limits and spend ceiling remain open.** Use fake provider in core tests; do not call live provider.
+8. **Production engine/feed selection and empirical malware benchmarks remain open.** Do not upload or execute malware samples. Any future isolated-lab activity needs explicit scope/authorization and a verified lab.
+9. **Release material gap.** The upstream decision notes no separately titled RE or PM software-release package was found during review. Do not assume its absence means there is no upstream context; consult predecessor workspaces and record the gap.
+10. **RE phase status vs current development.** RE Phases 0–7 are closed and no Phase 8 exists. That does not mean product implementation is complete. Developer work proceeds under the reconciled architecture and its own tracker.
+
+## 12. Engineering method and CI discipline
+
+The Owner's governing principle is:
+
+**Interrogate the running system. Collect evidence. Narrow the problem. Establish the root cause. Then make an informed correction and verify it.**
+
+- No speculative production edits to see whether a test passes.
+- Diagnostic test failure is not automatically a product defect; understand what the probe was designed to reveal.
+- Distinguish workflow execution failure from observed application behaviour and the interpretation.
+- Use cheap checks first: static/config/format → focused unit → type/build/dependency → focused integration → broader regression → expensive browser/device E2E.
+- Do not launch an emulator workflow when a known lint/dependency/compile issue will stop it before the target UI path.
+- Count repeated failures by underlying issue, not workflow number. After up to three occurrences of the same issue, stop trial-and-error and research the exact root cause using repository implementation, official docs, upstream issues/release notes and logs. Three is a ceiling, not a target; research sooner when evidence is strong.
+- Record commit SHA, workflow revision, run ID, failed step, exact error, logs/artifacts, diagnosis, correction and verification.
+- Do not claim a UI path was verified if the workflow never reached it.
+- When Owner says to wait for completion notification, do not poll, replace or launch expensive work.
+
+Detailed procedure: [`GITHUB-ACTIONS-EXECUTION-PROCEDURE.md`](../re/zerodek-product-re/2026-11-27/GITHUB-ACTIONS-EXECUTION-PROCEDURE.md).
+
+## 13. Agent framework context files supplied separately
+
+The following uploaded files are agent/methodology material, not ZeroDeck product specifications or substitutes for the live repository:
+
+- `reverse-engineering-business-software.md` — methodology for learning patterns from existing business software: resolve live schema, trace scenario execution/differential coverage, inspect system configuration, use characterization/golden-master tests, and produce technology-independent specs. It is not a ZeroDeck feature decision.
+- `product-management-agent-repomix.md` — merged Product Management agent/framework source. Use for the PM role's instructions/skills and its recorded method; do not treat its generic examples as ZeroDeck policy.
+- `openspec-architect-agent-repomix.md` — merged OpenSpec Architect agent/framework source. Use for the Architect role definition and skills; the live ZeroDeck `openspec/` artifacts remain the project's architecture and outcome plan.
+- `developer-agent-repomix.md` — merged Developer agent/framework source. Use for Developer role skills and operating method; the live ZeroDeck `apps/`, `packages/`, `developer-workspace/` and OpenSpec artifacts are the product/repository truth.
+
+Repomix files are read-only snapshots and may be stale relative to the active repository. Do not edit them as though they were the live project. The same underlying model may perform multiple roles sequentially, but must respect their different authority and handoff boundaries.
+
+## 14. Immediate next actions
+
+1. **Wait for the Owner's Round 001 completion notification.** Do not inspect/poll the ten runs before that notification.
+2. Once notified, inspect all ten CIs and artifacts; interpret each against its manifest question and purpose; establish root cause for any unexpected behaviour before code changes.
+3. Record batch findings in the Round 001 record and update the runtime test inventory. Do not launch Round 002 until Round 001 is fully reviewed and the Owner authorizes the next batch.
+4. Separately, reconcile the discrepancies in §11 against the latest Developer tracker, Architect tasks/registry, current source and evidence. Do not rewrite historical records without preserving the reason and decision trail.
+5. Confirm the Product Owner's disposition of the reconciled architecture before resuming the normal Developer implementation queue, as required by the Architect registry/Owner handoff decision.
+6. Once the architecture handoff is accepted and the active test round is reviewed, select the next eligible Developer outcome/task from the live tracker/registry. Decompose it with the Developer planning skill, implement and verify exactly one task, update the Developer tracker/evidence, and stop to report.
+
+## 15. Key links
+
+- Repository: https://github.com/REMAREMA6/zero-deck
+- Product reference/UI source: https://github.com/lordwhitefire/Zerodek
+- Governing Software Rules model: https://github.com/REMAREMA6/software-rules
+- Root navigation: https://github.com/REMAREMA6/zero-deck/blob/main/README.md
+- Developer tracker: https://github.com/REMAREMA6/zero-deck/blob/main/developer-workspace/tasks/implementation-tracker.md
+- Developer todo: https://github.com/REMAREMA6/zero-deck/blob/main/developer-workspace/tasks/todo.md
+- OpenSpec registry: https://github.com/REMAREMA6/zero-deck/blob/main/openspec/tasks-registry.md
+- Core architecture: https://github.com/REMAREMA6/zero-deck/tree/main/openspec/changes/core-product-architecture
+- Software Rules entry: https://github.com/REMAREMA6/zero-deck/blob/main/software-rules/README.md
+- Runtime test strategy: https://github.com/REMAREMA6/zero-deck/blob/main/re/zerodek-product-re/2026-11-29/RUNTIME-INVESTIGATIVE-AND-VERIFICATION-TEST-STRATEGY.md
+- Runtime test inventory: https://github.com/REMAREMA6/zero-deck/blob/main/re/zerodek-product-re/2026-11-29/RUNTIME-TEST-INVENTORY.md
+- Round 001 record: https://github.com/REMAREMA6/zero-deck/blob/main/re/zerodek-product-re/2026-11-29/ROUND-001-TEN-INDEPENDENT-CI-RUNS.md
+
+---
+
+## New-chat opening instruction (copy this into the first message)
+
+You are resuming work on ZeroDeck. Read `ZERODECK-PROJECT-CONTINUITY-HANDOFF-2026-11-29.md` completely, then follow its mandatory first-session procedure. Do not treat this file as a substitute for the current GitHub repository: verify the latest `main` state and read the linked authoritative artifacts. Preserve all Product Owner decisions, authority/provenance distinctions and role boundaries. The ten Round 001 CI runs must not be polled or inspected until I tell you the round is complete. Do not launch Round 002. When I notify you, inspect the entire batch, interpret the evidence, update the records, and report before proceeding. Do not make speculative code changes. Work one Developer task per execution cycle and stop to report.
