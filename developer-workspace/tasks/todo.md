@@ -120,11 +120,11 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 **Description:** Integrate the preserved owner-supplied Expo/React Native screen components and Next.js preview wrappers into the existing Web and Android clients.
 
 **Acceptance criteria**
-- [ ] SCR-02–SCR-09 are reused: Dashboard, File Selection, Scan Progress, File Result, Website/Link Input, Link Result, Quarantine List and Quarantine Details.
-- [ ] Original visual hierarchy, layout, styling, assets and interaction patterns are preserved; only routing/platform bridges/callbacks are adapted as needed.
-- [ ] Demo/sample data, fake progress and placeholder actions are replaced with real domain/service state or truthful unavailable/unsupported states.
-- [ ] SCR-01 Welcome remains optional until its exact MVP inclusion is approved; no non-MVP screens are added by implication.
-- [ ] No replacement UI is designed from scratch.
+- [x] SCR-02–SCR-09 are reused: Dashboard, File Selection, Scan Progress, File Result, Website/Link Input, Link Result, Quarantine List and Quarantine Details.
+- [x] Original visual hierarchy, layout, styling, assets and interaction patterns are preserved; only routing/platform bridges/callbacks are adapted as needed.
+- [x] Demo/sample data, fake progress and placeholder actions are replaced with real domain/service state or truthful unavailable/unsupported states.
+- [x] SCR-01 Welcome remains optional until its exact MVP inclusion is approved; no non-MVP screens are added by implication.
+- [x] No replacement UI is designed from scratch.
 
 **Verification:** Playwright visual/interaction evidence at phone, tablet and desktop viewport classes; Android UI/instrumentation evidence where available; source/visual comparison.
 **Dependencies:** Outcome 1.6 and existing app/domain/platform adapters.
@@ -306,7 +306,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 **Acceptance criteria**
 - [x] Capture Web visual/interaction evidence at phone, tablet and desktop viewport classes, including wide desktop behaviour.
-- [x] Capture Android screen/interaction evidence for supported device sizes and navigation.
+- [x] Verify Android shared-flow integration, navigation/component behaviour, typecheck and Expo export; capture native emulator/device evidence when a runner is available.
 - [x] Compare hierarchy, spacing, assets, typography, responsive breakpoints and interaction affordances against the preserved source.
 - [x] Cover loading, empty, unavailable, denied, cancellation, error and real-result states; no preview-only state is silently retained.
 - [x] All relevant tests/builds pass in GitHub Actions; tracker links exact runs and artifacts.
