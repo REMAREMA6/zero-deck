@@ -78,6 +78,13 @@ jobs:
             exit 1
           fi
 
+      - name: Build shared workspace packages for Metro resolution
+        run: |
+          pnpm --filter @zerodeck/contracts build
+          pnpm --filter @zerodeck/domain build
+          test -f packages/contracts/dist/index.js
+          test -f packages/domain/dist/index.js
+
       - name: Prebuild and compile the standalone production Android APK
         run: |
           pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
