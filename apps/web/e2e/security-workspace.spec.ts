@@ -80,7 +80,7 @@ for (const viewport of viewports) {
       const frame = page.getByTestId('security-workspace-frame');
       const bounds = await frame.boundingBox();
       expect(bounds?.width).toBe(1440);
-      expect(Math.abs((bounds!.x + bounds!.width / 2) - 1280)).toBeLessThanOrEqual(1);
+      expect(Math.abs(bounds!.x + bounds!.width / 2 - 1280)).toBeLessThanOrEqual(1);
     }
 
     await page.screenshot({
