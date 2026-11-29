@@ -31,7 +31,7 @@ type Props = {
   onBackHome?: () => void;
   onCheckLink?: (url: string, consent: boolean) => void;
   initialUrl?: string;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (() => void) | undefined;
 };
 
 export default function WebsiteLinkScreen({
