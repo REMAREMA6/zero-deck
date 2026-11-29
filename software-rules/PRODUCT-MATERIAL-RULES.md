@@ -1,17 +1,34 @@
-# ZeroDeck MVP — Product-Material Workflow Rules
+# Product Manager Agent — Inferred and Planned Product Material
 
 **Maturity:** Draft / provisional product requirements  
-**Primary source:** `lordwhitefire/Zerodek/upload/android_security_scanner_product_decisions.txt`  
+**Producer:** Product Manager Agent  
+**Target:** Intended ZeroDeck MVP product  
+**Nature:** Product research, synthesis, inference and workflow planning; not software reverse engineering  
+**Primary source recorded in the original material:** `lordwhitefire/Zerodek/upload/android_security_scanner_product_decisions.txt`  
 **Source revision:** `86908bff1aa1bbf85a231ba0d47b8fe9fff148c6`  
 **Source blob:** `c0b247ab3ba990890f5ebce2e161fed08fc801f3`  
 **Source document status:** Working draft  
-**Evidence class:** Declared product material; not owner-approved scope by itself and not runtime-observed.
+**Evidence class:** Product Manager-authored product material; not runtime-observed and not source-code-derived software rules
 
-The owner separately approved the three-capability MVP. The working-draft source supplies workflow-level product requirements only to the extent documented. Preserve its labels: **MVP**, **Later release**, **Open decision**, **planned direction**, and **proposed**. Do not promote proposed/open items to settled requirements.
+The Product Manager Agent produced these statements through product research, analysis, inference and planning. They describe proposed or intended product behaviour and requirements that may guide ZeroDeck's construction. They do not describe the observed behaviour of an existing software implementation and do not prove that ZeroDeck implements them.
+
+The source recorded above is product-decision material, not source code or runtime evidence. Preserve its draft status and the maturity labels used for individual statements. Do not treat the source as an owner approval merely because a statement appears in this inventory.
+
+The owner separately approved the three-capability MVP scope and Pro/activation gates. Those decisions are recorded in [OWNER-RULES.md](OWNER-RULES.md). They do not automatically approve every statement below.
+
+## Interpretation and transfer rules
+
+- Attribute all `PM-FILE`, `PM-QUAR` and `PM-LINK` records to Product Manager Agent product material.
+- Preserve labels such as **MVP**, **Later release**, **Open decision**, **planned direction**, **proposed**, and **working draft**.
+- Do not promote proposed/open items to settled requirements.
+- Do not describe these as rules extracted from a running software or its source code.
+- Do not claim these statements are implemented ZeroDeck behaviour.
+- If the original record specifies a source, preserve it. If it does not, mark the source as unspecified; do not research or invent one.
+- Reference-software findings are maintained separately in the Reverse Engineering Agent's reports and [origin register](ORIGIN-AND-OWNERSHIP.md).
 
 ## MVP-01 — Manual file security analysis
 
-| Rule ID | Product-material statement | Source status / unresolved detail |
+| Rule ID | Product Manager material / proposed workflow | Source status / unresolved detail |
 |---|---|---|
 | PM-FILE-001 | Users manually choose a file and request a scan. | Marked MVP in §4; exact selection UI/path remains open in §7. |
 | PM-FILE-002 | The result model distinguishes Threat found, Suspicious, No threat found, and Could not decide. | Described in proposed data flow §9 and UI result requirements §10; exact engine, criteria, confidence and thresholds remain open in §7. |
@@ -24,7 +41,7 @@ The owner separately approved the three-capability MVP. The working-draft source
 
 ## MVP-02 — Quarantine and file disposition
 
-| Rule ID | Product-material statement | Source status / unresolved detail |
+| Rule ID | Product Manager material / proposed workflow | Source status / unresolved detail |
 |---|---|---|
 | PM-QUAR-001 | Confirmed malware is automatically quarantined when permitted and when the operation succeeds. | Described as the agreed baseline in §3 and MVP direction in §4. The meaning/threshold of confirmed malware remains open. |
 | PM-QUAR-002 | Suspicious files are presented for user review; clean files are left untouched; unknown/inconclusive files are rescanned or presented for review and are not assumed malicious. | Baseline in §3. Exact decision criteria and UI remain open. |
@@ -42,7 +59,7 @@ The owner separately approved the three-capability MVP. The working-draft source
 
 ## MVP-03 — Website and link checking
 
-| Rule ID | Product-material statement | Source status / unresolved detail |
+| Rule ID | Product Manager material / proposed workflow | Source status / unresolved detail |
 |---|---|---|
 | PM-LINK-001 | Users provide a website link for checking; the exact input method (paste, Android share menu or another path) remains open. | MVP direction in §§4 and 7. |
 | PM-LINK-002 | The result model distinguishes Likely dangerous, No known threat found, and Could not decide. | Proposed data flow in §9 and screen/result brief in §10. |
@@ -66,7 +83,7 @@ The source lists Expo + React Native Development Build, TypeScript, a local data
 
 ## Transfer boundary
 
-- This file records declared product material and its maturity, not observed runtime rules.
+- This file records Product Manager Agent product material and its maturity, not observed runtime rules.
 - Owner-approved MVP scope and Pro/activation gates are in [OWNER-RULES.md](OWNER-RULES.md).
 - Hypatia algorithms and database behaviour are prior art only.
 - Android SAF/Keystore documents constrain possible implementation choices but do not supersede the product material or select every detail.
