@@ -153,3 +153,17 @@ These are the first six of the 53 Architect-defined outcomes. The Architect's so
 ## Maintenance rule
 
 Update this tracker in the same implementation increment that changes status. Every transition to **Done** must cite product source paths and passing GitHub Actions evidence. Every **Blocked** item must state the decision/evidence needed to unblock it. Do not use Architect checklist checkbox state as a proxy for Developer implementation progress.
+
+
+## Active flaw investigation — CI-002 (2026-11-29)
+
+**Status: Investigating — no product change authorized or made.** This is the active one-problem-at-a-time work item. Do not start CI-003 or another unrelated task until CI-002 is understood, any confirmed defect is fixed, and the fix is verified with evidence.
+
+- **Run:** [46292066104](https://github.com/REMAREMA6/zero-deck/actions/runs/46292066104)
+- **Test:** `apps/android/test/file-selection.test.ts` — `keeps selection metadata only until explicit readBytes is called`.
+- **Question:** Does selecting a document return metadata only, without reading its contents, until the caller explicitly invokes `readBytes()`?
+- **Expected observation:** Before explicit read, selection reports `supportStatus: not_evaluated` and the file handle's `arrayBuffer()` has not been called; after explicit read, it is called once.
+- **What the old run actually showed:** The selected Vitest case passed (1 passed, 6 skipped). The job failed afterward because the runner incorrectly expected `numTotalTests === 1` even though Vitest counted skipped siblings, and artifact upload separately rejected the slash-containing artifact name. Those are harness/evidence-delivery failures, not proof of an application defect.
+- **Current classification:** Application behaviour is **not yet independently established** by this mocked adapter unit test. No app defect has been confirmed. Need inspect the adapter implementation and test setup, then determine whether a real Android document-picker/runtime probe is required to answer the question.
+- **Required next action:** Read the exact implementation and test; trace the selection call and byte-read call; add/run a focused runtime probe only if the existing test cannot establish the behaviour. Capture the before/after read-call count and returned metadata. Make no speculative production edits.
+- **Stop condition:** After the investigation, record the evidence and diagnosis. If a product defect is confirmed, fix only that defect and verify it. If the behaviour is correct, record that with evidence and close CI-002. Then update this tracker and report the next single flaw. Do not proceed automatically.
