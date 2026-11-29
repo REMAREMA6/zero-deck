@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-012",
+  "branch": "ci/standalone/round-002c/web-website-denied-cancelled",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "How does the browser render denied authorization and cancellation responses from the URL-check API?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "website result keeps denied and cancelled states distinct",
+  "expectedObservation": "Denied and cancelled responses remain distinct in the visible UI, with request/response and DOM evidence retained."
+}
