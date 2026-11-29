@@ -2,7 +2,7 @@
 
 **Evaluation date:** 2026-11-29  
 **Branch:** main  
-**Status:** Reference-derived capability/rule extraction and evidence review recorded; empirical detection/resource benchmarks and owner decisions remain outstanding.  
+**Status:** Complete as reference-derived capability/rule extraction and current official-source evidence review. Empirical ZeroDeck detection/resource benchmarks and production engine/source decisions remain separate owner-gated follow-up; no production engine, rule pack, feed or external service is selected or enabled.  
 **Decision:** No production engine, rule pack, threat-intelligence source or external service is selected or enabled. Existing products and projects are evidence references, not presumed ZeroDeck dependencies.
 
 ## 1. Scope and authority
@@ -33,7 +33,7 @@ This evaluation preserves the product boundary:
 4. **MalwareBazaar and ThreatFox illustrate external threat-intelligence source constraints.** Their terms and API behaviours are reference evidence only; no ZeroDeck feed source is selected. Their community APIs are described as fair-use/free, while commercial or for-profit use may require the enhanced paid API. Both require API keys. ThreatFox expires IOCs older than six months. No price quote or SLA has been established.
 5. **VirusTotal's public API is unsuitable for integration into a commercial product.** Its official terms prohibit public API use in commercial products/services. Commercial/private API access requires a separate premium agreement and quote. File upload would also introduce cloud disclosure incompatible with the default local-only path unless separately approved.
 6. **No source currently has ZeroDeck-specific detection-quality or resource evidence.** An older academic Linux study reported a 97.9% ClamAV detection rate in its particular test setup, but that result is dated and not transferable to ZeroDeck's current file types, platform or threat mix. The reference ClamAV CI run proves upstream build/tests, not detection effectiveness.
-7. **Outcome 4.3 is Partial.** The comparison and evidence gaps are recorded; production selection is intentionally withheld. A safe, reproducible corpus/device benchmark and owner decision are required before selecting or shipping an engine/source.
+7. **Outcome 4.3 is Complete for its defined evidence-extraction scope.** The reference-derived capability/rule families, source provenance, current official documentation, licensing/platform/update/privacy/resource/cost constraints and evidence gaps are recorded. Production selection is intentionally withheld. A safe, reproducible corpus/device benchmark and owner decision remain separate gates before selecting or shipping an engine/source.
 
 
 ## Owner clarification — purpose of outcome 4.3
@@ -248,7 +248,7 @@ No samples were uploaded, no live provider/feed API was called, no malware was e
 
 ## 10. Disposition
 
-**Architect outcome 4.3: PARTIAL.**
+**Architect outcome 4.3: COMPLETE — reference capability/rule extraction and evidence review only.**
 
 Completed:
 - Evidence-led reference comparison and capability/rule extraction recorded across the relevant dimensions; no candidate shortlist or dependency recommendation was made.
@@ -257,10 +257,10 @@ Completed:
 - No production engine, feed, provider, cloud path, sample upload or live API call introduced.
 - Explicit proof-of-concept protocol and owner approval gates documented.
 
-Outstanding:
-- Owner-approved isolated lab and lawful labelled corpus for empirical detection-quality testing.
-- Approved representative browser/Android devices and resource budgets for performance/resource testing.
-- Current vendor/commercial terms, redistribution/legal review and any paid quotes.
-- Owner approval of any future engine/source choice and detection/update policies, if a third-party component is later proposed.
+Separate owner-gated follow-up (not blockers to outcome 4.3):
+- Approve an isolated lab and lawful labelled corpus before empirical detection-quality testing.
+- Approve representative browser/Android devices and resource budgets before performance/resource benchmarking.
+- Complete qualified redistribution/legal review and obtain commercial terms/quotes if a third-party component is later proposed.
+- Approve any future engine/source choice and detection/update policies before production selection.
 
 The production engine/source remains unselected and disabled. This report does not change the Architect-owned outcome document or any product contract.
