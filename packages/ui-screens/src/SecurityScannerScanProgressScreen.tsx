@@ -30,7 +30,7 @@ type Props = {
   onCancel?: () => void;
   onBackHome?: () => void;
   onShowResult?: () => void;
-  onOpenAccount?: () => void;
+  onOpenAccount?: (() => void) | undefined;
 };
 
 export default function SecurityScannerScanProgressScreen({
