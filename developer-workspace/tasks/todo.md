@@ -260,7 +260,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### B7. Account deletion
 
-**Status: Partial — owner-approved 30-day personal-data deletion schedule, 12-calendar-month post-deletion audit retention, Web/Android confirmation, PostgreSQL executor and daily 02:00 UTC GitHub Actions scheduler are implemented. CI verification is pending for this policy activation. Production execution requires the repository `DATABASE_URL` Actions secret and legal review for applicable markets.**
+**Status: Complete — owner-approved 30-day personal-data deletion schedule, 12-calendar-month post-deletion audit retention, Web/Android confirmation, PostgreSQL executor and daily 02:00 UTC GitHub Actions scheduler are implemented and verified by full CI run [46223248332](https://github.com/REMAREMA6/zero-deck/actions/runs/46223248332). Production execution still requires the repository `DATABASE_URL` Actions secret and legal review for applicable markets.**
 
 **Description:** Implement user-confirmed account closure with immediate access disablement and session revocation; keep personal-data deletion schedule behind an approved policy.
 
@@ -279,7 +279,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 - [x] PostgreSQL tests prove successful request immediately disables the account and revokes its sessions.
 - [x] A pre-due execution leaves the account intact; a due execution deletes the account, credentials and sessions while retaining the audit record until its declared expiry.
 - [x] Web and Android require fresh password plus typed confirmation; Web clears its cookie and Android clears secure storage only after the server accepts the request.
-- [x] Full CI passed formatting, typecheck, unit tests, PostgreSQL integration tests and API/Web/Android builds in run 46183869945.
+- [x] Full CI passed formatting, typecheck, unit tests, PostgreSQL integration tests and API/Web/Android builds in run [46223248332](https://github.com/REMAREMA6/zero-deck/actions/runs/46223248332), on `main` at commit `32ccc644b79a2b76f3b81b758712436e9905e3e8`.
 - [ ] Production worker execution remains unverified until the repository `DATABASE_URL` Actions secret is configured and a scheduled/manual run succeeds; legal review remains a production-readiness check.
 
 **Dependencies:** B3–B6; owner/legal disposition of ZD-Q-AUTH-012.  
