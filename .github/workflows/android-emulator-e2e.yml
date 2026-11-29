@@ -140,7 +140,8 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           script: |
-            set -euo pipefail
+            # The emulator-runner action executes this script with /usr/bin/sh.
+            set -eu
             mkdir -p apps/android/e2e/artifacts
 
             adb install /tmp/zerodeck-product-release.apk
