@@ -38,9 +38,9 @@ async function submitWebsiteCheck(
   await page.getByRole('button', { name: 'Check', exact: true }).click();
   await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
   await page.getByLabel('Website link').fill('https://reputation.example/path');
-  await page.getByLabel(
-    'Consent to sharing this URL with the approved reputation provider',
-  ).click();
+  await page
+    .getByLabel('Consent to sharing this URL with the approved reputation provider')
+    .click();
   const checkButton = page.getByRole('button', { name: 'Check link', exact: true });
   await expect(checkButton).toBeEnabled();
   const requestPromise = page.waitForRequest(
@@ -114,7 +114,9 @@ test('file selection reads metadata only and reports the unavailable analysis st
   await page.getByRole('button', { name: 'View analysis status', exact: true }).click();
   await expect(page.getByText(/The file was not scanned/)).toBeVisible();
 
-  expect(requests.some((url) => url.includes('/api/') && !url.includes('/api/session'))).toBe(false);
+  expect(requests.some((url) => url.includes('/api/') && !url.includes('/api/session'))).toBe(
+    false,
+  );
 });
 
 test('website check requires consent and never fetches the destination in the browser', async ({
@@ -146,9 +148,9 @@ test('website check requires consent and never fetches the destination in the br
   const checkButton = page.getByRole('button', { name: 'Check link', exact: true });
   await expect(checkButton).toBeDisabled();
   await page.getByLabel('Website link').fill('https://reputation.example/path');
-  await page.getByLabel(
-    'Consent to sharing this URL with the approved reputation provider',
-  ).click();
+  await page
+    .getByLabel('Consent to sharing this URL with the approved reputation provider')
+    .click();
   await expect(checkButton).toBeEnabled();
 
   const requestPromise = page.waitForRequest(
@@ -215,7 +217,9 @@ test('quarantine list and details show unavailable states without invented recor
   await openDashboard(page);
   await page.getByText('Quarantine', { exact: true }).first().click();
   await expect(
-    page.getByText('Quarantine is not available in this build. No files are stored or isolated here.'),
+    page.getByText(
+      'Quarantine is not available in this build. No files are stored or isolated here.',
+    ),
   ).toBeVisible();
   await page.getByRole('button', { name: 'View quarantine details', exact: true }).click();
   await expect(page.getByText('Quarantine details unavailable', { exact: true })).toBeVisible();
