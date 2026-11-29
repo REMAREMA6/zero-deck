@@ -154,7 +154,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### A5.2–A5.10 — Developer-owned execution breakdown for outcome 2.7
 
-**Planning and implementation status: Complete — 2026-11-29. A5.1–A5.10 are complete; outcome 2.7 is verified.** This is a Developer execution plan, not an Architect task-plan amendment. Execute exactly one numbered subtask per Developer cycle, verify it, update evidence, and stop before selecting the next.
+**Implementation status: In progress — screen integration is present, but Outcome 2.7 is not complete until the required native Android emulator verification passes in GitHub Actions.** This is a Developer execution plan, not an Architect task-plan amendment. Execute exactly one numbered subtask per Developer cycle, verify it, update evidence, and stop before selecting the next.
 
 **Source and current-state findings**
 - The immutable source snapshot contains 51 text files and its 51/51 Git blob integrity check passes in core CI run [46237070836](https://github.com/REMAREMA6/zero-deck/actions/runs/46237070836). Do not edit anything under the preserved snapshot.
@@ -199,7 +199,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.4 — SCR-02 Dashboard integration on Android
 
-**Status: Done — the authenticated Android app renders the shared SecurityScannerFlow, retains the account/session callback and passes Expo Android export in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215). No Android emulator runner is configured in this CI.**
+**Status: Implementation integrated; native runtime verification pending.** The authenticated Android app renders the shared SecurityScannerFlow and retains the account/session callback. Expo export passed previously, but that is not proof of native runtime behaviour. This subtask remains open until the production Android app and authenticated screen flow are exercised on an emulator in GitHub Actions.
 
 **Description:** Render the preserved dashboard component in the Expo application and connect it to the existing authenticated app shell.
 
@@ -300,16 +300,16 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.10 — Cross-platform responsive, visual and interaction verification
 
-**Status: Done — all 14 Playwright responsive/interaction tests passed, including seven viewport classes from small phone through 2560px desktop, and the Android export passed in [UI CI run 46254754215](https://github.com/REMAREMA6/zero-deck/actions/runs/46254754215). Android emulator screenshots/instrumentation were unavailable because this CI has no emulator runner; the shared flow is exercised by Web E2E and compiled into Android.**
+**Status: In progress — the Web suite previously passed all 14 responsive/interaction tests across seven viewport classes, but native Android runtime verification is still running in the new GitHub Actions emulator workflow. Do not mark A5.10 or Outcome 2.7 Done until the production APK launches and the native SCR-02–SCR-09 flow tests pass with uploaded evidence.**
 
 **Description:** Verify the integrated SCR-02–SCR-09 screen set against the pinned owner-supplied source and approved product behaviour.
 
 **Acceptance criteria**
 - [x] Capture Web visual/interaction evidence at phone, tablet and desktop viewport classes, including wide desktop behaviour.
-- [x] Verify Android shared-flow integration, navigation/component behaviour, typecheck and Expo export; record that native emulator/device evidence is unavailable because no runner is configured.
+- [ ] Build, install and launch the production Android APK on a GitHub Actions Android emulator; exercise the authenticated SCR-02–SCR-09 screen flow and capture native UI test results/screenshots. Typecheck and Expo export alone do not satisfy this criterion.
 - [x] Compare hierarchy, spacing, assets, typography, responsive breakpoints and interaction affordances against the preserved source.
 - [x] Cover loading, empty, unavailable, denied, cancellation, error and real-result states; no preview-only state is silently retained.
-- [x] All relevant tests/builds pass in GitHub Actions; tracker links exact runs and artifacts.
+- [ ] All relevant tests/builds, including native Android emulator UI tests, pass in GitHub Actions; tracker links exact runs and artifacts.
 
 **Verification:** Playwright visual/interaction suite, Android instrumentation/emulator suite where available, full core CI.
 **Dependencies:** A5.3–A5.9.
