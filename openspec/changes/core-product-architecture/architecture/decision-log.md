@@ -24,9 +24,14 @@
 | ZD-ARCH-014 | GitHub Actions is the command/test execution environment | Owner-directed | Owner does not run local terminal commands | None unless owner changes workflow |
 | ZD-ARCH-015 | Developer Agent builds and tests continuously; no separate routine testing agent | Owner-directed | Working agreement | Independent Software Assurance Agent is a later whole-platform stage |
 
+| ZD-ARCH-016 | Adopt the PM client-stack baseline: Expo/React Native/TypeScript for Android; separate React/Next.js/TypeScript for Web; shared TypeScript contracts/domain/validation | Owner-directed architecture baseline | PM platform/integration assessment; PM tracker; Owner instruction 2026-11-29. PM's source artifact remains labelled leading recommendation, not final; this architecture adopts it and requires owner review for material deviation. | Only through an Architect decision and Product Owner review |
+| ZD-ARCH-017 | Reuse the existing owner-supplied interface source for SCR-02–SCR-09; do not rebuild screens from scratch | Owner-directed | Owner clarification 2026-11-29; pinned `lordwhitefire/Zerodek` revision `86908bff1aa1bbf85a231ba0d47b8fe9fff148c6`; preserved exact source archive. | Only if the Owner approves a redesign or source replacement |
+| ZD-ARCH-018 | Downstream agents must inspect predecessor workspaces and inherit decisions with authority/status preserved | Owner-directed | Workflow decision `ZD-WF-DEC-2026-11-29-03`. | Only if the Owner changes the agent succession model |
+| ZD-ARCH-019 | Account deletion: delete personal account data 30 days after confirmed request; retain minimal deletion audit record for 12 calendar months after deletion; daily worker at 02:00 UTC | Owner-directed | Owner-approved policy in `developer-workspace/notes/account-deletion-retention-policy.md`; applicable-market legal review remains a production gate. | Only by a new Owner decision and required legal review |
+
 ## Decision limitations
 
 - "Owner-directed" means the boundary is explicitly present in the working agreement or an owner decision. It does not imply approval of every technical detail described nearby.
 - "Proposed" means an Architect technical recommendation awaiting review. It is not a Product Owner decision until accepted.
-- Framework, language, ORM, production analysis engine, provider, cryptographic algorithm, exact retention/quotas/resource budgets, legal obligations, SLOs, RTO/RPO and hosting details remain unselected.
+- The client framework baseline is now adopted from PM's upstream direction. Backend runtime/framework and supporting packages remain Developer implementation choices where not selected upstream (current implementation: Node.js 24/Fastify). Hosting, ORM, production analysis engine, provider, quarantine cryptographic policy, quarantine retention, quotas/resource budgets, legal obligations, SLOs and RTO/RPO remain open where not otherwise owner-decided.
 - If an implementation choice would change a user-visible policy, data transfer, retention, authorization gate or product scope, it is not a routine Developer choice; return it to the Product Owner.
