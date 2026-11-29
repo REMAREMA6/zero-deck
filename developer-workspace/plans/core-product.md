@@ -82,6 +82,15 @@ Preserve the existing visual hierarchy, screen structure, styles, assets and int
 - Acceptance: Web and Android import the same contracts; API rejects malformed input consistently.
 - Verification: schema unit tests and generated OpenAPI/contract checks.
 
+**A5. Existing interface integration (Architect outcome 2.7)**
+- Integrate the preserved owner-supplied Expo/React Native screen components and Next.js preview wrappers from `developer-workspace/reference-interface/lordwhitefire-Zerodek/` into the existing Web and Android clients.
+- Reuse SCR-02–SCR-09. Preserve visual hierarchy, layout, styling, assets and interaction patterns. Adapt navigation, platform bridges and callbacks only where required.
+- Replace sample data, fake progress and placeholder/demo actions with real application state or truthful unavailable/unsupported states. Do not invent scanning, quarantine or provider capabilities.
+- Acceptance: the eight MVP screen flows render on their target clients; Web and Android use the same product semantics; no replacement screen design is introduced; non-MVP screens are not added by implication.
+- Verification: Playwright screenshot/interaction coverage at phone, tablet and desktop viewport classes; Android UI/instrumentation coverage where available; source/visual comparison evidence.
+- Dependencies: outcome 1.6 reconciliation; existing app shells and platform/domain adapters.
+- Estimated scope: Large; split by capability flow while preserving a single shared visual baseline.
+
 ### Phase B — Identity and authorization vertical slices
 
 **B1. Account creation**
