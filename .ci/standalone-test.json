@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-009",
+  "branch": "ci/standalone/round-002c/web-unauthenticated-redirect",
+  "runner": "playwright",
+  "purpose": "verification",
+  "question": "What happens at runtime when an unauthenticated user opens /security?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "unauthenticated users are redirected before the security workspace renders",
+  "expectedObservation": "The browser is redirected to /login, the security workspace content is absent, and navigation/network/DOM evidence is retained."
+}
