@@ -12,6 +12,8 @@ on:
       - 'tsconfig.base.json'
       - '.npmrc'
       - '.github/workflows/core-ci.yml'
+      - 'scripts/verify-reference-interface.mjs'
+      - 'developer-workspace/reference-interface/**'
   pull_request:
     branches: [main]
     paths:
@@ -23,6 +25,8 @@ on:
       - 'tsconfig.base.json'
       - '.npmrc'
       - '.github/workflows/core-ci.yml'
+      - 'scripts/verify-reference-interface.mjs'
+      - 'developer-workspace/reference-interface/**'
   workflow_dispatch:
 
 permissions:
@@ -67,6 +71,9 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+
+      - name: Verify preserved owner-supplied interface source
+        run: node scripts/verify-reference-interface.mjs
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
