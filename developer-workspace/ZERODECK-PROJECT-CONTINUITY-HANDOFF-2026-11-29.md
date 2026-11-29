@@ -312,3 +312,21 @@ Repomix files are read-only snapshots and may be stale relative to the active re
 ## New-chat opening instruction (copy this into the first message)
 
 You are resuming work on ZeroDeck. Read `ZERODECK-PROJECT-CONTINUITY-HANDOFF-2026-11-29.md` completely, then follow its mandatory first-session procedure. Do not treat this file as a substitute for the current GitHub repository: verify the latest `main` state and read the linked authoritative artifacts. Preserve all Product Owner decisions, authority/provenance distinctions and role boundaries. Apply decision ZD-WF-DEC-2026-11-29-06: runtime evidence is the primary output; investigate one problem at a time; fix and verify it before moving on; use focused CI batches of no more than 30 independent runs. CI-001 has been inspected and its harness defects are recorded. Correct and verify the harness before launching the next focused batch. Do not infer app behaviour from CI status alone or from mocked unit tests. Do not make speculative production changes. Work one Developer task per execution cycle and stop to report.
+
+
+## 16. Active investigation and mandatory stop point — CI-002
+
+The Owner explicitly requested that the next investigation be documented before work begins, that a tracker be maintained and updated after finding/fixing an issue, and that work stop after each issue so the next one can be reported.
+
+**Current active item: CI-002 — document selection metadata before file read.** Original run [46292066104](https://github.com/REMAREMA6/zero-deck/actions/runs/46292066104), branch `ci/standalone/round-001/ci-002-metadata-before-read`, commit `5f1e986f65f46b69bb3fe39d643cadbccaf67851`.
+
+- Test: `apps/android/test/file-selection.test.ts`, case `keeps selection metadata only until explicit readBytes is called`.
+- Question: does selection return metadata only, with no content read until explicit `readBytes()`?
+- Expected observations: `supportStatus` remains `not_evaluated`; `arrayBuffer()` call count is zero before explicit read and one afterward.
+- The selected test passed in the old run (1 passed, 6 skipped). The workflow failed because its isolation check counted skipped tests as part of `numTotalTests`, and artifact upload rejected the slash in the artifact name. Neither failure establishes an application defect.
+- The old test is an adapter unit test using a controlled file handle. It does not by itself prove native Android document-provider behaviour. Inspect its implementation and setup before deciding whether a runtime/device probe is necessary.
+- No production change has been made for CI-002. Do not make one unless evidence identifies an actual product defect.
+
+**Required cycle:** investigate CI-002 → record runtime/test evidence → identify and explain the cause (or confirm no product flaw) → if a product flaw exists, fix only that flaw → verify the fix with evidence → update the Developer tracker and investigation record → STOP and tell the Owner the next single item. Do not start CI-003 or the Android emulator investigation automatically. Every future item follows the same cycle.
+
+The active tracker entry is in `developer-workspace/tasks/implementation-tracker.md`; the test inventory is updated in `re/zerodek-product-re/2026-11-29/RUNTIME-TEST-INVENTORY.md`.
