@@ -175,7 +175,7 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                       setError(
                         isValidUrl(value)
                           ? ''
-                          : 'Please enter a valid URL (e.g. https://example.com)',
+                          : 'Enter a valid HTTP or HTTPS URL',
                       );
                     }
                   }}
