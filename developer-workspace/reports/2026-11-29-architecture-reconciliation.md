@@ -95,6 +95,17 @@ The updated architecture now:
 
 OpenSpec validation passed in GitHub Actions run [46234555426](https://github.com/REMAREMA6/zero-deck/actions/runs/46234555426). The workflow now runs on `main`.
 
+## 2.1 Agent role-definition review
+
+The uploaded PM, OpenSpec Architect and Developer agent repomix snapshots were also reviewed.
+
+- **Product Management definition:** PM recommends and records product material; it does not have Product Owner decision authority. This matches the need to preserve PM recommendations as recommendations unless the Owner or Architect explicitly adopts them.
+- **OpenSpec Architect definition:** its current prompt says not to read another planning agent's outputs. That directly conflicts with the Owner's required handoff sequence (Architect must inspect PM workspace and RE Software Rules). This is a prompt/skill defect to correct in the agent-system improvement pass; the Owner's new workflow decision governs this project.
+- **Developer definition:** it correctly says the Developer does not change architecture and must stop/report when the spec is wrong. It gives broad framework choice, but does not explicitly require consulting predecessor workspaces, PM stack recommendations, RE rules and release deliverables before implementation. The updated Architect handoff now imposes that requirement and constrains Developer freedom to upstream decisions.
+- **Role identity:** the Owner clarified that "RE", "PM", "Architect" and "Developer" are role positions defined by prompts/instructions, not separate underlying models. The same model can act under those definitions sequentially; the handoff artifacts preserve the boundaries between roles.
+
+The agent definitions and their skills should be updated later so their instructions consistently enforce this decision. They are not modified by this project-level architecture reconciliation.
+
 ## 3. Existing interface source preservation
 
 The Owner clarified that `lordwhitefire/Zerodek` is their original repository/account containing the existing screens and boilerplate; `REMAREMA6/zero-deck` is the AI-assisted construction repository; Felix is the requester.
