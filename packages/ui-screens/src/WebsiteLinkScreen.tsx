@@ -170,13 +170,8 @@ export default function WebsiteLinkScreen({ onBackHome, onCheckLink, initialUrl 
                   onChangeText={(value) => {
                     setUrl(value);
                     setConsent(false);
-                    setConsent(false);
                     if (attempted) {
-                      setError(
-                        isValidUrl(value)
-                          ? ''
-                          : 'Enter a valid HTTP or HTTPS URL',
-                      );
+                      setError(isValidUrl(value) ? '' : 'Enter a valid HTTP or HTTPS URL');
                     }
                   }}
                   placeholder="Paste an HTTP or HTTPS URL"
