@@ -21,24 +21,41 @@ function safeUrl(raw: string) {
 test.beforeEach(async ({ page }) => {
   const capture: RuntimeCapture = { network: [], console: [], pageErrors: [] };
   runtimeCaptures.set(page, capture);
-  page.on('request', (request) => capture.network.push({
-    stage: 'request', method: request.method(), url: safeUrl(request.url()),
-  }));
-  page.on('response', (response) => capture.network.push({
-    stage: 'response', status: response.status(), url: safeUrl(response.url()),
-  }));
-  page.on('requestfailed', (request) => capture.network.push({
-    stage: 'request-failed', method: request.method(), url: safeUrl(request.url()),
-    failure: request.failure()?.errorText ?? 'unknown',
-  }));
-  page.on('console', (message) => capture.console.push({
-    type: message.type(), text: message.text().slice(0, 1200),
-  }));
+  page.on('request', (request) =>
+    capture.network.push({
+      stage: 'request',
+      method: request.method(),
+      url: safeUrl(request.url()),
+    }),
+  );
+  page.on('response', (response) =>
+    capture.network.push({
+      stage: 'response',
+      status: response.status(),
+      url: safeUrl(response.url()),
+    }),
+  );
+  page.on('requestfailed', (request) =>
+    capture.network.push({
+      stage: 'request-failed',
+      method: request.method(),
+      url: safeUrl(request.url()),
+      failure: request.failure()?.errorText ?? 'unknown',
+    }),
+  );
+  page.on('console', (message) =>
+    capture.console.push({
+      type: message.type(),
+      text: message.text().slice(0, 1200),
+    }),
+  );
   page.on('pageerror', (error) => capture.pageErrors.push(error.message));
 
   await page.addInitScript(() => {
     const trace: Array<Record<string, unknown>> = [];
-    (window as Window & { __zdRuntimeEvidence?: Array<Record<string, unknown>> }).__zdRuntimeEvidence = trace;
+    (
+      window as Window & { __zdRuntimeEvidence?: Array<Record<string, unknown>> }
+    ).__zdRuntimeEvidence = trace;
     const describe = (target: EventTarget | null) => {
       if (!(target instanceof Element)) return null;
       const element = target as HTMLElement;
@@ -48,33 +65,52 @@ test.beforeEach(async ({ page }) => {
         role: element.getAttribute('role'),
         ariaLabel: element.getAttribute('aria-label'),
         text: (element.innerText || element.textContent || '').trim().slice(0, 240),
-        value: 'value' in element ? String((element as HTMLInputElement).value).slice(0, 240) : undefined,
+        value:
+          'value' in element
+            ? String((element as HTMLInputElement).value).slice(0, 240)
+            : undefined,
       };
     };
     for (const eventType of ['click', 'input', 'change', 'submit']) {
-      document.addEventListener(eventType, (event) => {
-        const target = describe(event.target);
-        trace.push({ stage: 'event-received', eventType, target, time: performance.now() });
-        window.setTimeout(() => {
-          const menus = Array.from(document.querySelectorAll('[role="menu"], [role="menuitem"]'))
-            .map((element) => ({ role: element.getAttribute('role'), text: (element.textContent || '').trim().slice(0, 160) }));
-          trace.push({
-            stage: 'after-event-dispatch', eventType, target, time: performance.now(),
-            bodyText: (document.body?.innerText || '').slice(0, 2400), menus,
-          });
-        }, 0);
-      }, true);
+      document.addEventListener(
+        eventType,
+        (event) => {
+          const target = describe(event.target);
+          trace.push({ stage: 'event-received', eventType, target, time: performance.now() });
+          window.setTimeout(() => {
+            const menus = Array.from(
+              document.querySelectorAll('[role="menu"], [role="menuitem"]'),
+            ).map((element) => ({
+              role: element.getAttribute('role'),
+              text: (element.textContent || '').trim().slice(0, 160),
+            }));
+            trace.push({
+              stage: 'after-event-dispatch',
+              eventType,
+              target,
+              time: performance.now(),
+              bodyText: (document.body?.innerText || '').slice(0, 2400),
+              menus,
+            });
+          }, 0);
+        },
+        true,
+      );
     }
     const observer = new MutationObserver((records) => {
       if (trace.length >= 500) return;
       trace.push({
-        stage: 'dom-mutation', time: performance.now(), count: records.length,
+        stage: 'dom-mutation',
+        time: performance.now(),
+        count: records.length,
         addedNodes: records.reduce((total, record) => total + record.addedNodes.length, 0),
         removedNodes: records.reduce((total, record) => total + record.removedNodes.length, 0),
       });
     });
     observer.observe(document, {
-      subtree: true, childList: true, attributes: true,
+      subtree: true,
+      childList: true,
+      attributes: true,
       attributeFilter: ['class', 'style', 'hidden', 'aria-hidden', 'aria-expanded'],
     });
   });
@@ -82,53 +118,97 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(async ({ page }, testInfo) => {
   const capture = runtimeCaptures.get(page) ?? { network: [], console: [], pageErrors: [] };
-  const pageState = await page.evaluate(() => {
-    const interactive = Array.from(document.querySelectorAll(
-      'button, a, input, select, textarea, [role="button"], [role="menu"], [role="menuitem"], [role="dialog"], [role="alert"]',
-    )).map((node) => {
-      const element = node as HTMLElement;
-      const rect = element.getBoundingClientRect();
-      const style = getComputedStyle(element);
-      const x = Math.max(0, Math.min(window.innerWidth - 1, rect.left + rect.width / 2));
-      const y = Math.max(0, Math.min(window.innerHeight - 1, rect.top + rect.height / 2));
-      const top = document.elementFromPoint(x, y);
-      const intersectsViewport = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth;
+  const pageState = await page
+    .evaluate(() => {
+      const interactive = Array.from(
+        document.querySelectorAll(
+          'button, a, input, select, textarea, [role="button"], [role="menu"], [role="menuitem"], [role="dialog"], [role="alert"]',
+        ),
+      ).map((node) => {
+        const element = node as HTMLElement;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        const x = Math.max(0, Math.min(window.innerWidth - 1, rect.left + rect.width / 2));
+        const y = Math.max(0, Math.min(window.innerHeight - 1, rect.top + rect.height / 2));
+        const top = document.elementFromPoint(x, y);
+        const intersectsViewport =
+          rect.width > 0 &&
+          rect.height > 0 &&
+          rect.bottom > 0 &&
+          rect.right > 0 &&
+          rect.top < window.innerHeight &&
+          rect.left < window.innerWidth;
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id || null,
+          role: element.getAttribute('role'),
+          ariaLabel: element.getAttribute('aria-label'),
+          text: (element.innerText || element.textContent || '').trim().slice(0, 240),
+          disabled:
+            'disabled' in element ? Boolean((element as HTMLButtonElement).disabled) : false,
+          bounds: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+          style: {
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            position: style.position,
+            zIndex: style.zIndex,
+            overflow: style.overflow,
+          },
+          visibleByLayout:
+            intersectsViewport &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden' &&
+            Number(style.opacity) > 0,
+          centerCoveredBy:
+            top && top !== element && !element.contains(top)
+              ? {
+                  tag: (top as HTMLElement).tagName.toLowerCase(),
+                  id: (top as HTMLElement).id || null,
+                }
+              : null,
+        };
+      });
       return {
-        tag: element.tagName.toLowerCase(), id: element.id || null,
-        role: element.getAttribute('role'), ariaLabel: element.getAttribute('aria-label'),
-        text: (element.innerText || element.textContent || '').trim().slice(0, 240),
-        disabled: 'disabled' in element ? Boolean((element as HTMLButtonElement).disabled) : false,
-        bounds: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
-        style: { display: style.display, visibility: style.visibility, opacity: style.opacity, position: style.position, zIndex: style.zIndex, overflow: style.overflow },
-        visibleByLayout: intersectsViewport && style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0,
-        centerCoveredBy: top && top !== element && !element.contains(top) ? {
-          tag: (top as HTMLElement).tagName.toLowerCase(), id: (top as HTMLElement).id || null,
-        } : null,
+        url: location.href,
+        title: document.title,
+        readyState: document.readyState,
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+        scroll: {
+          width: document.documentElement.scrollWidth,
+          height: document.documentElement.scrollHeight,
+          x: window.scrollX,
+          y: window.scrollY,
+        },
+        bodyText: (document.body?.innerText || '').slice(0, 12000),
+        domSnapshot: (document.body?.innerHTML || '').slice(0, 60000),
+        interactiveElements: interactive,
+        eventTrace:
+          (window as Window & { __zdRuntimeEvidence?: Array<Record<string, unknown>> })
+            .__zdRuntimeEvidence ?? [],
       };
-    });
-    return {
-      url: location.href,
-      title: document.title,
-      readyState: document.readyState,
-      viewport: { width: window.innerWidth, height: window.innerHeight },
-      scroll: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight, x: window.scrollX, y: window.scrollY },
-      bodyText: (document.body?.innerText || '').slice(0, 12000),
-      domSnapshot: (document.body?.innerHTML || '').slice(0, 60000),
-      interactiveElements: interactive,
-      eventTrace: (window as Window & { __zdRuntimeEvidence?: Array<Record<string, unknown>> }).__zdRuntimeEvidence ?? [],
-    };
-  }).catch((error) => ({ captureError: String(error) }));
+    })
+    .catch((error) => ({ captureError: String(error) }));
 
   const evidence = {
-    test: { title: testInfo.title, file: testInfo.file, status: testInfo.status, expectedStatus: testInfo.expectedStatus, duration: testInfo.duration },
+    test: {
+      title: testInfo.title,
+      file: testInfo.file,
+      status: testInfo.status,
+      expectedStatus: testInfo.expectedStatus,
+      duration: testInfo.duration,
+    },
     runtime: pageState,
     network: capture.network,
     console: capture.console,
     pageErrors: capture.pageErrors,
-    instrumentationLimit: 'Generic event/DOM/network capture does not prove a particular application handler function was invoked. Add a targeted spy or application trace marker when that distinction is necessary.',
+    instrumentationLimit:
+      'Generic event/DOM/network capture does not prove a particular application handler function was invoked. Add a targeted spy or application trace marker when that distinction is necessary.',
   };
   await writeFile(testInfo.outputPath('runtime-evidence.json'), JSON.stringify(evidence, null, 2));
-  await page.screenshot({ path: testInfo.outputPath('final-screen.png'), fullPage: true }).catch(() => undefined);
+  await page
+    .screenshot({ path: testInfo.outputPath('final-screen.png'), fullPage: true })
+    .catch(() => undefined);
 });
 
 const profile = {
