@@ -1,10 +1,10 @@
 {
-  "id": "CI-021",
+  "id": "CI-022",
   "purpose": "verification",
-  "question": "When session rotation returns HTTP 503, does the Android client preserve the possibly valid credential and avoid both replacement writes and local credential clearing?",
-  "package": "@zerodeck/android",
-  "file": "test/session-client.test.ts",
-  "testName": "does not clear a possibly valid credential when rotation is temporarily unavailable",
-  "expectedObservation": "Runtime log reports exactly one POST, HTTP 503, the unchanged stored credential, zero secure writes and zero secure clears; the client rejects with reason unavailable.",
+  "question": "Does the approved account-deletion policy schedule personal-data deletion 30 days after request and retain minimal audit evidence for 12 calendar months after deletion?",
+  "package": "@zerodeck/api",
+  "file": "test/account-deletion-policy.test.ts",
+  "testName": "deletes personal data 30 days after request and retains minimal audit evidence for 12 calendar months after deletion",
+  "expectedObservation": "Runtime log reports deletion due 2026-12-28T12:34:56.789Z and audit retention through 2027-12-28T12:34:56.789Z, with the approved purpose and reason.",
   "runner": "vitest"
 }
