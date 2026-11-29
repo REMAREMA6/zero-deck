@@ -196,6 +196,7 @@ export default function WebsiteLinkScreen({
                   onSubmitEditing={checkLink}
                   style={s.input}
                   accessibilityLabel="Website link"
+                  testID="website-url-input"
                 />
                 <Pressable style={s.pasteButton} onPress={pasteLink}>
                   <Feather name="clipboard" size={18} color={C.muted} />
@@ -215,6 +216,7 @@ export default function WebsiteLinkScreen({
                   value={consent}
                   onValueChange={setConsent}
                   accessibilityLabel="Consent to sharing this URL with the approved reputation provider"
+                  testID="url-sharing-consent"
                   trackColor={{ false: '#C8D4E5', true: '#8DBBFA' }}
                   thumbColor={consent ? C.blue : '#FFFFFF'}
                 />
@@ -227,6 +229,7 @@ export default function WebsiteLinkScreen({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Check link"
+                testID="check-link"
                 style={[s.checkButton, !consent && { opacity: 0.55 }]}
                 disabled={!consent}
                 onPress={checkLink}
