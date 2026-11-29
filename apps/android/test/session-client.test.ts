@@ -216,9 +216,7 @@ describe('Android session rotation client', () => {
     const fetcher = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       expect(String(url)).toBe('https://api.example.test/v1/sessions/current/rotate');
       expect(init?.method).toBe('POST');
-      expect(new Headers(init?.headers).get('authorization')).toBe(
-        'Bearer possibly-valid-token',
-      );
+      expect(new Headers(init?.headers).get('authorization')).toBe('Bearer possibly-valid-token');
       responseStatus = 503;
       return new Response(null, { status: responseStatus });
     });
