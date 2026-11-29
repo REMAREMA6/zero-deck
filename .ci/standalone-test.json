@@ -8,5 +8,5 @@
   "file": "e2e/security-workspace.spec.ts",
   "testName": "dashboard layout and empty state at small-phone",
   "expectedObservation": "Dashboard content and empty state are visible, document width does not exceed viewport, and runtime evidence captures events, DOM, element visibility, network, console, screenshot, video and trace.",
-  "evidenceRevision": "ancestor-overflow-diagnostic"
+  "evidenceRevision": "narrow-grid-stretch-fix"
 }
