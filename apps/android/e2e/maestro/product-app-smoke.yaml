@@ -8,7 +8,7 @@ appId: com.zerodeck.app
 - assertVisible: 'Welcome back.'
 - assertVisible: 'Email address'
 - takeScreenshot: 01-sign-in
-- tapOn: 'Back'
+- tapOn: 'Back to home'
 - assertVisible: 'See clearly.'
 - tapOn: 'Create account'
 - assertVisible: 'Create your account.'
