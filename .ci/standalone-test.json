@@ -1,0 +1,11 @@
+{
+  "id": "R002-WEB-001",
+  "branch": "ci/standalone/round-002/web-dashboard-small-phone",
+  "runner": "playwright",
+  "purpose": "investigative",
+  "question": "At the 320px small-phone viewport, what does the running Web security dashboard render, how does its layout fit the viewport, and what interactive/visible elements are present?",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "dashboard layout and empty state at small-phone",
+  "expectedObservation": "Dashboard content and empty state are visible, document width does not exceed viewport, and runtime evidence captures events, DOM, element visibility, network, console, screenshot, video and trace."
+}
