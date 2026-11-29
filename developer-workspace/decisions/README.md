@@ -23,6 +23,7 @@ This directory preserves explicit Product Owner decisions and workflow correctio
 | 2026-11-29 | Explicit names for Reference Software Rules and ZeroDeck Product Software Rules | Active | [Software Rules classification names](2026-11-29-software-rules-classification-names.md) |
 | 2026-11-29 | Implementation completion requires verified working behaviour | Active — mandatory Developer rule | [Implementation completion requires verification](2026-11-29-implementation-completion-requires-verification.md) |
 | 2026-11-29 | Product-scoped rule families for future software projects | Active | [Software rule families are product-scoped](2026-11-29-software-rule-families-are-product-scoped.md) |
+| 2026-11-29 | Runtime-evidence-first testing and one-problem investigation rounds | Active — Product Owner decision | [Runtime-evidence-first testing and investigation rounds](2026-11-29-runtime-evidence-first-testing-and-investigation-rounds.md) |
 
 ## Existing project decisions and policies to preserve
 
