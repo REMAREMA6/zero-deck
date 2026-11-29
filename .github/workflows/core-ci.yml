@@ -82,7 +82,9 @@ jobs:
 
       # Task 3.8: verifies immediate access/session revocation, the approved 30-day
       # deletion schedule, post-deletion 12-month audit retention and worker execution.
-      # The worker is exercised against the CI PostgreSQL 17 service.
+      # Task 3.9: verifies enumeration resistance, credential boundaries, replay,
+      # stale-client recovery, cross-platform sessions and database-outage denial.
+      # PostgreSQL-backed identity and authorization tests use the CI PostgreSQL 17 service.
       - name: PostgreSQL integration tests
         run: pnpm --filter @zerodeck/api test:integration
 
