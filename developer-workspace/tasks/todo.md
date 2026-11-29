@@ -287,6 +287,31 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 **Worker command:** `pnpm --filter @zerodeck/api account-deletions:execute`. The `.github/workflows/account-deletion-scheduler.yml` workflow runs it daily at 02:00 UTC and supports manual dispatch. Configure the repository Actions secret `DATABASE_URL` before enabling production execution.  
 **Estimated scope:** Medium/Large.
 
+
+### B8. Authentication/authorization abuse and cross-platform security verification
+
+**Status: Implementation and focused tests added on `main`; full Core CI verification pending.** This slice closes the 3.9 verification gaps without inventing security thresholds or weakening the server-authoritative identity model.
+
+**Abuse and security cases**
+- [x] Account enumeration: registration duplicates return the same generic acceptance response; unknown-account and wrong-password sign-in return the same status and response body.
+- [x] Credential exposure: passwords are stored only as Argon2id verifiers; session and recovery credentials are persisted only as hashes. Web session tokens stay in HttpOnly cookies and are omitted from browser-readable JSON. Android session tokens stay in secure storage and are omitted from rotation metadata. Registration and authentication database errors do not echo credentials or internal database details.
+- [x] Replay: recovery challenges are single-use; superseded session tokens are rejected; concurrent rotation of one session permits only one successful rotation.
+- [x] Stale clients: Web clears a cookie when the API definitively returns 401; Android clears secure storage on definitive 401 during restore or rotation. A 503/network outage does not erase a possibly valid Android credential or Web cookie.
+- [x] Database outage: session profile/sign-in/rotation failures return sanitized errors; authorization denies when its database dependency is unavailable; no client-supplied entitlement or role flags can override server state.
+- [x] Cross-platform principal: Web and Android sign-ins resolve to the same server account principal while receiving distinct session identities.
+- [x] No secrets in error responses: API failure tests assert passwords, tokens and injected internal error details are absent.
+
+**Verification files**
+- API: `apps/api/test/account-registration.integration.test.ts`, `apps/api/test/sessions.integration.test.ts`, `apps/api/test/account-recovery.integration.test.ts`, `apps/api/test/authorization.integration.test.ts`.
+- Web: `apps/web/app/api/sessions/route.test.ts`, `apps/web/app/api/session/route.test.ts`, existing rotation/logout tests.
+- Android: `apps/android/test/session-client.test.ts`, `apps/android/test/session-storage.test.ts`; `App.tsx` delegates restore to the tested session client boundary.
+
+**Unresolved thresholds and release boundary**
+- No login/recovery rate limit, lockout count, abuse-scoring threshold, resend cadence, or alert threshold has been selected without Product Owner/security approval. Existing challenge lifetimes remain explicit injected configuration; no production default is invented.
+- The tests verify fail-closed behavior and credential boundaries, not a production abuse-detection service. These numeric policy choices remain an explicit owner/security disposition before production reliance; they must not be silently inferred from test fixtures.
+
+**Verification command:** full GitHub Actions Core CI (formatting, typecheck, unit tests, PostgreSQL integration tests, and API/Web/Android builds). Record the successful run here before marking Architect outcome 3.9 Done.
+
 ### C1. File access and capability adapters
 
 **Status: Complete — Web and Android selectors/access adapters, cancellation, unavailable/revoked handles, unreadable access, unsupported/unassessed input handling and network-boundary tests are verified. File-type support remains `not_evaluated`; the product does not invent formats or limits and does not start a scan on selection. Clean full CI passed in [run 46150614089](https://github.com/REMAREMA6/zero-deck/actions/runs/46150614089).**
