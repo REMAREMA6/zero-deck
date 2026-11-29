@@ -10,7 +10,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { presentFileAnalysisResult, type AnalysisLifecycle, type FileAnalysisOutcome } from './analysis-presentation';
+import {
+  presentFileAnalysisResult,
+  type AnalysisLifecycle,
+  type FileAnalysisOutcome,
+} from './analysis-presentation';
 
 const C = {
   navy: '#192D47',
@@ -154,128 +158,116 @@ export default function SecurityScannerResultScreen({
             <View style={[s.columns, !desktop && s.columnsMobile]}>
               <View style={[s.mainColumn, !desktop && s.mainColumnMobile]}>
                 <View style={s.resultCard}>
-                  
-                      <View
-                        style={[
-                          s.threatBanner,
-                          presentation.isNoKnownThreat && s.safeThreatBanner,
-                          !presentation.isThreatPositive &&
-                            !presentation.isNoKnownThreat &&
-                            s.neutralThreatBanner,
-                        ]}
-                      >
-                        <View
-                          style={[
-                            s.alertCircle,
-                            presentation.isNoKnownThreat && s.safeAlertCircle,
-                            !presentation.isThreatPositive &&
-                              !presentation.isNoKnownThreat &&
-                              s.neutralAlertCircle,
-                          ]}
-                        >
-                          <Feather
-                            name={
-                              presentation.isThreatPositive
-                                ? 'alert-circle'
-                                : presentation.isNoKnownThreat
-                                  ? 'check-circle'
-                                  : 'info'
-                            }
-                            size={38}
-                            color={C.white}
-                          />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={s.threatTitle}>Analysis unavailable</Text>
-                          <Text style={s.threatDescription}>
-                            {presentation.explanation}
-                          </Text>
-                        </View>
-                      </View>
+                  <View
+                    style={[
+                      s.threatBanner,
+                      presentation.isNoKnownThreat && s.safeThreatBanner,
+                      !presentation.isThreatPositive &&
+                        !presentation.isNoKnownThreat &&
+                        s.neutralThreatBanner,
+                    ]}
+                  >
+                    <View
+                      style={[
+                        s.alertCircle,
+                        presentation.isNoKnownThreat && s.safeAlertCircle,
+                        !presentation.isThreatPositive &&
+                          !presentation.isNoKnownThreat &&
+                          s.neutralAlertCircle,
+                      ]}
+                    >
+                      <Feather
+                        name={
+                          presentation.isThreatPositive
+                            ? 'alert-circle'
+                            : presentation.isNoKnownThreat
+                              ? 'check-circle'
+                              : 'info'
+                        }
+                        size={38}
+                        color={C.white}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.threatTitle}>Analysis unavailable</Text>
+                      <Text style={s.threatDescription}>{presentation.explanation}</Text>
+                    </View>
+                  </View>
 
-                      <View style={s.fileSummary}>
-                        <View style={s.fileIconBox}>
-                          <MaterialCommunityIcons name="file-pdf-box" size={48} color={C.red} />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={s.fileName}>{fileName}</Text>
-                          <Text style={s.fileMeta}>
-                            {fileType} • {fileSize}
-                          </Text>
-                        </View>
-                      </View>
+                  <View style={s.fileSummary}>
+                    <View style={s.fileIconBox}>
+                      <MaterialCommunityIcons name="file-pdf-box" size={48} color={C.red} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.fileName}>{fileName}</Text>
+                      <Text style={s.fileMeta}>
+                        {fileType} • {fileSize}
+                      </Text>
+                    </View>
+                  </View>
 
-                      <View style={[s.metadata, !desktop && s.metadataMobile]}>
-                        <View style={s.metaItem}>
-                          <Text style={s.metaLabel}>Scan date</Text>
-                          <Text style={s.metaValue}>
-                            {resultDate}
-                          </Text>
-                        </View>
-                        <View style={s.metaItem}>
-                          <Text style={s.metaLabel}>Engine</Text>
-                          <Text style={s.metaValue}>{engineLabel}</Text>
-                        </View>
-                        <View style={s.metaItem}>
-                          <Text style={s.metaLabel}>Result</Text>
-                          <View style={s.resultValue}>
-                            <Feather
-                              name={
-                                presentation.isThreatPositive
-                                  ? 'alert-circle'
-                                  : presentation.isNoKnownThreat
-                                    ? 'check-circle'
-                                    : 'info'
-                              }
-                              size={18}
-                              color={
-                                presentation.isThreatPositive
-                                  ? C.red
-                                  : presentation.isNoKnownThreat
-                                    ? C.green
-                                    : C.blue
-                              }
-                            />
-                            <Text style={s.resultValueText}>Not performed</Text>
-                          </View>
-                        </View>
-                      </View>
-
-                      <View style={s.whatHappened}>
-                        <Text style={s.sectionTitle}>What happened?</Text>
-                        <Text style={s.bodyText}>
-                          {presentation.explanation}
-                        </Text>
-                      </View>
-
-                      <View style={s.quarantinedBanner}>
-                        <MaterialCommunityIcons
-                          name="shield-alert-outline"
-                          size={40}
-                          color={C.green}
+                  <View style={[s.metadata, !desktop && s.metadataMobile]}>
+                    <View style={s.metaItem}>
+                      <Text style={s.metaLabel}>Scan date</Text>
+                      <Text style={s.metaValue}>{resultDate}</Text>
+                    </View>
+                    <View style={s.metaItem}>
+                      <Text style={s.metaLabel}>Engine</Text>
+                      <Text style={s.metaValue}>{engineLabel}</Text>
+                    </View>
+                    <View style={s.metaItem}>
+                      <Text style={s.metaLabel}>Result</Text>
+                      <View style={s.resultValue}>
+                        <Feather
+                          name={
+                            presentation.isThreatPositive
+                              ? 'alert-circle'
+                              : presentation.isNoKnownThreat
+                                ? 'check-circle'
+                                : 'info'
+                          }
+                          size={18}
+                          color={
+                            presentation.isThreatPositive
+                              ? C.red
+                              : presentation.isNoKnownThreat
+                                ? C.green
+                                : C.blue
+                          }
                         />
-                        <View style={{ flex: 1 }}>
-                          <Text style={s.quarantinedTitle}>Quarantine is unavailable.</Text>
-                          <Text style={s.quarantinedText}>
-                            No file has been moved, isolated or stored by ZeroDeck.
-                          </Text>
-                        </View>
+                        <Text style={s.resultValueText}>Not performed</Text>
                       </View>
+                    </View>
+                  </View>
 
-                      <View style={[s.actions, !desktop && s.actionsMobile]}>
-                        <Pressable style={s.primaryButton} onPress={onViewQuarantine}>
-                          <MaterialCommunityIcons name="shield-check" size={21} color={C.white} />
-                          <Text style={s.primaryButtonText}>View quarantine</Text>
-                        </Pressable>
-                        <Pressable style={[s.outlineButton, { opacity: 0.55 }]} disabled>
-                          <Feather name="trash-2" size={19} color={C.blue} />
-                          <Text style={s.outlineButtonText}>Delete unavailable</Text>
-                        </Pressable>
-                        <Pressable style={s.textButton} onPress={onScanAnother}>
-                          <Text style={s.textButtonText}>Scan another file</Text>
-                        </Pressable>
-                      </View>
-                    
+                  <View style={s.whatHappened}>
+                    <Text style={s.sectionTitle}>What happened?</Text>
+                    <Text style={s.bodyText}>{presentation.explanation}</Text>
+                  </View>
+
+                  <View style={s.quarantinedBanner}>
+                    <MaterialCommunityIcons name="shield-alert-outline" size={40} color={C.green} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.quarantinedTitle}>Quarantine is unavailable.</Text>
+                      <Text style={s.quarantinedText}>
+                        No file has been moved, isolated or stored by ZeroDeck.
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={[s.actions, !desktop && s.actionsMobile]}>
+                    <Pressable style={s.primaryButton} onPress={onViewQuarantine}>
+                      <MaterialCommunityIcons name="shield-check" size={21} color={C.white} />
+                      <Text style={s.primaryButtonText}>View quarantine</Text>
+                    </Pressable>
+                    <Pressable style={[s.outlineButton, { opacity: 0.55 }]} disabled>
+                      <Feather name="trash-2" size={19} color={C.blue} />
+                      <Text style={s.outlineButtonText}>Delete unavailable</Text>
+                    </Pressable>
+                    <Pressable style={s.textButton} onPress={onScanAnother}>
+                      <Text style={s.textButtonText}>Scan another file</Text>
+                    </Pressable>
+                  </View>
                 </View>
               </View>
 
@@ -287,9 +279,7 @@ export default function SecurityScannerResultScreen({
                     </View>
                     <Text style={s.sideTitle}>What this means</Text>
                   </View>
-                  <Text style={s.sideBody}>
-                    {presentation.explanation}
-                  </Text>
+                  <Text style={s.sideBody}>{presentation.explanation}</Text>
                   <View style={s.tipBox}>
                     <MaterialCommunityIcons name="shield-check" size={30} color={C.blue} />
                     <Text style={s.tipText}>

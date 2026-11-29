@@ -46,7 +46,12 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function SecurityScannerFlow({ onBrowseFile, onCheckUrl, onOpenAccount, analysisResult }: Props) {
+export default function SecurityScannerFlow({
+  onBrowseFile,
+  onCheckUrl,
+  onOpenAccount,
+  analysisResult,
+}: Props) {
   const [screen, setScreen] = useState<Screen>('dashboard');
   const resolvedAnalysisResult = analysisResult ?? createAnalysisFailureResult();
   const [selectedFile, setSelectedFile] = useState<SelectedFileForScreen | null>(null);

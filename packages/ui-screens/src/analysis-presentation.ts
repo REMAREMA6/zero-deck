@@ -1,8 +1,4 @@
-import type {
-  AnalysisLifecycle,
-  FileAnalysisOutcome,
-  FileAnalysisResult,
-} from '@zerodeck/domain';
+import type { AnalysisLifecycle, FileAnalysisOutcome, FileAnalysisResult } from '@zerodeck/domain';
 
 export type { AnalysisLifecycle, FileAnalysisOutcome };
 export type FileAnalysisPresentationInput = FileAnalysisResult;
@@ -35,8 +31,7 @@ const LIFECYCLE_LABELS: Record<AnalysisLifecycle, string> = {
 export function presentFileAnalysisResult(
   result: FileAnalysisPresentationInput,
 ): FileAnalysisPresentation {
-  const isThreatPositive =
-    result.outcome === 'confirmed_threat' || result.outcome === 'suspicious';
+  const isThreatPositive = result.outcome === 'confirmed_threat' || result.outcome === 'suspicious';
   const isNoKnownThreat = result.outcome === 'no_known_threat_found';
 
   return {

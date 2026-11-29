@@ -125,7 +125,9 @@ export default function QuarantineScreen({
             <View style={s.privacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
               <View style={{ flex: 1 }}>
-                <Text style={s.privacyTitle}>No file content is read or uploaded by this quarantine screen.</Text>
+                <Text style={s.privacyTitle}>
+                  No file content is read or uploaded by this quarantine screen.
+                </Text>
                 <Text style={s.privacyCopy}>
                   No file is stored, isolated, restored or deleted in this build.
                 </Text>
