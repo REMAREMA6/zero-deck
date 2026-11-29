@@ -63,21 +63,21 @@ jobs:
       - name: Verify preserved owner-supplied interface source
         run: node scripts/verify-reference-interface.mjs
 
-      - name: Prebuild and compile the production Android app
+      - name: Prebuild and compile the standalone production Android APK
         run: |
           pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
           cd apps/android/android
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk /tmp/zerodeck-product-debug.apk
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk /tmp/zerodeck-product-release.apk
 
-      - name: Prebuild and compile the native screen-flow test app
+      - name: Prebuild and compile the standalone native E2E APK
         env:
           EXPO_PUBLIC_ZD_ANDROID_E2E: '1'
         run: |
           pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
           cd apps/android/android
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk /tmp/zerodeck-ui-e2e-debug.apk
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk /tmp/zerodeck-ui-e2e-release.apk
 
       - name: Install Maestro UI automation
         run: |
@@ -98,7 +98,7 @@ jobs:
             set -euo pipefail
             mkdir -p apps/android/e2e/artifacts
 
-            adb install /tmp/zerodeck-product-debug.apk
+            adb install /tmp/zerodeck-product-release.apk
             maestro test --format junit --output apps/android/e2e/artifacts/product-app-smoke.xml apps/android/e2e/maestro/product-app-smoke.yaml
             adb shell screencap -p /sdcard/zerodeck-product-smoke.png
             adb pull /sdcard/zerodeck-product-smoke.png apps/android/e2e/artifacts/zerodeck-product-smoke.png
@@ -106,7 +106,7 @@ jobs:
 
             adb shell mkdir -p /sdcard/Download
             adb push apps/android/e2e/fixtures/zerodeck-native-e2e-fixture.txt /sdcard/Download/zerodeck-native-e2e-fixture.txt
-            adb install /tmp/zerodeck-ui-e2e-debug.apk
+            adb install /tmp/zerodeck-ui-e2e-release.apk
             maestro test --format junit --output apps/android/e2e/artifacts/security-workspace.xml apps/android/e2e/maestro/security-workspace.yaml
             adb shell screencap -p /sdcard/zerodeck-security-workspace.png
             adb pull /sdcard/zerodeck-security-workspace.png apps/android/e2e/artifacts/zerodeck-security-workspace.png
@@ -119,4 +119,4 @@ jobs:
           if-no-files-found: warn
           path: |
             apps/android/e2e/artifacts/**
-            apps/android/android/app/build/outputs/apk/debug/app-debug.apk
+            apps/android/android/app/build/outputs/apk/release/app-release.apk
