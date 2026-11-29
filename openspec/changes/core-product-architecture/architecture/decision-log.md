@@ -1,7 +1,7 @@
 # Core Product Architecture — Decision Log
 
 **Change:** `core-product-architecture`  
-**Status:** Revised by Architect; OpenSpec validation passed on 2026-11-29; pending Product Owner architecture review. The Owner has separately directed the Developer to resume existing core work after outcome 1.6; this does not approve hosted integrations, production-provider activation or deployment.  
+**Status:** Reconciled by Architect on 2026-11-29 against the complete Software Rules collection and current Developer implementation/evidence; OpenSpec validation of this latest revision is pending. Product Owner architecture review remains pending. This does not approve hosted integrations, production-provider activation or deployment.  
 **Decision detail:** [design.md](../design.md)  
 **Requirement mapping:** [requirement-traceability.md](requirement-traceability.md)  
 **Deferred questions:** [open-decision-register.md](open-decision-register.md)
