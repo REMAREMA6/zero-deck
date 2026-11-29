@@ -10,8 +10,9 @@ export default defineConfig({
   outputDir: './test-results',
   use: {
     baseURL: 'http://127.0.0.1:3100',
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    trace: 'on',
+    screenshot: 'on',
+    video: 'on',
   },
   webServer: {
     command: 'pnpm start --hostname 127.0.0.1 --port 3100',
