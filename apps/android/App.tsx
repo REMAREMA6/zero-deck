@@ -485,7 +485,11 @@ function AppContent() {
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.topbar}>
             <Brand />
-            <Pressable accessibilityRole="button" accessibilityLabel="Back to home" onPress={() => setScreen('home')}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to home"
+              onPress={() => setScreen('home')}
+            >
               <Text style={styles.backAction}>Back</Text>
             </Pressable>
           </View>
@@ -557,7 +561,11 @@ function AppContent() {
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.topbar}>
             <Brand />
-            <Pressable accessibilityRole="button" accessibilityLabel="Back to home" onPress={() => setScreen('home')}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to home"
+              onPress={() => setScreen('home')}
+            >
               <Text style={styles.backAction}>Back</Text>
             </Pressable>
           </View>
@@ -632,7 +640,11 @@ function AppContent() {
         <ScrollView contentContainerStyle={styles.container}>
           <View style={styles.topbar}>
             <Brand />
-            <Pressable accessibilityRole="button" accessibilityLabel="Back to home" onPress={() => setScreen('home')}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back to home"
+              onPress={() => setScreen('home')}
+            >
               <Text style={styles.backAction}>Back</Text>
             </Pressable>
           </View>
