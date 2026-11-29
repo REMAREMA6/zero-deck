@@ -89,3 +89,20 @@ Do not infer the owner's intended investigative purpose from a test name alone. 
 ## Execution boundary
 
 Do not launch the full test suite as a substitute for this process. Do not launch ten tests in one workflow and count them as ten independent CIs. Do not start the expensive Android emulator workflow until focused prerequisites and individually executed tests have cleared their gates. The Android emulator workflow remains the final broader verification after the individual checks. Do not infer the results of CI-002 through CI-010 from CI-001. Inspect each run only when it is relevant to the current investigation and under the Owner's latest direction. The earlier blanket wait instruction has been superseded to the extent of the Owner's explicit authorization to inspect CI-001 and proceed with the harness correction.
+
+
+## Outcome 2.7 Web runtime evidence instrumentation
+
+The existing Web Playwright file `apps/web/e2e/security-workspace.spec.ts` contains 14 independently executable browser E2E instances: seven responsive viewport cases and seven navigation/file-selection/URL/quarantine cases.
+
+A runtime evidence hook has now been added to these browser tests. For each test it records:
+- browser click/input/change/submit events and the post-dispatch visible text/DOM effect;
+- DOM mutation counts;
+- final DOM snapshot and body text;
+- interactive element bounds, computed visibility/layout styles and possible center-point occlusion;
+- network requests/responses/failures, browser console messages and page errors;
+- a final screenshot, video and Playwright trace, including successful test executions.
+
+The evidence explicitly states that generic browser event capture does not prove a particular application handler function was invoked. A targeted spy or application trace marker is still required when that distinction is material.
+
+The standalone CI runner now supports one Playwright test per independent workflow run and retains the browser evidence directory. The first pilot exposed a setup failure before the browser test ran: the workflow had not built the shared `@zerodeck/contracts` and `@zerodeck/domain` workspace packages before the Next.js production build. That setup sequence has been corrected; the focused pilot retry is in progress. **Do not count this pilot as a browser test result until the selected Playwright test actually executes and its evidence artifact is reviewed.**
