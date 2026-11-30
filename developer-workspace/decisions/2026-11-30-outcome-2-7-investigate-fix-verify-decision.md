@@ -1,7 +1,7 @@
 # Owner Decision — Outcome 2.7 Investigation, Fix and Verification
 
 **Date:** 2026-11-30  
-**Status:** Active; investigation not yet launched under this decision  
+**Status:** Active; full-scope investigation authorized and underway (Owner update, 2026-11-30)  
 **Applies to:** Architect outcome 2.7 — integrate the existing owner-supplied interface screens into Web and Android
 
 ## Decision
@@ -43,3 +43,8 @@ Outcome 2.7 is not complete merely because existing tests are green or because t
 - and, only after those conditions, the final comprehensive CI workflow.
 
 This decision does not expand the product scope beyond SCR-02–SCR-09 and does not imply that the malware engine, production URL reputation provider, or quarantine capability has been approved or implemented.
+
+
+## Owner execution override — 2026-11-30
+
+The Owner has reaffirmed and made explicit that the earlier pause and any numeric investigation ceiling are overruled. The full relevant Task 2.7 investigation may proceed without a 50-test cap or mini-batch stop. Continue autonomously through all material runtime scenarios, capture and preserve evidence for each CI investigation, diagnose and fix only evidence-confirmed defects, verify fixes with fresh runtime evidence, and update the evidence report, Developer tracker and continuity handoff as work progresses. Do not stop for routine progress reporting. Stop and request Owner input only when a decision or access/action outside the current authorization is genuinely required, or report completion when the investigation is complete. The final comprehensive CI remains a separate last gate after investigation and fixes; native Android verification remains the final native stage.
