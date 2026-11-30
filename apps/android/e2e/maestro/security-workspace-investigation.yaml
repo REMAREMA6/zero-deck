@@ -1,0 +1,52 @@
+appId: com.zerodeck.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'Your security'
+- takeScreenshot: 00-dashboard
+- tapOn: 'Scan file'
+- assertVisible: 'Choose a file to review'
+- tapOn: 'Browse device'
+- assertVisible: 'Recent'
+- tapOn: 'Show roots'
+- tapOn: 'Downloads'
+- tapOn: 'zerodeck-native-e2e-fixture.txt'
+- assertVisible: 'Selected: zerodeck-native-e2e-fixture.txt'
+- takeScreenshot: 01-file-selection
+- tapOn: 'Continue to analysis status'
+- assertVisible: 'Analysis unavailable'
+- assertVisible: 'No scan was started.'
+- takeScreenshot: 02-scan-progress
+- tapOn: 'View analysis status'
+- assertVisible: 'Analysis status'
+- assertVisible: 'Not performed'
+- takeScreenshot: 03-file-result
+- tapOn: 'View quarantine'
+- assertVisible: 'Quarantined files'
+- assertVisible: 'No quarantined files'
+- takeScreenshot: 04-quarantine-list
+- tapOn: 'View quarantine details'
+- assertVisible: 'Quarantine details unavailable'
+- takeScreenshot: 05-quarantine-details
+- tapOn: 'Back to list'
+- assertVisible: 'Quarantined files'
+- tapOn: 'Back to Home'
+- assertVisible: 'Your security'
+- takeScreenshot: 08-dashboard-return
+- tapOn:
+    id: dashboard-url-input
+- inputText: 'https://example.invalid'
+- tapOn:
+    id: dashboard-url-check
+- assertVisible: 'Check a website link'
+- takeScreenshot: 06-website-link-input
+- tapOn:
+    id: url-sharing-consent
+- tapOn:
+    id: check-link
+- assertVisible: 'Link scan result'
+- assertVisible: 'Check unavailable'
+- assertVisible: 'No production website reputation provider is configured'
+- takeScreenshot: 07-link-result
+- tapOn: 'Back to Home'
+- assertVisible: 'Your security'
