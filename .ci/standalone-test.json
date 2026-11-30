@@ -1,11 +1,11 @@
 {
-  "id": "CI-029",
+  "id": "CI-030",
   "purpose": "investigation",
-  "question": "Does rerunning the due-deletion worker repeat a completed deletion or alter its retained audit record?",
+  "question": "Can two concurrent due-deletion workers process the same scheduled account more than once, and what database state remains?",
   "package": "@zerodeck/api",
   "file": "test/account-deletion.integration.test.ts",
-  "testName": "does not repeat deletion when the due-deletion worker is rerun",
-  "expectedObservation": "Capture both worker result objects, account row count, audit row count, audit status and anonymized account reference after sequential worker executions.",
+  "testName": "processes one due deletion only once across concurrent workers",
+  "expectedObservation": "Capture both worker result objects, total deletions, account row count and retained anonymized audit row after concurrent execution.",
   "runner": "vitest",
   "requiresDatabase": true
 }
