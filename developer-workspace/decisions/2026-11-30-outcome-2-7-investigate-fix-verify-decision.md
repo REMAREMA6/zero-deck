@@ -24,16 +24,13 @@ The objective is to establish that the complete implemented outcome 2.7 works ac
 
 Run the relevant investigation tests together when feasible, while retaining identifiable per-test/scenario observations. Investigate all discovered errors, fix confirmed causes, and use multiple fresh tests to verify fixes. The final comprehensive CI workflow is a separate last gate and must not run until the investigation and fix-verification work is complete.
 
-## 50-test ceiling
+## Investigation scope authorization (Owner update, 2026-11-30)
 
-Before launching tests, calculate and report the total relevant investigation scope. If it exceeds 50 tests, stop and ask the Owner how to proceed. Do not silently run a partial subset or reintroduce mini-batches.
+The Owner has explicitly authorized investigating the complete relevant Task 2.7 scope even when it exceeds 50 tests. The 50-test ceiling is removed for this effort. Do not split the work into mini-batches merely to stay under a numeric limit.
 
-The existing inventory already reports:
-- 146 framework-level test instances in the initial static baseline (132 Vitest declarations plus 14 Playwright instances).
-- A provisional 270 independently identified cases if the 125 authorization matrix combinations are treated independently (256 Vitest cases plus 14 Playwright instances).
-- Maestro decomposition and additional focused probes may increase the count.
+The previous inventory counts (146 framework-level instances; provisional 270 when the authorization matrix is decomposed) are not the test plan. The Owner explicitly rejected relying on the existing pass/fail-heavy test inventory. Select or create runtime investigation scenarios that emit useful evidence: actual screen state, user interaction effects, request/response details, storage/database changes, native device behaviour, logs, screenshots, traces and meaningful zero counts. A scenario that only reports passed/failed without explaining what happened is insufficient.
 
-Therefore the known scope exceeds 50. **No new Task 2.7 investigation run is launched under this decision until the Owner authorizes a reduced scope or a count above 50.**
+**Authorization:** proceed with the full relevant Task 2.7 investigation scope above 50. Run the evidence-producing investigations now. Do not wait for another approval or revive mini-batches.
 
 ## Completion condition
 
