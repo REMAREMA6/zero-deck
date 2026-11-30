@@ -181,8 +181,8 @@ export default function LinkScanResultScreen({
               <View style={[s.topGrid, !desktop && s.topGridMobile]}>
                 <View style={s.linkColumn}>
                   <Text style={s.fieldLabel}>Link checked</Text>
-                  <View style={s.urlRow}>
-                    <Text numberOfLines={1} style={s.urlText}>
+                  <View style={[s.urlRow, !desktop && s.urlRowMobile]}>
+                    <Text numberOfLines={1} style={[s.urlText, !desktop && s.urlTextMobile]}>
                       {url}
                     </Text>
                     <Pressable
@@ -464,7 +464,15 @@ const s = StyleSheet.create({
     borderRadius: 8,
     paddingLeft: 15,
   },
+  urlRowMobile: {
+    flexWrap: 'wrap',
+    paddingTop: 8,
+    paddingRight: 8,
+    paddingBottom: 8,
+    rowGap: 4,
+  },
   urlText: { flex: 1, minWidth: 0, color: C.text, fontSize: 14 },
+  urlTextMobile: { flexBasis: '100%', width: '100%', flexGrow: 0 },
   externalButton: { paddingHorizontal: 10, paddingVertical: 12 },
   copyButton: {
     minHeight: 49,
