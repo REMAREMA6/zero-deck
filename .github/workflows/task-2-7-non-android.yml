@@ -47,11 +47,14 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Formatting check
         run: pnpm lint
-      - name: Type checks
+      - name: Type checks (run even if formatting fails)
+        if: always()
         run: pnpm typecheck
-      - name: Workspace unit tests
+      - name: Workspace unit tests (run even if formatting fails)
+        if: always()
         run: pnpm test
-      - name: PostgreSQL API integration tests
+      - name: PostgreSQL API integration tests (run even if formatting fails)
+        if: always()
         run: pnpm --filter @zerodeck/api test:integration
 
   web-runtime:
