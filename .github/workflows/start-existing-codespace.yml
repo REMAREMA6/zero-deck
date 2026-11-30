@@ -1,4 +1,4 @@
-name: Prepare Task 2.7 Codespace and initiate non-Android app build
+name: Verify existing Task 2.7 Codespace build and start application servers
 
 on:
   workflow_dispatch:
@@ -12,14 +12,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: task-2-7-codespace-build-initiation
+  group: task-2-7-codespace-readiness
   cancel-in-progress: false
 
 jobs:
-  prepare-and-initiate-build:
-    name: Prepare Codespace and confirm build launch
+  verify-build-and-start-app:
+    name: Reuse Codespace, finish build, start and verify services
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150
     steps:
       - name: Install GitHub CLI and jq
         shell: bash
@@ -36,7 +36,7 @@ jobs:
           gh --version
           jq --version
 
-      - name: Find or create the Task 2.7 Codespace
+      - name: Reconnect to the existing investigation Codespace
         id: codespace
         env:
           GH_TOKEN: ${{ secrets.CHATGPT }}
@@ -44,62 +44,44 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$GH_TOKEN" || {
-            echo "::error::CHATGPT secret is unavailable to this workflow."
+            echo "::error::CHATGPT secret is unavailable."
             exit 1
           }
 
           REPOSITORY="REMAREMA6/zero-deck"
           REF="ci/task-2-7/non-android-investigation"
+          EXPECTED_NAME="zero-deck-investigation-v65gq964pvxxfwgxr"
 
-          echo "Checking for an existing Codespace on the investigation branch."
-          EXISTING_NAME="$(gh api "repos/$REPOSITORY/codespaces?per_page=100" \
-            --jq ".codespaces[] | select(.git_status.ref == \"$REF\") | .name" | head -n 1 || true)"
-
-          if [ -n "$EXISTING_NAME" ]; then
-            CODESPACE_NAME="$EXISTING_NAME"
-            echo "Reusing Codespace: $CODESPACE_NAME"
-            STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
-            if [ "$STATE" != "Available" ]; then
-              echo "Starting existing Codespace (state: $STATE)."
-              gh codespace start --codespace "$CODESPACE_NAME"
-            fi
-          else
-            echo "No matching Codespace found; requesting creation."
-            RESPONSE="$(gh api --method POST "repos/$REPOSITORY/codespaces" \
-              -f "ref=$REF" \
-              -f "display_name=Zero Deck Task 2.7 Investigation")"
-            CODESPACE_NAME="$(jq -r '.name // empty' <<< "$RESPONSE")"
-            if [ -z "$CODESPACE_NAME" ]; then
-              echo "::error::Codespaces create response did not contain a name."
-              jq . <<< "$RESPONSE" || true
-              exit 1
-            fi
-            echo "Codespace creation accepted: $CODESPACE_NAME"
-          fi
-
-          echo "Waiting for Codespace state Available."
-          READY=false
-          for attempt in $(seq 1 60); do
-            STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
-            echo "Codespace state check $attempt/60: $STATE"
-            if [ "$STATE" = "Available" ]; then
-              READY=true
-              break
-            fi
-            sleep 20
-          done
-
-          if [ "$READY" != true ]; then
-            echo "::error::Codespace did not become Available within 20 minutes."
-            gh api "user/codespaces/$CODESPACE_NAME" --jq '{name,state,machine,created_at,updated_at}' || true
+          echo "Looking up the existing Codespace; this workflow will not create a replacement."
+          CODESPACE_NAME="$(gh api "repos/$REPOSITORY/codespaces?per_page=100"             --jq ".codespaces[] | select(.name == \"$EXPECTED_NAME\" and .git_status.ref == \"$REF\") | .name" | head -n 1)"
+          if [ -z "$CODESPACE_NAME" ]; then
+            echo "::error::The previously created Codespace $EXPECTED_NAME was not found on $REF."
+            gh api "repos/$REPOSITORY/codespaces?per_page=100"               --jq '.codespaces[] | {name,state,ref:.git_status.ref,repository:.repository.full_name}' || true
             exit 1
           fi
 
-          echo "name=$CODESPACE_NAME" >> "$GITHUB_OUTPUT"
-          echo "Codespace is available: $CODESPACE_NAME"
+          STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
+          echo "Existing Codespace: $CODESPACE_NAME"
+          echo "Current state: $STATE"
+          if [ "$STATE" != "Available" ]; then
+            echo "Starting the existing Codespace."
+            gh codespace start --codespace "$CODESPACE_NAME"
+          fi
 
-      - name: Prepare dependencies and launch the non-Android application build
-        id: build
+          READY=false
+          for attempt in $(seq 1 60); do
+            STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
+            echo "Codespace state $attempt/60: $STATE"
+            if [ "$STATE" = "Available" ]; then READY=true; break; fi
+            sleep 20
+          done
+          if [ "$READY" != true ]; then
+            echo "::error::Existing Codespace did not become Available."
+            exit 1
+          fi
+          echo "name=$CODESPACE_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for the existing build, repair a failed build attempt, and start application services
         env:
           GH_TOKEN: ${{ secrets.CHATGPT }}
           CODESPACE_NAME: ${{ steps.codespace.outputs.name }}
@@ -112,71 +94,198 @@ jobs:
           cat > "$REMOTE_SCRIPT" <<'REMOTE'
           set -euo pipefail
           cd /workspaces/zero-deck
-
           EXPECTED_BRANCH="ci/task-2-7/non-android-investigation"
           ACTUAL_BRANCH="$(git branch --show-current)"
           echo "REPOSITORY_DIR=$PWD"
           echo "GIT_BRANCH=$ACTUAL_BRANCH"
-          if [ "$ACTUAL_BRANCH" != "$EXPECTED_BRANCH" ]; then
-            echo "Unexpected branch; refusing to build the wrong revision."
+          test "$ACTUAL_BRANCH" = "$EXPECTED_BRANCH" || {
+            echo "Wrong branch; refusing to start services."
             exit 10
-          fi
+          }
 
           echo "NODE_VERSION=$(node --version)"
-          node -e 'const major = Number(process.versions.node.split(".")[0]); if (major < 24) { console.error("Node.js 24 or newer is required."); process.exit(1); }'
+          node -e 'if (Number(process.versions.node.split(".")[0]) < 24) process.exit(1)'
           corepack enable
           corepack prepare pnpm@12.0.0 --activate
           echo "PNPM_VERSION=$(pnpm --version)"
 
-          echo "Installing locked dependencies."
-          pnpm install --frozen-lockfile
+          STATE_DIR="/tmp/zero-deck-task-2-7"
+          mkdir -p "$STATE_DIR"
+          BUILD_PID_FILE="$STATE_DIR/non-android-build.pid"
+          BUILD_LOG="$STATE_DIR/non-android-build.log"
+          BUILD_OK=false
 
-          mkdir -p /tmp/zero-deck-task-2-7
-          BUILD_PID_FILE="/tmp/zero-deck-task-2-7/non-android-build.pid"
-          BUILD_LOG="/tmp/zero-deck-task-2-7/non-android-build.log"
+          artifacts_present() {
+            test -f packages/contracts/dist/index.js &&
+            test -f packages/domain/dist/index.js &&
+            test -f apps/api/dist/server.js &&
+            test -s apps/web/.next/BUILD_ID
+          }
 
           if [ -f "$BUILD_PID_FILE" ]; then
-            EXISTING_PID="$(cat "$BUILD_PID_FILE")"
-            if kill -0 "$EXISTING_PID" 2>/dev/null; then
-              echo "BUILD_ALREADY_RUNNING=true"
-              echo "BUILD_PID=$EXISTING_PID"
-              echo "BUILD_LOG=$BUILD_LOG"
-              exit 0
+            BUILD_PID="$(cat "$BUILD_PID_FILE")"
+            echo "Previously launched build PID: $BUILD_PID"
+            for attempt in $(seq 1 360); do
+              if ! ps -p "$BUILD_PID" -o stat= >/tmp/zero-deck-build-process-state 2>/dev/null; then
+                echo "Previously launched build process has exited."
+                break
+              fi
+              PROCESS_STATE="$(tr -d ' ' < /tmp/zero-deck-build-process-state)"
+              if [[ "$PROCESS_STATE" == Z* ]]; then
+                echo "Previously launched build process is a zombie; treating it as exited."
+                break
+              fi
+              if [ $((attempt % 6)) -eq 0 ]; then
+                echo "Build still running ($attempt/360 checks). Recent build output:"
+                tail -n 12 "$BUILD_LOG" || true
+              fi
+              sleep 10
+            done
+            if ps -p "$BUILD_PID" -o stat= >/dev/null 2>&1; then
+              PROCESS_STATE="$(ps -p "$BUILD_PID" -o stat= | tr -d ' ')"
+              if [[ "$PROCESS_STATE" != Z* ]]; then
+                echo "::error::The existing build has not completed within the 60-minute wait window."
+                tail -n 160 "$BUILD_LOG" || true
+                exit 11
+              fi
             fi
+          else
+            echo "No previous build PID record exists; checking the expected build outputs."
           fi
 
-          echo "Launching contracts, domain, API and Web production builds in the background."
-          nohup bash -lc 'cd /workspaces/zero-deck && pnpm --filter @zerodeck/contracts build && pnpm --filter @zerodeck/domain build && pnpm --filter @zerodeck/api build && pnpm --filter @zerodeck/web build' \
-            > "$BUILD_LOG" 2>&1 < /dev/null &
-          BUILD_PID=$!
-          echo "$BUILD_PID" > "$BUILD_PID_FILE"
-          sleep 5
-
-          if ! kill -0 "$BUILD_PID" 2>/dev/null; then
-            echo "BUILD_LAUNCH_CONFIRMED=false"
-            echo "Build process exited before launch could be confirmed. Initial build log:"
-            tail -n 160 "$BUILD_LOG" || true
-            exit 11
+          if artifacts_present; then
+            echo "EXISTING_BUILD=complete"
+            BUILD_OK=true
+          else
+            echo "Existing build outputs are incomplete. Capturing the previous build log before retry."
+            tail -n 200 "$BUILD_LOG" 2>/dev/null || true
+            echo "Running the non-Android production build synchronously and retaining its real exit status."
+            set +e
+            pnpm --filter @zerodeck/contracts build &&
+              pnpm --filter @zerodeck/domain build &&
+              pnpm --filter @zerodeck/api build &&
+              pnpm --filter @zerodeck/web build 2>&1 | tee "$STATE_DIR/non-android-build-retry.log"
+            BUILD_EXIT=$?
+            set -e
+            echo "BUILD_RETRY_EXIT=$BUILD_EXIT"
+            if [ "$BUILD_EXIT" -ne 0 ] || ! artifacts_present; then
+              echo "::error::The non-Android application build is not complete."
+              tail -n 240 "$STATE_DIR/non-android-build-retry.log" || true
+              exit 12
+            fi
+            BUILD_OK=true
           fi
 
-          echo "BUILD_LAUNCH_CONFIRMED=true"
-          echo "BUILD_PID=$BUILD_PID"
-          echo "BUILD_LOG=$BUILD_LOG"
-          echo "BUILD_SCOPE=contracts,domain,api,web (Android excluded)"
-          echo "INITIAL_BUILD_LOG:"
-          tail -n 60 "$BUILD_LOG" || true
+          test "$BUILD_OK" = true
+          echo "BUILD_STATUS=complete"
+          echo "BUILD_OUTPUTS=contracts,domain,api,web"
+          echo "ANDROID_BUILD=not_started"
+
+          echo "Checking Docker availability for the API's PostgreSQL dependency."
+          command -v docker
+          docker info >/dev/null
+
+          DB_NAME="zero-deck-task-2-7-postgres"
+          if docker container inspect "$DB_NAME" >/dev/null 2>&1; then
+            docker start "$DB_NAME" >/dev/null 2>&1 || true
+          else
+            docker run -d --name "$DB_NAME" --restart unless-stopped               -e POSTGRES_DB=zerodeck               -e POSTGRES_USER=zerodeck               -e POSTGRES_PASSWORD=zerodeck_codespace               -p 127.0.0.1:5432:5432 postgres:17
+          fi
+
+          DB_READY=false
+          for attempt in $(seq 1 90); do
+            if docker exec "$DB_NAME" pg_isready -U zerodeck -d zerodeck; then
+              DB_READY=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$DB_READY" != true ]; then
+            echo "::error::PostgreSQL did not become ready."
+            docker logs --tail 160 "$DB_NAME" || true
+            exit 13
+          fi
+
+          export NODE_ENV=development
+          export DATABASE_URL="postgresql://zerodeck:zerodeck_codespace@127.0.0.1:5432/zerodeck"
+          export HOST=0.0.0.0
+          export PORT=4000
+
+          echo "Applying API database migrations."
+          pnpm --filter @zerodeck/api migrate
+
+          mkdir -p "$STATE_DIR"
+          if ! curl --fail --silent http://127.0.0.1:4000/health/ready >/tmp/zero-deck-api-health.json; then
+            echo "Starting the production API server."
+            nohup env NODE_ENV="$NODE_ENV" DATABASE_URL="$DATABASE_URL" HOST="$HOST" PORT="$PORT"               pnpm --filter @zerodeck/api start > "$STATE_DIR/api-server.log" 2>&1 < /dev/null &
+            echo $! > "$STATE_DIR/api-server.pid"
+          else
+            echo "API server already responds as ready."
+          fi
+
+          API_READY=false
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4000/health/ready >/tmp/zero-deck-api-health.json; then
+              API_READY=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$API_READY" != true ]; then
+            echo "::error::API server is not ready."
+            cat "$STATE_DIR/api-server.log" 2>/dev/null || true
+            exit 14
+          fi
+
+          if ! curl --fail --silent http://127.0.0.1:3000/ >/tmp/zero-deck-web-health.html; then
+            echo "Starting the production Web server."
+            nohup env PORT=3000 HOSTNAME=0.0.0.0 API_INTERNAL_URL=http://127.0.0.1:4000               pnpm --filter @zerodeck/web start --hostname 0.0.0.0 --port 3000               > "$STATE_DIR/web-server.log" 2>&1 < /dev/null &
+            echo $! > "$STATE_DIR/web-server.pid"
+          else
+            echo "Web server already responds."
+          fi
+
+          WEB_READY=false
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:3000/ >/tmp/zero-deck-web-health.html; then
+              WEB_READY=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$WEB_READY" != true ]; then
+            echo "::error::Web server is not responding."
+            tail -n 180 "$STATE_DIR/web-server.log" 2>/dev/null || true
+            exit 15
+          fi
+
+          echo "=== FINAL READINESS ==="
+          echo "BUILD_STATUS=complete"
+          echo "POSTGRES_STATUS=ready"
+          echo "API_STATUS=ready"
+          cat /tmp/zero-deck-api-health.json
+          echo "WEB_STATUS=ready"
+          echo "WEB_HTTP_STATUS=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/)"
+          echo "API_HTTP_STATUS=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/health/ready)"
+          echo "LISTENING_PORTS:"
+          (ss -ltnp || true) | grep -E ':3000|:4000|:5432' || true
+          echo "RUNNING_PROCESSES:"
+          ps -ef | grep -E '[n]ext start|[n]ode dist/server.js|[p]npm.*start' || true
+          echo "APP_READY=true"
           REMOTE
 
-          echo "Sending the preparation script to the Codespace over SSH stdin."
-          gh codespace ssh --codespace "$CODESPACE_NAME" -- "cat > /tmp/zero-deck-prepare-task27.sh" < "$REMOTE_SCRIPT"
-          echo "Connecting to Codespace and preparing the application build."
-          gh codespace ssh --codespace "$CODESPACE_NAME" -- bash /tmp/zero-deck-prepare-task27.sh | tee /tmp/codespace-build-initiation.log
-
-          grep -q 'BUILD_LAUNCH_CONFIRMED=true\|BUILD_ALREADY_RUNNING=true' /tmp/codespace-build-initiation.log || {
-            echo "::error::Could not verify that the application build is running."
+          echo "Connecting to the existing Codespace and waiting for full build completion."
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- "cat > /tmp/zero-deck-verify-and-start-task27.sh" < "$REMOTE_SCRIPT"
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- bash /tmp/zero-deck-verify-and-start-task27.sh | tee /tmp/zero-deck-readiness.log
+          grep -q 'APP_READY=true' /tmp/zero-deck-readiness.log || {
+            echo "::error::The application did not reach the required ready state."
             exit 1
           }
 
-          echo "Build launch has been confirmed. The Codespace build continues independently."
-          echo "The workflow intentionally stops here; it does not wait for build completion."
-          echo "codespace_name=$CODESPACE_NAME" >> "$GITHUB_OUTPUT"
+      - name: Upload Codespace build and runtime readiness evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerodeck-task-2-7-codespace-readiness-${{ github.run_id }}
+          if-no-files-found: warn
+          path: /tmp/zero-deck-readiness.log
