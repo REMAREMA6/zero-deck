@@ -1,4 +1,5 @@
 name: Verify existing Task 2.7 Codespace build and start application servers
+# Readiness gate: reuse the existing Codespace, wait for the complete build, then verify live services.
 
 on:
   workflow_dispatch:
