@@ -11,8 +11,7 @@ appId: com.zerodeck.app
 - tapOn: 'Show roots'
 - tapOn: 'Downloads'
 - tapOn: 'zerodeck-native-e2e-fixture.txt'
-- assertVisible: 'Selected'
-- assertVisible: '129 bytes'
+- assertVisible: '129 bytes · text/plain'
 - takeScreenshot: 01-file-selection
 - tapOn: 'Continue to analysis status'
 - assertVisible: 'Analysis unavailable'
