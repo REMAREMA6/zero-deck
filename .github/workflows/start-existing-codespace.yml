@@ -25,11 +25,11 @@ jobs:
       - name: Diagnose token access and create Codespace through REST
         id: codespace
         env:
-          GH_TOKEN: ${{ secrets.github_token }}
+          GH_TOKEN: ${{ secrets.CHATGPT }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$GH_TOKEN" || { echo "github_token secret is unavailable"; exit 1; }
+          test -n "$GH_TOKEN" || { echo "CHATGPT secret is unavailable"; exit 1; }
 
           echo "READ-ONLY TEST: list Codespaces for REMAREMA6/zero-deck"
           set +e
@@ -101,7 +101,7 @@ jobs:
 
       - name: Build and start app services inside Codespace
         env:
-          GH_TOKEN: ${{ secrets.github_token }}
+          GH_TOKEN: ${{ secrets.CHATGPT }}
           CODESPACE_NAME: ${{ steps.codespace.outputs.name }}
         shell: bash
         run: |
