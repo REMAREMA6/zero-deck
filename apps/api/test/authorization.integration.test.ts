@@ -11,7 +11,7 @@ const recordRuntimeEvidence = (record: Record<string, unknown>) => {
   if (evidenceDir) {
     appendFileSync(
       `${evidenceDir}/authorization-runtime-observations.ndjson`,
-      `${JSON.stringify(record)}\\n`,
+      `${JSON.stringify(record)}\n`,
     );
   }
 };
