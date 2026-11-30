@@ -13,8 +13,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: zerodeck-android-maestro-reuse-apks
-  cancel-in-progress: false
+  # Share the legacy Android workflow's group so this test-only run supersedes
+  # any accidental build-and-test run on this branch.
+  group: zerodeck-android-emulator-e2e-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   maestro-existing-apks:
