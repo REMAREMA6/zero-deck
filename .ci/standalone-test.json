@@ -1,22 +1,25 @@
 {
-  "id": "T27-API-AUTH-026",
+  "id": "T27-API-AUTH-MATRIX-ALL",
   "purpose": "investigation",
-  "question": "Does the server deny website-check authorization when permission is explicitly false and fresh while Pro entitlement and Owner activation are true and fresh?",
-  "expectedObservation": "Capture all three gate input rows, the actual authorization decision and reason, expected/actual result, PostgreSQL evidence, selected assertion output and commit SHA.",
-  "purposeDetail": "Corrected selector for matrix case AUTH-026. The prior manifest used AUTH-002 in its title even though the requested false-permission/true-Pro/true-activation combination is AUTH-026; the previous run selected zero tests.",
+  "question": "Across all 125 combinations of permission, Pro entitlement and Owner activation state, plus the four adjacent authorization safeguards in this integration test file, does the API make the correct server-authoritative decision and preserve the expected database effects?",
+  "expectedObservation": "Execute every test in authorization.integration.test.ts against isolated PostgreSQL 17. Preserve all 129 assertion outcomes and the test's per-case TASK27_AUTHORIZATION_MATRIX_EVIDENCE console records, including gate inputs, expected and actual decisions/reasons, plus request/database-side observations from the adjacent safeguards.",
+  "purposeDetail": "Full authorization runtime investigation, intentionally running the entire 129-test file in one CI workload rather than sampling or using the former 50-test cap.",
   "package": "@zerodeck/api",
   "file": "test/authorization.integration.test.ts",
-  "testName": "gate matrix AUTH-026 permission false-fresh pro true-fresh activation true-fresh",
+  "testName": "__ALL__",
   "runner": "vitest",
   "requiresDatabase": true,
-  "testLevel": "PostgreSQL API authorization integration runtime",
+  "selectionMode": "all",
+  "expectedSelectedCount": 129,
+  "testLevel": "Full PostgreSQL API authorization integration runtime",
   "executionTarget": "Existing ZeroDeck Codespace, isolated worktree at workflow commit",
   "evidenceToCapture": [
-    "Unique authorization matrix case ID and all three gate input states",
-    "Actual server authorization decision and reason",
-    "Expected allow/deny outcome and selected assertion status",
-    "PostgreSQL integration runtime result and runner stdout",
-    "Exact selected assertion and commit SHA"
+    "All 125 permission × Pro entitlement × Owner activation combinations with expected and actual decision/reason",
+    "Four additional authorization safeguards and their actual runtime outcomes",
+    "129 selected assertion statuses and failure messages",
+    "Full Vitest stdout/stderr including TASK27_AUTHORIZATION_MATRIX_EVIDENCE console records",
+    "PostgreSQL runtime startup, migration and test environment",
+    "Exact workflow commit SHA and uploaded evidence artifact"
   ],
-  "runnerRevision": 3
+  "runnerRevision": 4
 }
