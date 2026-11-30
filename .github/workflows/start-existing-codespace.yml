@@ -1,6 +1,7 @@
-name: Create Codespace and prepare Zero Deck
+name: Prepare Task 2.7 Codespace and initiate non-Android app build
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - ci/task-2-7/non-android-investigation
@@ -10,100 +11,172 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: task-2-7-codespace-build-initiation
+  cancel-in-progress: false
+
 jobs:
-  create-and-prepare-codespace:
+  prepare-and-initiate-build:
+    name: Prepare Codespace and confirm build launch
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Install GitHub CLI
+      - name: Install GitHub CLI and jq
+        shell: bash
         run: |
+          set -euo pipefail
           type -p gh >/dev/null || {
             sudo apt-get update
             sudo apt-get install -y gh
           }
+          type -p jq >/dev/null || {
+            sudo apt-get update
+            sudo apt-get install -y jq
+          }
+          gh --version
+          jq --version
 
-      - name: Diagnose token access and create Codespace through REST
+      - name: Find or create the Task 2.7 Codespace
         id: codespace
         env:
           GH_TOKEN: ${{ secrets.CHATGPT }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$GH_TOKEN" || { echo "CHATGPT secret is unavailable"; exit 1; }
+          test -n "$GH_TOKEN" || {
+            echo "::error::CHATGPT secret is unavailable to this workflow."
+            exit 1
+          }
 
-          echo "READ-ONLY TEST: list Codespaces for REMAREMA6/zero-deck"
-          set +e
-          gh api --include "repos/REMAREMA6/zero-deck/codespaces?per_page=10" >/tmp/codespaces-list.txt 2>&1
-          LIST_RC=$?
-          set -e
-          echo "GET_EXIT_CODE=$LIST_RC"
-          python3 - <<'PY'
-          import json
-          raw = open("/tmp/codespaces-list.txt", encoding="utf-8", errors="replace").read()
-          for line in raw.splitlines():
-              low = line.lower()
-              if line.startswith("HTTP/") or low.startswith(("x-oauth-scopes:", "x-accepted-oauth-scopes:", "x-github-request-id:")):
-                  print(line)
-          body = raw.split("\\r\\n\\r\\n", 1)[-1].split("\\n\\n", 1)[-1]
-          try:
-              data = json.loads(body)
-              items = data.get("codespaces", []) if isinstance(data, dict) else []
-              print(json.dumps({
-                  "total_count": data.get("total_count") if isinstance(data, dict) else None,
-                  "codespaces": [{
-                      "name": x.get("name"),
-                      "state": x.get("state"),
-                      "ref": (x.get("git_status") or {}).get("ref")
-                  } for x in items]
-              }, indent=2))
-          except Exception:
-              print(body[:2500])
-          PY
+          REPOSITORY="REMAREMA6/zero-deck"
+          REF="ci/task-2-7/non-android-investigation"
 
-          echo "WRITE TEST: create Codespace through GitHub's documented repository REST endpoint"
-          set +e
-          gh api --include --method POST "repos/REMAREMA6/zero-deck/codespaces" \
-            -f "ref=ci/task-2-7/non-android-investigation" \
-            -f "display_name=Zero Deck Investigation" >/tmp/codespaces-create.txt 2>&1
-          CREATE_RC=$?
-          set -e
-          echo "POST_EXIT_CODE=$CREATE_RC"
-          python3 - <<'PY'
-          import json
-          raw = open("/tmp/codespaces-create.txt", encoding="utf-8", errors="replace").read()
-          for line in raw.splitlines():
-              low = line.lower()
-              if line.startswith("HTTP/") or low.startswith(("x-oauth-scopes:", "x-accepted-oauth-scopes:", "x-github-request-id:")):
-                  print(line)
-          body = raw.split("\\r\\n\\r\\n", 1)[-1].split("\\n\\n", 1)[-1]
-          try:
-              data = json.loads(body)
-              if isinstance(data, dict):
-                  result = {k: data[k] for k in ("message", "documentation_url", "status", "errors", "name", "state", "web_url") if k in data}
-                  print(json.dumps(result or data, indent=2))
-              else:
-                  print(json.dumps(data, indent=2))
-          except Exception:
-              print(body[:4000])
-          PY
-          if [ "$CREATE_RC" -ne 0 ]; then
-            echo "GitHub rejected the direct Codespaces REST create request."
-            exit "$CREATE_RC"
+          echo "Checking for an existing Codespace on the investigation branch."
+          EXISTING_NAME="$(gh api "repos/$REPOSITORY/codespaces?per_page=100" \
+            --jq ".codespaces[] | select(.git_status.ref == \"$REF\") | .name" | head -n 1 || true)"
+
+          if [ -n "$EXISTING_NAME" ]; then
+            CODESPACE_NAME="$EXISTING_NAME"
+            echo "Reusing Codespace: $CODESPACE_NAME"
+            STATE="$(gh api "repos/$REPOSITORY/codespaces/$CODESPACE_NAME" --jq '.state')"
+            if [ "$STATE" != "Available" ]; then
+              echo "Starting existing Codespace (state: $STATE)."
+              gh codespace start --codespace "$CODESPACE_NAME"
+            fi
+          else
+            echo "No matching Codespace found; requesting creation."
+            RESPONSE="$(gh api --method POST "repos/$REPOSITORY/codespaces" \
+              -f "ref=$REF" \
+              -f "display_name=Zero Deck Task 2.7 Investigation")"
+            CODESPACE_NAME="$(jq -r '.name // empty' <<< "$RESPONSE")"
+            if [ -z "$CODESPACE_NAME" ]; then
+              echo "::error::Codespaces create response did not contain a name."
+              jq . <<< "$RESPONSE" || true
+              exit 1
+            fi
+            echo "Codespace creation accepted: $CODESPACE_NAME"
           fi
 
-          NAME="$(python3 -c 'import json; d=json.loads(open("/tmp/codespaces-create.txt").read().split("\\n\\n")[-1]); print(d.get("name",""))')"
-          if [ -z "$NAME" ]; then
-            echo "Create request returned without a Codespace name; inspect the response above."
-            exit 2
-          fi
-          echo "Created Codespace: $NAME"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "Waiting for Codespace state Available."
+          READY=false
+          for attempt in $(seq 1 60); do
+            STATE="$(gh api "repos/$REPOSITORY/codespaces/$CODESPACE_NAME" --jq '.state')"
+            echo "Codespace state check $attempt/60: $STATE"
+            if [ "$STATE" = "Available" ]; then
+              READY=true
+              break
+            fi
+            sleep 20
+          done
 
-      - name: Build and start app services inside Codespace
+          if [ "$READY" != true ]; then
+            echo "::error::Codespace did not become Available within 20 minutes."
+            gh api "repos/$REPOSITORY/codespaces/$CODESPACE_NAME" --jq '{name,state,machine,created_at,updated_at}' || true
+            exit 1
+          fi
+
+          echo "name=$CODESPACE_NAME" >> "$GITHUB_OUTPUT"
+          echo "Codespace is available: $CODESPACE_NAME"
+
+      - name: Prepare dependencies and launch the non-Android application build
+        id: build
         env:
           GH_TOKEN: ${{ secrets.CHATGPT }}
           CODESPACE_NAME: ${{ steps.codespace.outputs.name }}
         shell: bash
         run: |
           set -euo pipefail
-          gh codespace ssh --codespace "$CODESPACE_NAME" -- "bash -lc 'cd /workspaces/zero-deck && git branch --show-current && pnpm install --frozen-lockfile && pnpm build && mkdir -p /tmp/zero-deck-logs && (nohup pnpm dev:api >/tmp/zero-deck-logs/api.log 2>&1 </dev/null & echo \\$! >/tmp/zero-deck-logs/api.pid) && (nohup pnpm dev:web >/tmp/zero-deck-logs/web.log 2>&1 </dev/null & echo \\$! >/tmp/zero-deck-logs/web.pid) && sleep 5 && echo SERVICES_STARTED && ps -p \\$ (cat /tmp/zero-deck-logs/api.pid),\\$ (cat /tmp/zero-deck-logs/web.pid) -o pid=,args='"
+          REMOTE_SCRIPT="$(mktemp)"
+          trap 'rm -f "$REMOTE_SCRIPT"' EXIT
+
+          cat > "$REMOTE_SCRIPT" <<'REMOTE'
+          set -euo pipefail
+          cd /workspaces/zero-deck
+
+          EXPECTED_BRANCH="ci/task-2-7/non-android-investigation"
+          ACTUAL_BRANCH="$(git branch --show-current)"
+          echo "REPOSITORY_DIR=$PWD"
+          echo "GIT_BRANCH=$ACTUAL_BRANCH"
+          if [ "$ACTUAL_BRANCH" != "$EXPECTED_BRANCH" ]; then
+            echo "Unexpected branch; refusing to build the wrong revision."
+            exit 10
+          fi
+
+          echo "NODE_VERSION=$(node --version)"
+          node -e 'const major = Number(process.versions.node.split(".")[0]); if (major < 24) { console.error("Node.js 24 or newer is required."); process.exit(1); }'
+          corepack enable
+          corepack prepare pnpm@12.0.0 --activate
+          echo "PNPM_VERSION=$(pnpm --version)"
+
+          echo "Installing locked dependencies."
+          pnpm install --frozen-lockfile
+
+          mkdir -p /tmp/zero-deck-task-2-7
+          BUILD_PID_FILE="/tmp/zero-deck-task-2-7/non-android-build.pid"
+          BUILD_LOG="/tmp/zero-deck-task-2-7/non-android-build.log"
+
+          if [ -f "$BUILD_PID_FILE" ]; then
+            EXISTING_PID="$(cat "$BUILD_PID_FILE")"
+            if kill -0 "$EXISTING_PID" 2>/dev/null; then
+              echo "BUILD_ALREADY_RUNNING=true"
+              echo "BUILD_PID=$EXISTING_PID"
+              echo "BUILD_LOG=$BUILD_LOG"
+              exit 0
+            fi
+          fi
+
+          echo "Launching contracts, domain, API and Web production builds in the background."
+          nohup bash -lc 'cd /workspaces/zero-deck && pnpm --filter @zerodeck/contracts build && pnpm --filter @zerodeck/domain build && pnpm --filter @zerodeck/api build && pnpm --filter @zerodeck/web build' \
+            > "$BUILD_LOG" 2>&1 < /dev/null &
+          BUILD_PID=$!
+          echo "$BUILD_PID" > "$BUILD_PID_FILE"
+          sleep 5
+
+          if ! kill -0 "$BUILD_PID" 2>/dev/null; then
+            echo "BUILD_LAUNCH_CONFIRMED=false"
+            echo "Build process exited before launch could be confirmed. Initial build log:"
+            tail -n 160 "$BUILD_LOG" || true
+            exit 11
+          fi
+
+          echo "BUILD_LAUNCH_CONFIRMED=true"
+          echo "BUILD_PID=$BUILD_PID"
+          echo "BUILD_LOG=$BUILD_LOG"
+          echo "BUILD_SCOPE=contracts,domain,api,web (Android excluded)"
+          echo "INITIAL_BUILD_LOG:"
+          tail -n 60 "$BUILD_LOG" || true
+          REMOTE
+
+          REMOTE_B64="$(base64 -w 0 "$REMOTE_SCRIPT")"
+          echo "Connecting to Codespace and preparing the application build."
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- bash -lc \
+            "printf '%s' '$REMOTE_B64' | base64 -d | bash" | tee /tmp/codespace-build-initiation.log
+
+          grep -q 'BUILD_LAUNCH_CONFIRMED=true\|BUILD_ALREADY_RUNNING=true' /tmp/codespace-build-initiation.log || {
+            echo "::error::Could not verify that the application build is running."
+            exit 1
+          }
+
+          echo "Build launch has been confirmed. The Codespace build continues independently."
+          echo "The workflow intentionally stops here; it does not wait for build completion."
+          echo "codespace_name=$CODESPACE_NAME" >> "$GITHUB_OUTPUT"
