@@ -611,5 +611,12 @@ for (const width of [320, 390, 768]) {
     expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
     expect(geometry.left).toBeGreaterThanOrEqual(0);
     expect(geometry.right).toBeLessThanOrEqual(width);
+
+    const resultCard = urlRow.locator('..');
+    const resultCardWidth = await resultCard.evaluate((element) => ({
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+    }));
+    expect(resultCardWidth.scrollWidth).toBeLessThanOrEqual(resultCardWidth.clientWidth);
   });
 }
