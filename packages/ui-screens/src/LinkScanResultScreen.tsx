@@ -243,7 +243,7 @@ export default function LinkScanResultScreen({
 
                 <View style={s.checkedCard}>
                   <View style={s.checkedHeading}>
-                    <MaterialCommunityIcons name="shield-check" size={22} color={C.green} />
+                    <Feather name="info" size={22} color={C.blue} />
                     <Text style={s.checkedTitle}>
                       {verdict === 'blocked'
                         ? 'Request denied'
