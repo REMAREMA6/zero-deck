@@ -1,4 +1,4 @@
-name: Start existing Codespace and prepare Zero Deck
+name: Create Codespace and prepare Zero Deck
 
 on:
   push:
@@ -11,9 +11,9 @@ permissions:
   contents: read
 
 jobs:
-  prepare-codespace:
+  create-and-prepare-codespace:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Install GitHub CLI
         run: |
@@ -22,7 +22,7 @@ jobs:
             sudo apt-get install -y gh
           }
 
-      - name: Find and start the existing Codespace
+      - name: Create a new Codespace for the investigation branch
         id: codespace
         env:
           GH_TOKEN: ${{ secrets.github_token }}
@@ -30,21 +30,22 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$GH_TOKEN" || { echo "github_token secret is unavailable"; exit 1; }
-          echo "Checking token identity (no token value will be printed):"
-          gh api user --jq '"authenticated as: " + .login'
-          echo "Checking classic PAT scopes, if GitHub exposes them:"
-          gh api -i user 2>/dev/null | tr -d '\r' | grep -i '^x-oauth-scopes:' || echo "No X-OAuth-Scopes header returned (this can happen with fine-grained tokens or app tokens)."
-          echo "Checking Codespaces endpoint access:"
-          gh api -i repos/REMAREMA6/zero-deck/codespaces?per_page=1 2>&1 | sed -n '/^HTTP\//p;/^x-accepted-github-permissions:/Ip;/^x-oauth-scopes:/Ip;/^\r$/d;/Resource not accessible/p' || true
-          gh codespace list --repo REMAREMA6/zero-deck --json name,repository,gitStatus,state > /tmp/codespaces.json
-          NAME="$(jq -r '[.[] | select(.repository == "REMAREMA6/zero-deck" and .gitStatus.ref == "ci/task-2-7/non-android-investigation")] | first | .name // empty' /tmp/codespaces.json)"
+
+          echo "Requesting creation of a new Codespace for REMAREMA6/zero-deck..."
+          gh codespace create \
+            --repo REMAREMA6/zero-deck \
+            --branch ci/task-2-7/non-android-investigation \
+            --display-name "Zero Deck Investigation"
+
+          echo "Finding the newly created Codespace by repository and branch..."
+          gh codespace list --json name,repository,gitStatus,state > /tmp/codespaces.json
+          NAME="$(jq -r '[.[] | select(.repository == "REMAREMA6/zero-deck" and .gitStatus.ref == "ci/task-2-7/non-android-investigation")] | sort_by(.state) | last | .name // empty' /tmp/codespaces.json)"
           if [ -z "$NAME" ]; then
-            echo "No existing Codespace found for the target repository and branch."
+            echo "Codespace creation command returned, but no matching Codespace appeared in the list."
             jq -r '.[] | [.name,.repository,.gitStatus.ref,.state] | @tsv' /tmp/codespaces.json
             exit 2
           fi
-          echo "Found existing Codespace: $NAME"
-          gh codespace start --codespace "$NAME"
+          echo "Created/found Codespace: $NAME"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
       - name: Build and start app services inside Codespace
@@ -54,4 +55,4 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh codespace ssh --codespace "$CODESPACE_NAME" -- "bash -lc 'cd /workspaces/zero-deck && git branch --show-current && pnpm install --frozen-lockfile && pnpm build && mkdir -p /tmp/zero-deck-logs && (nohup pnpm dev:api >/tmp/zero-deck-logs/api.log 2>&1 </dev/null & echo \$! >/tmp/zero-deck-logs/api.pid) && (nohup pnpm dev:web >/tmp/zero-deck-logs/web.log 2>&1 </dev/null & echo \$! >/tmp/zero-deck-logs/web.pid) && sleep 5 && echo SERVICES_STARTED && ps -p \$(cat /tmp/zero-deck-logs/api.pid),\$(cat /tmp/zero-deck-logs/web.pid) -o pid=,args='"
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- "bash -lc 'cd /workspaces/zero-deck && git branch --show-current && pnpm install --frozen-lockfile && pnpm build && mkdir -p /tmp/zero-deck-logs && (nohup pnpm dev:api >/tmp/zero-deck-logs/api.log 2>&1 </dev/null & echo \\$! >/tmp/zero-deck-logs/api.pid) && (nohup pnpm dev:web >/tmp/zero-deck-logs/web.log 2>&1 </dev/null & echo \\$! >/tmp/zero-deck-logs/web.pid) && sleep 5 && echo SERVICES_STARTED && ps -p \\$ (cat /tmp/zero-deck-logs/api.pid),\\$ (cat /tmp/zero-deck-logs/web.pid) -o pid=,args='"
