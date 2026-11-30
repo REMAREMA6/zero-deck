@@ -27,7 +27,7 @@ test('live production Codespace Web and API readiness plus unauthenticated works
 
   const homeResponse = await page.goto('http://127.0.0.1:3000/');
   expect(homeResponse?.status()).toBe(200);
-  const homeHeading = (await page.locator('#hero-title').textContent())?.replace(/\\s+/g, ' ').trim();
+  const homeHeading = (await page.locator('#hero-title').textContent())?.replace(/\s+/g, ' ').trim();
   expect(homeHeading).toContain('See clearly.');
   expect(homeHeading).toContain('Stay in control.');
 
@@ -45,7 +45,7 @@ test('live production Codespace Web and API readiness plus unauthenticated works
 
   const securityResponse = await page.goto('http://127.0.0.1:3000/security');
   expect(securityResponse?.status()).toBe(200);
-  await expect(page).toHaveURL(/\\/login$/);
+  await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
   await expect(page.locator('#login-email')).toBeVisible();
   await expect(page.locator('#login-password')).toBeVisible();
@@ -83,7 +83,7 @@ test('live production Codespace Web and API readiness plus unauthenticated works
   if (evidenceDir) {
     appendFileSync(
       `${evidenceDir}/live-production-runtime-observations.ndjson`,
-      `${JSON.stringify(observation)}\\n`,
+      `${JSON.stringify(observation)}\n`,
     );
   }
 });
