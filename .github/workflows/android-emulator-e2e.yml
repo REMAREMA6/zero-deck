@@ -2,7 +2,9 @@ name: ZeroDeck Android Emulator E2E
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - ci/task-2-7/non-android-investigation
     paths:
       - 'apps/android/**'
       - 'packages/ui-screens/**'
