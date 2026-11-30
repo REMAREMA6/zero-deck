@@ -1,0 +1,31 @@
+name: Validate GitHub Actions Workflow Definitions
+
+on:
+  push:
+    branches:
+      - ci/task-2-7/non-android-investigation
+    paths:
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out workflow definitions
+        uses: actions/checkout@v4
+
+      - name: Set up Go for the pinned actionlint release
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.0'
+
+      - name: Install pinned actionlint
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+
+      - name: Validate every workflow file
+        run: "$(go env GOPATH)/bin/actionlint" -color .github/workflows/*.yml
