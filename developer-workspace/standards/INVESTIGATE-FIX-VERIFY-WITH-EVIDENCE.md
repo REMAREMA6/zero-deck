@@ -58,7 +58,7 @@ A test's pass/fail status is metadata, not the evidence. The record must answer 
 - Work against the complete named outcome (for this effort, Architect outcome 2.7), not artificial numbered batches.
 - Run the relevant investigation tests together when the execution environment supports it; preserve per-test/scenario runtime evidence and identify which cases ran, failed, were skipped or never started.
 - The final comprehensive CI workflow is a separate last gate. Do not run it until investigation is complete, confirmed production defects are fixed, and multiple fresh verification tests establish the fixes.
-- The Owner set a 50-test investigation ceiling. First calculate and report the scope. If the required count exceeds 50, stop before launching the investigation and ask the Owner how to reduce or authorize the larger scope. Do not silently split into batches or start a partial run.
+- The Owner initially set a 50-test preflight ceiling, then explicitly authorized the full Task 2.7 investigation even when it exceeds 50. For Task 2.7, proceed across the full relevant scope without artificial batches. Do not substitute the existing pass/fail-heavy inventory for evidence-producing investigations.
 - Keep the runtime inventory, implementation tracker, outcome report and continuity handoff aligned. Do not mark the outcome Done while any required runtime behaviour is unverified or unresolved.
 
 **Owner's instruction:** “Investigate first, capture why it failed, fix it, then prove with fresh runtime evidence that it works. Do not just report pass/fail.”
