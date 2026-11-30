@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-011",
+  "id": "T27-WEB-012",
   "purpose": "investigation",
-  "question": "Does SCR-06 website checking require explicit consent, submit only the consented URL to the API, and avoid fetching the destination directly from the browser?",
-  "expectedObservation": "Capture disabled/enabled Check link state, consent checkbox interaction, exact POST payload, provider-unavailable result, evidence that the destination host was not requested by the browser, network trace, console/page errors, screenshot/trace/video.",
-  "purposeDetail": "Independent SCR-06 website URL consent and browser non-fetch investigation.",
+  "question": "Does SCR-07 website result presentation keep an authorization denial distinct from a cancellation caused by an authorization change?",
+  "expectedObservation": "Capture both consented POST payloads, response statuses and error codes, denied/cancelled screen headings and explanations, route/state transitions, network, console/page errors, screenshots, video and trace.",
+  "purposeDetail": "Independent SCR-07 denied-versus-cancelled result-state investigation.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "website check requires consent and never fetches the destination in the browser",
+  "testName": "website result keeps denied and cancelled states distinct",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 14,
+  "runnerRevision": 15,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
