@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-002",
+  "id": "T27-WEB-003",
   "purpose": "investigation",
-  "question": "At a 390px phone viewport, does SCR-02 Home Dashboard render its primary actions, recent activity, empty result state, quarantine status and navigation without clipping or overlap?",
-  "expectedObservation": "Capture the 390px dashboard state, rendered content, interactive control geometry, overflow and ancestor measurements, network activity, console/page errors, and screenshot/trace/video.",
-  "purposeDetail": "Independent phone-width runtime investigation for the SCR-02 Home Dashboard in the existing Codespace.",
+  "question": "At 768px tablet width, does SCR-02 Home Dashboard render all primary content and navigation within the viewport without clipping or overlap?",
+  "expectedObservation": "Record 768px rendered state, visible control geometry, overflow candidates, events, network, console/page errors, screenshot, video and trace.",
+  "purposeDetail": "Independent responsive Web runtime investigation for Outcome 2.7 SCR-02 Home Dashboard in the existing Codespace.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "dashboard layout and empty state at phone",
+  "testName": "dashboard layout and empty state at tablet",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 5,
+  "runnerRevision": 6,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
