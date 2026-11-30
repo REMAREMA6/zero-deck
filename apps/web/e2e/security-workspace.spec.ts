@@ -506,6 +506,14 @@ test('website check requires consent and never fetches the destination in the br
   });
   await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/No approved provider response was available/).first()).toBeVisible();
+
+  const urlRow = page.getByText('Link checked', { exact: true }).locator('..').locator('..');
+  const urlRowWidth = await urlRow.evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+  }));
+  expect(urlRowWidth.scrollWidth).toBeLessThanOrEqual(urlRowWidth.clientWidth);
+
   expect(destinationRequested).toBe(false);
 });
 
