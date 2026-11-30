@@ -78,8 +78,17 @@ jobs:
           }
           if (!['vitest','playwright'].includes(m.runner ?? 'vitest')) throw new Error('Unsupported runner');
           const root = process.cwd();
-          const target = path.resolve(root, m.file);
-          if (!target.startsWith(root + path.sep) || !fs.existsSync(target)) throw new Error('Manifest test file is missing or outside repository');
+          const candidates = ['apps','packages'].flatMap(base => fs.readdirSync(path.join(root,base), {withFileTypes:true})
+            .filter(entry => entry.isDirectory())
+            .map(entry => path.join(root,base,entry.name)));
+          const packageRoot = candidates.find(dir => {
+            const manifestPath = path.join(dir,'package.json');
+            return fs.existsSync(manifestPath) && JSON.parse(fs.readFileSync(manifestPath,'utf8')).name === m.package;
+          });
+          if (!packageRoot) throw new Error('Manifest package does not exist in this workspace: '+m.package);
+          const target = path.resolve(packageRoot, m.file);
+          if (!target.startsWith(packageRoot + path.sep) || !fs.existsSync(target)) throw new Error('Manifest test file is missing or outside its package');
+          console.log('PACKAGE_ROOT='+packageRoot);
           console.log('INVESTIGATION_MANIFEST='+JSON.stringify(m));
           NODE
           MANIFEST_FILE="$WORKTREE/.ci/standalone-test.json"
