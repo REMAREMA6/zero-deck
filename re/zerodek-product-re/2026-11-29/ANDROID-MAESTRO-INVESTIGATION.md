@@ -221,3 +221,60 @@ The diagnostic flow now dismisses the keyboard and scrolls until the dashboard c
 - **Rebuild status:** none.
 
 The diagnostic flow now asserts the full observed sentence. The next run is intended to verify that both Maestro flows can complete end-to-end and produce clean JUnit evidence, still using the original preserved APKs only.
+
+
+## 16. Final Maestro investigation run — both flows passed
+
+<badge>SUCCESS</badge>
+
+- **Maestro workflow run:** [46539786325](https://github.com/REMAREMA6/zero-deck/actions/runs/46539786325)
+- **Workflow commit:** `6ec78b624a4417a3c13bf4295f0725ce107b230d`
+- **Actionlint validation:** [46539786286](https://github.com/REMAREMA6/zero-deck/actions/runs/46539786286) — passed.
+- **Evidence artifact:** [15435383442](https://github.com/REMAREMA6/zero-deck/actions/runs/46539786325/artifacts/15435383442)
+- **Artifact name:** `zerodeck-android-maestro-investigation-46539786325`
+- **Workflow result:** success. APK download, APK validation, Java/Maestro setup, KVM preflight, emulator boot, both Maestro flows, diagnostics, and evidence upload all completed successfully.
+
+### JUnit results
+
+| Maestro flow | Tests | Failures | Result |
+|---|---:|---:|---|
+| `product-app-smoke` | 1 | 0 | Passed |
+| `security-workspace-investigation` | 1 | 0 | Passed |
+| **Total** | **2** | **0** | **Passed** |
+
+### Final runtime observations
+
+1. **Production app:** home, sign-in and registration flow completed. Screenshots and JUnit evidence are in the artifact.
+2. **File selection:** the native file picker selected the 129-byte `text/plain` fixture. The displayed name varied between the original filename and an opaque `msf:1000000017` value in different executions; the final flow verified the selected-file metadata and retained the screenshots.
+3. **Analysis:** the app reported analysis unavailable because an approved local analysis engine is not configured. Scan date/result were `Not performed`. No file content was read or uploaded.
+4. **Quarantine:** the app reported quarantine unavailable, zero quarantined files, and no quarantined item available for details. No file was moved or isolated.
+5. **Website link:** the test submitted `https://example.invalid` through the consent flow. The result was `Check unavailable` because no production website reputation provider is configured in this test build. The UI stated no provider verdict was available and no page was opened or crawled.
+
+### APK identity and no-rebuild confirmation
+
+The test-only workflow downloaded the original artifact from run `46494749055` and verified the same hashes recorded in the earlier attempts:
+
+- Product APK SHA-256: `20413b28e862a6f7c5f292a4b2fd94588083f60dcc6ee9992ab186ecb8b058b7`
+- Native E2E APK SHA-256: `2815b668fa1c7ad0142eb021096b446a6c84bb6a23c2f25a9438bc520e1bda56`
+
+The test-only workflow contains no Expo prebuild, Gradle, or APK compilation step. Both APKs were downloaded from the preserved artifact and installed as-is.
+
+### Investigation conclusion
+
+The requested final Maestro evidence has been collected. Both flows passed end-to-end. The evidence establishes the current build's explicit unavailable states for file analysis, quarantine and production website reputation checks. It also records the native picker display-name variation and the narrow portrait quarantine-details layout for later review.
+
+**No application fixes were implemented in this investigation.** The only changes made were investigation documentation, the isolated Maestro probe, and CI workflow configuration needed to reuse the existing APKs and collect reliable evidence.
+
+## 17. Correction and containment record — legacy workflow path filter
+
+The first attempt to keep the diagnostic flow under `apps/android/e2e/maestro/` matched the legacy `android-emulator-e2e.yml` push path filter. This unintentionally started the old build-and-test workflow. The exact execution evidence is:
+
+- [Run 46534706873](https://github.com/REMAREMA6/zero-deck/actions/runs/46534706873) was cancelled during the production Android build step. Its logs show Gradle configuration and dependency/library tasks had started (including library `assembleRelease` tasks), but cancellation occurred before the standalone production app APK was produced. Its uploaded artifact [15432759065](https://github.com/REMAREMA6/zero-deck/actions/runs/46534706873/artifacts/15432759065) is only a 632-byte emulator diagnostics log; it contains no APK.
+- [Run 46535474997](https://github.com/REMAREMA6/zero-deck/actions/runs/46535474997) was cancelled during workspace dependency installation, before the Gradle/Android build steps.
+
+**Correction to the earlier status update:** the first unintended run did begin Gradle dependency/library work; it was not stopped before Gradle started. It did not produce a new application APK. No new APK was used by any Maestro run.
+
+Containment:
+- The investigation Maestro probe is stored under `re/zerodek-product-re/2026-11-29/maestro/`, outside `apps/android/**`.
+- The test-only workflow shares the legacy Android workflow's concurrency group and cancels in-progress conflicting runs.
+- The final successful Maestro run used only the preserved APKs and produced no build output.
