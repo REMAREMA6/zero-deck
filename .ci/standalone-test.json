@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-013",
+  "id": "T27-WEB-014",
   "purpose": "investigation",
-  "question": "Does SCR-07 avoid presenting a provider's no-known-match or inconclusive response as a safe verdict?",
-  "expectedObservation": "Capture provider response bodies, displayed verdict labels and explanations for no_match and inconclusive, absence of safe/clean claims, network events, console/page errors, screenshots, video and trace.",
-  "purposeDetail": "Independent SCR-07 verdict wording and safety-claim investigation.",
+  "question": "Do SCR-08 Quarantine list and SCR-09 Quarantine details accurately disclose that quarantine storage and item isolation are unavailable, without inventing records or actions?",
+  "expectedObservation": "Capture quarantine list and details routes, exact unavailable copy, item count and empty-data state, enabled/disabled actions, navigation transitions, network requests, console/page errors, screenshots, video and trace.",
+  "purposeDetail": "Independent SCR-08/SCR-09 quarantine unavailable-state and no-fabricated-records investigation.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "no-known-match and inconclusive URL results are not presented as safe",
+  "testName": "quarantine list and details show unavailable states without invented records",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 16,
+  "runnerRevision": 17,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
