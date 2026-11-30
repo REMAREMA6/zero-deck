@@ -240,8 +240,8 @@ describe('Android session rotation client', () => {
         requestCount: fetcher.mock.calls.length,
         responseStatus,
         storedCredential: values.get('session'),
-        secureWrites: storage.write.mock.calls.length,
-        secureClears: storage.clear.mock.calls.length,
+        secureWrites: vi.mocked(storage.write).mock.calls.length,
+        secureClears: vi.mocked(storage.clear).mock.calls.length,
       }),
     );
   });
