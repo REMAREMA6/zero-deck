@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-012",
+  "id": "T27-WEB-013",
   "purpose": "investigation",
-  "question": "Does SCR-07 website result presentation keep an authorization denial distinct from a cancellation caused by an authorization change?",
-  "expectedObservation": "Capture both consented POST payloads, response statuses and error codes, denied/cancelled screen headings and explanations, route/state transitions, network, console/page errors, screenshots, video and trace.",
-  "purposeDetail": "Independent SCR-07 denied-versus-cancelled result-state investigation.",
+  "question": "Does SCR-07 avoid presenting a provider's no-known-match or inconclusive response as a safe verdict?",
+  "expectedObservation": "Capture provider response bodies, displayed verdict labels and explanations for no_match and inconclusive, absence of safe/clean claims, network events, console/page errors, screenshots, video and trace.",
+  "purposeDetail": "Independent SCR-07 verdict wording and safety-claim investigation.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "website result keeps denied and cancelled states distinct",
+  "testName": "no-known-match and inconclusive URL results are not presented as safe",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 15,
+  "runnerRevision": 16,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
