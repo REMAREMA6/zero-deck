@@ -51,7 +51,7 @@ jobs:
           echo "CODESPACE_STATE_BEFORE=$STATE"
           if [ "$STATE" != "Available" ]; then
             echo "Starting the existing Codespace (no replacement will be created)."
-            gh codespace start --codespace "$CODESPACE_NAME"
+            gh api --method POST "user/codespaces/$CODESPACE_NAME/start"
           fi
 
           READY=false
