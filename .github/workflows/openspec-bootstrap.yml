@@ -30,7 +30,7 @@ jobs:
 
       - name: Install OpenSpec CLI
         run: |
-          npm install --global @fission-ai/openspec@latest
+          npm install --global @fission-ai/openspec@2.2.0
           openspec --version
 
       - name: Initialize OpenSpec workspace
