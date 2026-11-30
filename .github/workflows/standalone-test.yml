@@ -47,13 +47,14 @@ jobs:
           trap 'rm -f "$REMOTE_SCRIPT"' EXIT
 
           cat > "$REMOTE_SCRIPT" <<'REMOTE'
-          set -uo pipefail
+          set -euo pipefail
           REPO="/workspaces/zero-deck"
           RUN_ID="$1"
           TARGET_SHA="$2"
           WORKTREE="/tmp/zerodeck-investigation-$RUN_ID"
           EVIDENCE="/tmp/zerodeck-evidence-$RUN_ID"
           mkdir -p "$EVIDENCE"
+          export EVIDENCE
           cd "$REPO"
 
           echo "CODESPACE=$(hostname)"
@@ -79,7 +80,6 @@ jobs:
           const root = process.cwd();
           const target = path.resolve(root, m.file);
           if (!target.startsWith(root + path.sep) || !fs.existsSync(target)) throw new Error('Manifest test file is missing or outside repository');
-          fs.writeFileSync('/tmp/zerodeck-manifest.json', JSON.stringify(m));
           console.log('INVESTIGATION_MANIFEST='+JSON.stringify(m));
           NODE
           MANIFEST_FILE="$WORKTREE/.ci/standalone-test.json"
