@@ -206,3 +206,18 @@ The diagnostic probe now asserts the stable full metadata node `129 bytes · tex
 - **Rebuild status:** none.
 
 The diagnostic flow now dismisses the keyboard and scrolls until the dashboard check button is visible before tapping it. The next run will continue the link-check scenario and capture its result.
+
+
+## 15. Test-only attempt 8 — full link-check result captured
+
+- **Workflow run:** [46538893370](https://github.com/REMAREMA6/zero-deck/actions/runs/46538893370)
+- **Workflow commit:** `35404cf7fcfd738168daf3c0e03bb66797f600b4`
+- **Evidence artifact:** [15435517405](https://github.com/REMAREMA6/zero-deck/actions/runs/46538893370/artifacts/15435517405)
+- **Production app smoke:** passed (one flow, zero failures).
+- **Native security flow:** passed fixture selection, analysis status, quarantine list/details, return to dashboard, URL entry, consent, and submission; it reached the link-result screen.
+- **Link result:** the screen displayed `Check unavailable`, with the exact explanation `No production website reputation provider is configured in this test build.` It also displayed `No provider result is available`, warned not to interpret the result as safe, and stated that no page was opened or crawled.
+- **Network/provider interpretation:** this run does not demonstrate a production reputation check. The test build explicitly returned an unavailable result because no production provider is configured; the screen says no page was opened or crawled.
+- **Assertion failure:** the flow expected only the substring `No production website reputation provider is configured`, while the accessible text node contains the full sentence ending `in this test build.`. This is a text-selector mismatch; the screenshot confirms the intended unavailable result was displayed.
+- **Rebuild status:** none.
+
+The diagnostic flow now asserts the full observed sentence. The next run is intended to verify that both Maestro flows can complete end-to-end and produce clean JUnit evidence, still using the original preserved APKs only.
