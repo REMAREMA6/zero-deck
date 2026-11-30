@@ -293,4 +293,78 @@ describe('policy-gated account deletion with PostgreSQL', () => {
       await app.close();
     }
   });
+
+  it('rejects an invalid deletion schedule without mutating account state', async () => {
+    if (!pool) throw new Error('PostgreSQL is unavailable.');
+    const now = new Date('2026-11-28T12:00:00.000Z');
+    const email = 'CI027-' + randomUUID() + '@example.test';
+    await createAccountRegistrationService(pool, registrationPolicy).register({email,password:'current-password'});
+    const sessions = createSessionService(pool, () => now);
+    const issued = await sessions.authenticate(email,'current-password');
+    const deletion = createAccountDeletionService(pool,createFreshAuthenticationGuard(pool),{
+      resolveSchedule: async () => ({deletionDueAt:now,auditRetention:{purpose:'test',reason:'invalid',retainUntil:new Date('2027-01-01T00:00:00.000Z')}})
+    },() => now);
+    const app = buildApp({database:pool,sessionService:sessions,accountDeletion:deletion});
+    try {
+      const response = await app.inject({method:'POST',url:'/v1/account/deletion',headers:{authorization:'Bearer '+issued!.sessionToken},payload:{currentPassword:'current-password',confirmation:ACCOUNT_DELETION_CONFIRMATION}});
+      const account = await pool.query<{status:string}>('SELECT status FROM accounts WHERE account_id=$1',[issued!.accountId]);
+      const session = await sessions.authenticateToken(issued!.sessionToken);
+      const rows = await pool.query('SELECT 1 FROM account_deletion_requests WHERE account_id=$1',[issued!.accountId]);
+      console.log('[CI-027 runtime observation]',JSON.stringify({status:response.statusCode,body:response.json(),accountStatus:account.rows[0]?.status,sessionValid:session!==null,deletionRequestRows:rows.rowCount}));
+      expect(response.statusCode).toBe(503); expect(account.rows[0]?.status).toBe('active'); expect(session).not.toBeNull(); expect(rows.rowCount).toBe(0);
+    } finally { await app.close(); }
+  });
+
+  it('preserves account state when the policy resolver throws', async () => {
+    if (!pool) throw new Error('PostgreSQL is unavailable.');
+    const email = 'CI028-' + randomUUID() + '@example.test';
+    await createAccountRegistrationService(pool,registrationPolicy).register({email,password:'current-password'});
+    const sessions = createSessionService(pool);
+    const issued = await sessions.authenticate(email,'current-password');
+    const deletion = createAccountDeletionService(pool,createFreshAuthenticationGuard(pool),{resolveSchedule:async()=>{throw new Error('policy resolver test failure');}});
+    const app = buildApp({database:pool,sessionService:sessions,accountDeletion:deletion});
+    try {
+      const response = await app.inject({method:'POST',url:'/v1/account/deletion',headers:{authorization:'Bearer '+issued!.sessionToken},payload:{currentPassword:'current-password',confirmation:ACCOUNT_DELETION_CONFIRMATION}});
+      const account = await pool.query<{status:string}>('SELECT status FROM accounts WHERE account_id=$1',[issued!.accountId]);
+      const session = await sessions.authenticateToken(issued!.sessionToken);
+      const rows = await pool.query('SELECT 1 FROM account_deletion_requests WHERE account_id=$1',[issued!.accountId]);
+      console.log('[CI-028 runtime observation]',JSON.stringify({status:response.statusCode,body:response.json(),accountStatus:account.rows[0]?.status,sessionValid:session!==null,deletionRequestRows:rows.rowCount}));
+      expect(response.statusCode).toBe(500); expect(account.rows[0]?.status).toBe('active'); expect(session).not.toBeNull(); expect(rows.rowCount).toBe(0);
+    } finally { await app.close(); }
+  });
+
+  it('does not repeat deletion when the due-deletion worker is rerun', async () => {
+    if (!pool) throw new Error('PostgreSQL is unavailable.');
+    let now = new Date('2026-11-28T12:00:00.000Z');
+    const email = 'CI029-' + randomUUID() + '@example.test';
+    await createAccountRegistrationService(pool,registrationPolicy).register({email,password:'current-password'});
+    const sessions = createSessionService(pool,()=>now);
+    const issued = await sessions.authenticate(email,'current-password');
+    const deletion = createAccountDeletionService(pool,createFreshAuthenticationGuard(pool),{resolveSchedule:async(_id,at)=>({deletionDueAt:new Date(at.getTime()+1000),auditRetention:{purpose:'test',reason:'idempotency',retainUntil:new Date('2028-01-01T00:00:00.000Z')}})},()=>now);
+    await deletion.requestDeletion({accountId:issued!.accountId,currentPassword:'current-password',confirmation:ACCOUNT_DELETION_CONFIRMATION});
+    now = new Date(now.getTime()+2000);
+    const first = await deletion.executeDueDeletions(); const second = await deletion.executeDueDeletions();
+    const account = await pool.query('SELECT 1 FROM accounts WHERE account_id=$1',[issued!.accountId]);
+    const audit = await pool.query<{status:string;account_id:string|null}>('SELECT status,account_id FROM account_deletion_requests WHERE deletion_due_at<=$1',[now]);
+    console.log('[CI-029 runtime observation]',JSON.stringify({first,second,accountRows:account.rowCount,auditRows:audit.rowCount,auditStatus:audit.rows[0]?.status,auditAccountId:audit.rows[0]?.account_id}));
+    expect(first.deletedAccounts).toBe(1); expect(second.deletedAccounts).toBe(0); expect(account.rowCount).toBe(0); expect(audit.rowCount).toBe(1); expect(audit.rows[0]?.status).toBe('completed'); expect(audit.rows[0]?.account_id).toBeNull();
+  });
+
+  it('processes one due deletion only once across concurrent workers', async () => {
+    if (!pool) throw new Error('PostgreSQL is unavailable.');
+    let now = new Date('2026-11-28T12:00:00.000Z');
+    const email = 'CI030-' + randomUUID() + '@example.test';
+    await createAccountRegistrationService(pool,registrationPolicy).register({email,password:'current-password'});
+    const sessions = createSessionService(pool,()=>now);
+    const issued = await sessions.authenticate(email,'current-password');
+    const deletion = createAccountDeletionService(pool,createFreshAuthenticationGuard(pool),{resolveSchedule:async(_id,at)=>({deletionDueAt:new Date(at.getTime()+1000),auditRetention:{purpose:'test',reason:'concurrent workers',retainUntil:new Date('2028-01-01T00:00:00.000Z')}})},()=>now);
+    await deletion.requestDeletion({accountId:issued!.accountId,currentPassword:'current-password',confirmation:ACCOUNT_DELETION_CONFIRMATION});
+    now = new Date(now.getTime()+2000);
+    const [first,second] = await Promise.all([deletion.executeDueDeletions(),deletion.executeDueDeletions()]);
+    const account = await pool.query('SELECT 1 FROM accounts WHERE account_id=$1',[issued!.accountId]);
+    const audit = await pool.query<{status:string;account_id:string|null}>('SELECT status,account_id FROM account_deletion_requests WHERE deletion_due_at<=$1',[now]);
+    console.log('[CI-030 runtime observation]',JSON.stringify({first,second,totalDeleted:first.deletedAccounts+second.deletedAccounts,accountRows:account.rowCount,auditRows:audit.rowCount,auditStatus:audit.rows[0]?.status,auditAccountId:audit.rows[0]?.account_id}));
+    expect(first.deletedAccounts+second.deletedAccounts).toBe(1); expect(account.rowCount).toBe(0); expect(audit.rowCount).toBe(1); expect(audit.rows[0]?.status).toBe('completed'); expect(audit.rows[0]?.account_id).toBeNull();
+  });
+
 });
