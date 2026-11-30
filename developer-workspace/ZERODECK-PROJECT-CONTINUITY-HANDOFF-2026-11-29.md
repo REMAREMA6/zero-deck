@@ -453,7 +453,7 @@ This section is the authoritative continuation point for Task 2.7. Where earlier
 
 - Repository: `REMAREMA6/zero-deck`
 - Active branch: `ci/task-2-7/non-android-investigation`
-- Latest branch revision observed for this handoff: `f6b53fb5e00f141bc514f0ab222f009a518eef56`
+- Latest branch revision observed for this handoff: `2c48458bf52ced978abbc7501964788aef56f8d7`
 - Latest Task 2.7 evidence report: [`docs/task-2.7-investigation-evidence.md`](../docs/task-2.7-investigation-evidence.md)
 - Latest evidence report verification run: [GitHub Actions #46422858562](https://github.com/REMAREMA6/zero-deck/actions/runs/46422858562)
 - Browser evidence artifact: [15379168593](https://github.com/REMAREMA6/zero-deck/actions/runs/46422858562/artifacts/15379168593)
@@ -489,7 +489,7 @@ Read the current evidence report before extending or restating these findings.
 
 Run [#46406027790](https://github.com/REMAREMA6/zero-deck/actions/runs/46406027790) built the production APK and native E2E APK, installed Maestro and passed the KVM prerequisite step. The combined emulator boot/native-app exercise failed. The diagnostics step did not finish, artifact upload remained pending, and the run has no retrievable logs or artifacts. GitHub reports the run/job as cancelled. The 65-minute job lifetime is consistent with the configured 60-minute timeout being reached, but the precise failing operation is **not established**.
 
-Consequently, there is no evidence to say the app crashed, emulator failed to boot, ADB stalled, Maestro failed, or a UI assertion failed. No Android product-code fix is justified by this run. The investigation branch contains workflow evidence-capture hardening, but that hardening has not been exercised by a new native run. **Do not launch that run now.** Native APK/emulator verification remains the final stage.
+Consequently, there is no evidence to say the app crashed, emulator failed to boot, ADB stalled, Maestro failed, or a UI assertion failed. No Android product-code fix is justified by the old run. The investigation branch contains workflow evidence-capture hardening: 90-minute job timeout, 60-minute emulator exercise step, bounded 10-minute diagnostics, per-command ADB limits and a separate 5-minute artifact upload. The hardened workflow is now running in [run 46487061494](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494); its result is not yet known.
 
 ### Immediate continuation point
 
@@ -501,7 +501,7 @@ Only after non-Android runtime investigation and evidence-backed fixes are compl
 
 ### New-chat opening instruction — use this instead of the older opening instruction above
 
-Resume Task 2.7 in `REMAREMA6/zero-deck`. Read this handoff, especially §19, and read `docs/task-2.7-investigation-evidence.md` before acting. Verify the current branch and latest commits/runs. The Owner requires runtime investigation only: exercise running Web/browser, API/service and database runtimes; capture actual behaviour, requests/responses, state, logs, screenshots/traces and explain what the evidence means. Do not substitute source-level inspection or static checks for runtime investigation. Do not build another APK or start an Android emulator yet; native APK/emulator verification is the final stage after non-Android investigation and justified fixes. Do not make speculative changes. Continue autonomously, keep communications brief, update the evidence report as new findings are established, and do not claim a root cause without runtime evidence.
+Resume Task 2.7 in `REMAREMA6/zero-deck`. Read this handoff, especially §19, and read `docs/task-2.7-investigation-evidence.md` before acting. Verify the current branch and latest commits/runs. The Owner requires runtime investigation only: exercise running Web/browser, API/service and database runtimes; capture actual behaviour, requests/responses, state, logs, screenshots/traces and explain what the evidence means. Do not substitute source-level inspection or static checks for runtime investigation. The non-Android runtime investigations have been completed and the final native APK/emulator workflow is running as [46487061494](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494). Inspect its runtime evidence, diagnose any failure from logs/artifacts, and run fresh verification after justified fixes. Do not make speculative changes. Continue autonomously, keep communications brief, update the evidence report as new findings are established, and do not claim a root cause without runtime evidence.
 
 ## 20. Current execution checkpoint — 2026-11-30
 
@@ -514,14 +514,16 @@ Resume Task 2.7 in `REMAREMA6/zero-deck`. Read this handoff, especially §19, an
 - The full non-Android build completed in the existing Codespace.
 - PostgreSQL reported ready; API and Web health checks returned HTTP 200; ports 3000, 4000 and 5432 were listening.
 - Actionlint validation of all 16 workflow files passed in GitHub Actions run [46472088319](https://github.com/REMAREMA6/zero-deck/actions/runs/46472088319).
-- The current branch's standalone investigation manifest was set to `T27-API-URL-007` at the time of the last manifest inspection; verify it before changing or dispatching another probe.
+- The latest standalone investigation manifest was `T27-WEB-LIVE-PRODUCTION-001` for run [46486221186](https://github.com/REMAREMA6/zero-deck/actions/runs/46486221186). It may be changed for the next authorized investigation; always fetch its current SHA first.
 
-### Investigation results at pause
+### Investigation results — Owner-authorized full-scope continuation
 
 - **Web:** 17 independent browser/runtime probes were reported passed, with individual run IDs and evidence artifacts. Coverage included responsive layouts, authentication/navigation, file selection, consent-gated URL checks, denied/cancelled/inconclusive states and quarantine unavailable states.
-- **API:** focused PostgreSQL-backed probes were in progress. URL authorization/revocation probe [46472602516](https://github.com/REMAREMA6/zero-deck/actions/runs/46472602516) completed successfully; evidence artifact [15403762479](https://github.com/REMAREMA6/zero-deck/actions/runs/46472602516/artifacts/15403762479).
-- **Open failure:** authorization investigation run [46470704449](https://github.com/REMAREMA6/zero-deck/actions/runs/46470704449) failed. Its failure had not yet been diagnosed when work stopped. Do not describe this as an application defect or as resolved until the job logs/artifact and selected test are inspected.
-- **Task status:** Task 2.7 remains In Progress, not Done. The focused non-Android investigation is not a substitute for the separately deferred native Android APK/emulator verification. Do not start the emulator stage unless the Owner authorizes it.
+- **Authorization API:** the complete 125-case permission × Pro × Owner-activation matrix plus four adjacent safeguards ran against isolated PostgreSQL 17 in [run 46484543020](https://github.com/REMAREMA6/zero-deck/actions/runs/46484543020): 129/129 passed. Every matrix expected decision matched the actual decision; persisted gate rows were captured for all 125 combinations in artifact [15409676345](https://github.com/REMAREMA6/zero-deck/actions/runs/46484543020/artifacts/15409676345).
+- **URL-check API:** the complete seven-scenario integration file ran in [run 46484841791](https://github.com/REMAREMA6/zero-deck/actions/runs/46484841791): 7/7 passed. Ten runtime observations captured gate outcomes, provider calls, consent, abort state and protected-work rows in artifact [15408669799](https://github.com/REMAREMA6/zero-deck/actions/runs/46484841791/artifacts/15408669799).
+- **Authorization failure diagnosis:** run [46470704449](https://github.com/REMAREMA6/zero-deck/actions/runs/46470704449) selected zero tests because the manifest named AUTH-002 while the requested false-permission/true-Pro/true-activation case is AUTH-026. Vitest collected 129, passed 0, failed 0 and skipped 129; the evidence collector reported selectedCount 0. This was a manifest selector/harness error, not a product authorization failure. The corrected AUTH-026 probe passed in [run 46483081377](https://github.com/REMAREMA6/zero-deck/actions/runs/46483081377).
+- **Live production Web/API:** Codespace readiness [run 46485427487](https://github.com/REMAREMA6/zero-deck/actions/runs/46485427487) verified the existing build outputs, restarted PostgreSQL, applied migrations, started the API and Web servers, and recorded HTTP 200 on API and Web. A Chromium probe against the actual production services [run 46486221186](https://github.com/REMAREMA6/zero-deck/actions/runs/46486221186) passed: API health 200, Web home 200, `/api/session` 401 UNAUTHENTICATED, `/security` redirected to `/login`, sign-in controls visible, zero page errors. Artifact [15408294922](https://github.com/REMAREMA6/zero-deck/actions/runs/46486221186/artifacts/15408294922) contains screenshots, trace, video and structured observation.
+- **Task status:** Task 2.7 remains In Progress, not Done. Non-Android runtime investigation is documented; the final native Android APK/emulator stage has now been started under the Owner's full-scope authorization in [run 46487061494](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494). Inspect its job logs and uploaded diagnostics before classifying the native outcome.
 
 ### Exact continuation point
 
