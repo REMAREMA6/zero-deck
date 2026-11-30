@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-008",
+  "id": "T27-WEB-009",
   "purpose": "investigation",
-  "question": "Can a user open Account from SCR-02 Home Dashboard, return to the security workspace, and retain a reachable dashboard state?",
-  "expectedObservation": "Capture account route transition, return action, final dashboard state, click/event trace, network responses, interactive bounds, console/page errors and screenshot/trace/video.",
-  "purposeDetail": "Independent account/navigation integration investigation connected to SCR-02 Home Dashboard.",
+  "question": "Does an unauthenticated visitor get redirected to /login before SCR-02 security workspace content is rendered?",
+  "expectedObservation": "Capture the unauthenticated /api/session response, redirect URL, rendered content absence/presence, network trace, console/page errors, screenshot, video and trace.",
+  "purposeDetail": "Independent unauthenticated access-gating investigation for the SCR-02 security workspace.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "account and authentication navigation remain reachable",
+  "testName": "unauthenticated users are redirected before the security workspace renders",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 11,
+  "runnerRevision": 12,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
