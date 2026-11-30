@@ -97,3 +97,23 @@ For each flow, report:
 ## 7. Investigation boundary
 
 This step is still **investigation, not fixes**. Do not edit app behaviour, modify test selectors to hide failures, or start a new build. After reviewing the Maestro evidence, update the investigation findings and identify the next evidence-backed question. Any implementation correction must be a separately authorized next phase.
+
+
+## 8. Test-only attempt 2 — emulator booted, Maestro command was malformed
+
+- **Workflow run:** [46533329478](https://github.com/REMAREMA6/zero-deck/actions/runs/46533329478)
+- **Workflow commit:** `0ef2cf1ee82ec0ab433b3cb30c680b6c88c69fe9`
+- **Execution status:** failed in the emulator/Maestro step.
+- **Artifact download:** passed. The existing artifact was downloaded from run `46494749055`; its digest matched the artifact service's expected digest.
+- **APK validation:** passed. Both preserved APKs were present and non-empty:
+  - Product APK SHA-256: `20413b28e862a6f7c5f292a4b2fd94588083f60dcc6ee9992ab186ecb8b058b7`
+  - Native E2E APK SHA-256: `2815b668fa1c7ad0142eb021096b446a6c84bb6a23c2f25a9438bc520e1bda56`
+- **Emulator:** booted successfully; Android reported `sys.boot_completed=1`.
+- **Install:** production APK installed successfully (`adb install` returned `Success`).
+- **Maestro:** the flow did not start. The emulator-runner script passed the multi-line Maestro command in a way that made Maestro interpret the trailing continuation character as part of the flow path. The log reported: `Flow path does not exist: .../\\`.
+- **Failure classification:** workflow/test-harness command formatting. This run does not establish application behaviour and does not count as a failed app assertion.
+- **Security-workspace flow:** not reached.
+- **Rebuild status:** none. Both APKs were reused; no Expo prebuild or Gradle compilation was run.
+- **Evidence artifact:** [15432877281](https://github.com/REMAREMA6/zero-deck/actions/runs/46533329478/artifacts/15432877281).
+
+The workflow was corrected to invoke each `maestro test` command on one shell line, avoiding shell line-continuation ambiguity. The next run should use the same source artifact and should be interpreted as the next attempt to obtain the missing Maestro runtime observations.
