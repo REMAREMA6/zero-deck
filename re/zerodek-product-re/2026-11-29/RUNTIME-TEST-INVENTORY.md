@@ -217,3 +217,27 @@ Each run selected exactly one test, reported zero failures, and uploaded a run-s
 - Test scope: Vitest integration tests against isolated PostgreSQL 17 and injected clocks/policy resolvers. This is server-side integration evidence, not a production database, production scheduler deployment, legal-retention approval, or native Android/device verification.
 
 **Batch conclusion:** CI-021–CI-030 are verified at the tested boundaries with runtime observations. No production fix was justified by the observed results. The formatting preflight issue was a runner issue and was corrected before authoritative reruns.
+
+
+## Owner decision update — 2026-11-30: outcome-level investigation, fix and fresh verification
+
+This section supersedes earlier instructions in this inventory that require numbered mini-batches, a one-problem-at-a-time stop after each batch, or a fixed maximum batch size. The reason mini-batches were introduced was uncertainty about whether the network could support broader test execution. The Owner has since tested the network and confirmed it works; the work is therefore no longer organised as CI-001/CI-002-style batches.
+
+**Objective:** establish that Architect outcome **2.7 — integrate the existing owner-supplied interface screens into Web and Android** works as implemented. This is not a new scope expansion and does not change the SCR-02–SCR-09 boundary.
+
+**Required sequence:**
+1. Calculate the full relevant test/probe scope before execution.
+2. Investigate the implementation with tests that extract runtime information whether they pass or fail. Capture actual UI state, navigation, interactions, requests/responses, storage/database effects, platform behaviour, logs, screenshots/traces and meaningful zero counts.
+3. For every observed error, first reproduce and diagnose it with a focused unit/integration/runtime test. Record the evidence explaining the failure before changing code.
+4. Fix the confirmed cause in the correct layer (production code versus test harness/setup).
+5. Run fresh verification tests after the fix. Capture runtime evidence proving the expected behaviour is restored; do not rely on pass/fail status.
+6. Repeat the error → investigation evidence → fix → fresh verification evidence cycle until all required outcome 2.7 behaviour is established.
+7. Only then run the final comprehensive CI workflow. That final workflow has **not** been authorized/launched as part of this investigation stage.
+
+**50-test ceiling check (before any new run):**
+- Existing static baseline: **146 framework-level test instances** (132 Vitest declarations plus 14 Playwright instances).
+- Authorization matrix: one declared test currently evaluates **125 combinations**. If treated as independent cases, the provisional count becomes **270** (256 Vitest cases plus 14 Playwright instances).
+- These figures predate decomposition of Maestro flows and any additional focused probes, so the final scope may be higher.
+- **Decision:** the currently identified scope already exceeds the Owner's 50-test ceiling. No Task 2.7 investigation tests have been launched under this new plan. Stop here and ask the Owner to authorize a scope reduction or a count above 50 before running. Do not silently revive the old batch approach.
+
+The 146/270 figures are inventory counts, not test results and not evidence that outcome 2.7 works. Native Android emulator verification remains a known gap in the implementation report.
