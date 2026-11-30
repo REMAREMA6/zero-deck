@@ -502,3 +502,33 @@ Only after non-Android runtime investigation and evidence-backed fixes are compl
 ### New-chat opening instruction — use this instead of the older opening instruction above
 
 Resume Task 2.7 in `REMAREMA6/zero-deck`. Read this handoff, especially §19, and read `docs/task-2.7-investigation-evidence.md` before acting. Verify the current branch and latest commits/runs. The Owner requires runtime investigation only: exercise running Web/browser, API/service and database runtimes; capture actual behaviour, requests/responses, state, logs, screenshots/traces and explain what the evidence means. Do not substitute source-level inspection or static checks for runtime investigation. Do not build another APK or start an Android emulator yet; native APK/emulator verification is the final stage after non-Android investigation and justified fixes. Do not make speculative changes. Continue autonomously, keep communications brief, update the evidence report as new findings are established, and do not claim a root cause without runtime evidence.
+
+## 20. Current execution checkpoint — 2026-11-30
+
+**Working branch:** `ci/task-2-7/non-android-investigation`  
+**Stop point:** investigation work paused at the Owner's request. Do not resume automatically until instructed.
+
+### Verified environment and workflow state
+
+- Reused the existing Codespace `zero-deck-investigation-v65gq964pvxxfwgxr`; did not create a replacement.
+- The full non-Android build completed in the existing Codespace.
+- PostgreSQL reported ready; API and Web health checks returned HTTP 200; ports 3000, 4000 and 5432 were listening.
+- Actionlint validation of all 16 workflow files passed in GitHub Actions run [46472088319](https://github.com/REMAREMA6/zero-deck/actions/runs/46472088319).
+- The current branch's standalone investigation manifest was set to `T27-API-URL-007` at the time of the last manifest inspection; verify it before changing or dispatching another probe.
+
+### Investigation results at pause
+
+- **Web:** 17 independent browser/runtime probes were reported passed, with individual run IDs and evidence artifacts. Coverage included responsive layouts, authentication/navigation, file selection, consent-gated URL checks, denied/cancelled/inconclusive states and quarantine unavailable states.
+- **API:** focused PostgreSQL-backed probes were in progress. URL authorization/revocation probe [46472602516](https://github.com/REMAREMA6/zero-deck/actions/runs/46472602516) completed successfully; evidence artifact [15403762479](https://github.com/REMAREMA6/zero-deck/actions/runs/46472602516/artifacts/15403762479).
+- **Open failure:** authorization investigation run [46470704449](https://github.com/REMAREMA6/zero-deck/actions/runs/46470704449) failed. Its failure had not yet been diagnosed when work stopped. Do not describe this as an application defect or as resolved until the job logs/artifact and selected test are inspected.
+- **Task status:** Task 2.7 remains In Progress, not Done. The focused non-Android investigation is not a substitute for the separately deferred native Android APK/emulator verification. Do not start the emulator stage unless the Owner authorizes it.
+
+### Exact continuation point
+
+1. Resume on `ci/task-2-7/non-android-investigation` and verify current branch HEAD and the manifest before any run.
+2. Diagnose run [46470704449](https://github.com/REMAREMA6/zero-deck/actions/runs/46470704449): inspect jobs, complete logs, artifact availability, selected manifest test and corresponding test assertion. Classify whether the failure is a test/probe expectation, harness/workflow issue, environment issue or actual application behaviour. Do not guess.
+3. Confirm conclusions for the remaining focused API probes from their individual run records and artifacts; do not rely on a green aggregate or on this summary alone.
+4. Keep the existing Codespace; do not create another. Do not claim the application remains live after this pause without checking it again.
+5. Update this handoff, `docs/task-2.7-investigation-evidence.md`, and the Developer tracker with newly verified evidence before changing status. Keep Outcome 2.7 In Progress until all applicable acceptance criteria, including the authorized native stage, are satisfied.
+
+The latest detailed runtime findings remain in [`docs/task-2.7-investigation-evidence.md`](../../docs/task-2.7-investigation-evidence.md). This checkpoint records only the state established by the current investigation session; it does not supersede earlier evidence or close any outstanding gate.
