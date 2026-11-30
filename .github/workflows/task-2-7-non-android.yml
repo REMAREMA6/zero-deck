@@ -1,0 +1,93 @@
+name: Task 2.7 Non-Android Investigation
+
+on:
+  push:
+    branches:
+      - 'ci/task-2-7/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: task-2-7-non-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  software-checks:
+    name: Normal software tests (no Android build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: zerodeck_test
+          POSTGRES_USER: zerodeck
+          POSTGRES_PASSWORD: zerodeck_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U zerodeck -d zerodeck_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://zerodeck:zerodeck_ci_only@localhost:5432/zerodeck_test
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Formatting check
+        run: pnpm lint
+      - name: Type checks
+        run: pnpm typecheck
+      - name: Workspace unit tests
+        run: pnpm test
+      - name: PostgreSQL API integration tests
+        run: pnpm --filter @zerodeck/api test:integration
+
+  web-runtime:
+    name: Task 2.7 Web browser runtime investigation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CI: 'true'
+      API_INTERNAL_URL: http://127.0.0.1:3999
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build shared contracts and domain
+        run: |
+          pnpm --filter @zerodeck/contracts build
+          pnpm --filter @zerodeck/domain build
+      - name: Build Web application
+        run: pnpm --filter @zerodeck/web build
+      - name: Install Chromium
+        run: pnpm --filter @zerodeck/web exec playwright install --with-deps chromium
+      - name: Run Task 2.7 Web runtime scenarios
+        run: pnpm --filter @zerodeck/web exec playwright test e2e/security-workspace.spec.ts --reporter=list
+      - name: Upload Web runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-2-7-web-runtime-evidence
+          if-no-files-found: warn
+          path: |
+            apps/web/test-results/**
+            apps/web/playwright-report/**
