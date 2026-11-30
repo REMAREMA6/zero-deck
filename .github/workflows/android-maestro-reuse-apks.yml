@@ -1,0 +1,169 @@
+name: ZeroDeck Android Maestro (Reuse Existing APKs)
+
+on:
+  push:
+    branches:
+      - ci/task-2-7/non-android-investigation
+    paths:
+      - '.github/workflows/android-maestro-reuse-apks.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: zerodeck-android-maestro-reuse-apks
+  cancel-in-progress: false
+
+jobs:
+  maestro-existing-apks:
+    name: Run Maestro against preserved APK artifacts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out investigation branch
+        uses: actions/checkout@v4
+
+      - name: Download the previously built APK artifact (no rebuild)
+        uses: actions/download-artifact@v4
+        with:
+          name: zerodeck-android-emulator-e2e
+          repository: REMAREMA6/zero-deck
+          run-id: 46494749055
+          github-token: ${{ secrets.CHATGPT }}
+          path: downloaded-android-artifact
+
+      - name: Validate and fingerprint preserved APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          PRODUCT_APK="downloaded-android-artifact/e2e/artifacts/zerodeck-product-release.apk"
+          NATIVE_APK="downloaded-android-artifact/e2e/artifacts/zerodeck-native-e2e-release.apk"
+
+          for apk in "$PRODUCT_APK" "$NATIVE_APK"; do
+            if [ ! -s "$apk" ]; then
+              echo "Required preserved APK is missing or empty: $apk" >&2
+              echo "Stopping. This workflow must never rebuild an APK." >&2
+              exit 1
+            fi
+          done
+
+          mkdir -p android-maestro-evidence
+          {
+            echo "Source workflow run: 46494749055"
+            echo "Source artifact: zerodeck-android-emulator-e2e"
+            echo "Source build commit: 285a8641609d59070e7a0523dfb9e9dee5a3e33a"
+            echo
+            ls -lh "$PRODUCT_APK" "$NATIVE_APK"
+            sha256sum "$PRODUCT_APK" "$NATIVE_APK"
+          } | tee android-maestro-evidence/preserved-apk-manifest.txt
+
+      - name: Set up Java for Maestro
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Maestro
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version | tee android-maestro-evidence/maestro-version.txt
+
+      - name: Check hosted runner KVM availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then
+            echo '/dev/kvm is not present on this hosted runner.' >&2
+            exit 1
+          fi
+          sudo chmod 666 /dev/kvm
+          test -r /dev/kvm
+          test -w /dev/kvm
+          {
+            ls -l /dev/kvm
+            id
+            grep -m1 -Eo 'vmx|svm' /proc/cpuinfo
+          } 2>&1 | tee android-maestro-evidence/emulator-runner-preflight.log
+
+      - name: Boot emulator and execute both existing Maestro flows
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 65
+        env:
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '240000'
+          MAESTRO_CLI_LOG_PATTERN_CONSOLE: '%d{HH:mm:ss.SSS} [%5level] %logger.%method: %msg%n'
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          disable-animations: true
+          disable-linux-hw-accel: false
+          emulator-boot-timeout: 600
+          script: |
+            set -eu
+            mkdir -p android-maestro-evidence/product-maestro android-maestro-evidence/security-maestro
+
+            adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+
+            echo "=== Product APK: install and Maestro smoke flow ==="
+            adb install downloaded-android-artifact/e2e/artifacts/zerodeck-product-release.apk
+            maestro test --format junit \
+              --output android-maestro-evidence/product-app-smoke.xml \
+              --test-output-dir=android-maestro-evidence/product-maestro \
+              --debug-output=android-maestro-evidence/product-maestro \
+              apps/android/e2e/maestro/product-app-smoke.yaml
+            adb shell screencap -p /sdcard/zerodeck-product-smoke.png
+            adb pull /sdcard/zerodeck-product-smoke.png android-maestro-evidence/zerodeck-product-smoke.png
+            adb logcat -d -v threadtime > android-maestro-evidence/product-logcat.txt
+            adb uninstall com.zerodeck.app
+
+            echo "=== Native E2E APK: install fixture and Maestro security flow ==="
+            adb shell mkdir -p /sdcard/Download
+            adb push apps/android/e2e/fixtures/zerodeck-native-e2e-fixture.txt /sdcard/Download/zerodeck-native-e2e-fixture.txt
+            adb install downloaded-android-artifact/e2e/artifacts/zerodeck-native-e2e-release.apk
+            maestro test --format junit \
+              --output android-maestro-evidence/security-workspace.xml \
+              --test-output-dir=android-maestro-evidence/security-maestro \
+              --debug-output=android-maestro-evidence/security-maestro \
+              apps/android/e2e/maestro/security-workspace.yaml
+            adb shell screencap -p /sdcard/zerodeck-security-workspace.png
+            adb pull /sdcard/zerodeck-security-workspace.png android-maestro-evidence/zerodeck-security-workspace.png
+            adb logcat -d -v threadtime > android-maestro-evidence/security-logcat.txt
+            adb shell dumpsys activity activities > android-maestro-evidence/android-activities.txt
+            adb shell dumpsys window windows > android-maestro-evidence/android-windows.txt
+
+      - name: Capture emulator diagnostics
+        if: always()
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set +e
+          mkdir -p android-maestro-evidence
+          {
+            echo "=== ADB devices ==="
+            timeout 20s adb devices -l
+            echo "=== Foreground activity ==="
+            timeout 20s adb shell dumpsys activity activities
+            echo "=== Window state ==="
+            timeout 20s adb shell dumpsys window windows
+            echo "=== Installed ZeroDeck package ==="
+            timeout 20s adb shell dumpsys package com.zerodeck.app
+            echo "=== Emulator logcat ==="
+            timeout 20s adb logcat -d -t 5000 -v threadtime
+            echo "=== Emulator processes ==="
+            pgrep -af 'emulator|qemu' || true
+          } 2>&1 | tee android-maestro-evidence/emulator-diagnostics.log
+
+      - name: Upload Maestro investigation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerodeck-android-maestro-investigation-${{ github.run_id }}
+          if-no-files-found: warn
+          path: android-maestro-evidence/**
