@@ -3,7 +3,7 @@
   "purpose": "investigation",
   "question": "Across all 125 combinations of permission, Pro entitlement and Owner activation state, plus the four adjacent authorization safeguards in this integration test file, does the API make the correct server-authoritative decision and preserve the expected database effects?",
   "expectedObservation": "Execute every test in authorization.integration.test.ts against isolated PostgreSQL 17. Preserve all 129 assertion outcomes and the test's per-case TASK27_AUTHORIZATION_MATRIX_EVIDENCE console records, including gate inputs, expected and actual decisions/reasons, plus request/database-side observations from the adjacent safeguards.",
-  "purposeDetail": "Full authorization runtime investigation, intentionally running the entire 129-test file in one CI workload rather than sampling or using the former 50-test cap.",
+  "purposeDetail": "Full authorization suite rerun after adding persisted per-scenario runtime/database observations; includes all 125 matrix combinations and four adjacent safeguards.",
   "package": "@zerodeck/api",
   "file": "test/authorization.integration.test.ts",
   "testName": "__ALL__",
@@ -21,5 +21,5 @@
     "PostgreSQL runtime startup, migration and test environment",
     "Exact workflow commit SHA and uploaded evidence artifact"
   ],
-  "runnerRevision": 4
+  "runnerRevision": 5
 }
