@@ -189,7 +189,7 @@ The complete authorization integration file was then executed against isolated P
 - Exactly one matrix combination allowed the operation: all three gates true and fresh. The other 124 combinations denied it.
 - Denial reasons observed across the matrix: permission unknown (50), permission denied (25), permission stale (25), entitlement unknown (10), Pro required (5), entitlement stale (5), activation unknown (2), activation disabled (1), and activation stale (1).
 - Persisted PostgreSQL rows for permission, entitlement and activation were captured for each matrix case.
-- The four additional safeguards recorded: unknown account denied; disabled account denied; client-supplied role/Pro/activation claims ignored; permission revocation observed on the next authorization evaluation; database unavailability fails closed; malformed permission identifier rejected without opening a DB connection. (The first and last safeguards are grouped within the four additional test cases as declared by the test file.)
+- The four additional test cases establish: (1) unknown and disabled accounts are denied and client-supplied role/Pro/activation claims are ignored; (2) permission revocation is observed on the next authorization evaluation and the database row is false/fresh; (3) database unavailability fails closed with reason `unavailable`; and (4) a malformed permission identifier is rejected with reason `permission_unknown` without opening a database connection.
 
 Evidence artifact: [15409676345](https://github.com/REMAREMA6/zero-deck/actions/runs/46484543020/artifacts/15409676345). It contains the 129 assertion results and `authorization-runtime-observations.ndjson` with 129 records, including expected/actual decisions and persisted gate rows.
 
