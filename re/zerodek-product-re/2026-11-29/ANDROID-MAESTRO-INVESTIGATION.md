@@ -161,3 +161,18 @@ To avoid changing anything under `apps/android/**` (which would match the legacy
 It preserves the existing test sequence, uses the exact observed accessibility text for the selected fixture and analysis-unavailable explanation, and uses Maestro `scrollUntilVisible` before attempting the quarantine navigation and its follow-up controls. The original `apps/android/e2e/maestro/security-workspace.yaml` remains unchanged.
 
 The test-only workflow now references this separate investigation flow. Its concurrency group is shared with the legacy Android build workflow so a test-only run supersedes any accidental build workflow on the same branch. Continue to use the existing artifact only; no build step is permitted.
+
+
+## 12. Test-only attempt 5 — picker returned an opaque display name
+
+- **Workflow run:** [46536470347](https://github.com/REMAREMA6/zero-deck/actions/runs/46536470347)
+- **Workflow commit:** `fb5196fd93346e6c57b09fa0fac079b8125a008f`
+- **Evidence artifact:** [15435665058](https://github.com/REMAREMA6/zero-deck/actions/runs/46536470347/artifacts/15435665058)
+- **Preserved APK retrieval, validation, emulator boot, and production smoke:** passed. The product smoke flow again passed (one flow, zero Maestro failures).
+- **Native file-selection observation:** the test tapped the fixture in Downloads, but the app displayed `Selected: msf:1000000017` rather than `Selected: zerodeck-native-e2e-fixture.txt`. The same selected item was reported as `129 bytes · text/plain`. The selection indicator and size were visible; the test failed only because it required the original filename string.
+- **Comparison:** in run `46535486205`, the same flow displayed the original filename. The two observations show that the selected-file display name is not stable across these emulator executions.
+- **Source context:** `apps/android/src/file-selection.ts` returns `handle.name` unchanged as the selected file's name. `apps/android/App.tsx` displays `selectedFile.name` directly. This is consistent with the UI reflecting the native file handle's name, but the evidence does not yet establish why Android's picker returned the opaque `msf:1000000017` value in this attempt.
+- **Failure classification:** observed metadata/display-name variation at the native picker boundary; root cause inconclusive. It is not evidence that the file bytes were read or scanned. The UI explicitly stated no file contents had been read.
+- **Rebuild status:** none.
+
+The diagnostic flow now asserts the selected-state indicator and the observed 129-byte size rather than assuming the picker always supplies the original filename. The screenshot and hierarchy remain the evidence for the actual displayed name. This allows the probe to continue to the analysis, quarantine, and link-check screens without changing app code.
