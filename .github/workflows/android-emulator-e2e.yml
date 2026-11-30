@@ -181,6 +181,14 @@ jobs:
           {
             echo "=== ADB devices ==="
             adb devices -l
+            echo "=== Foreground activity ==="
+            adb shell dumpsys activity activities
+            echo "=== Window state ==="
+            adb shell dumpsys window windows
+            echo "=== Installed ZeroDeck package ==="
+            adb shell dumpsys package com.zerodeck.app
+            echo "=== Emulator logcat ==="
+            adb logcat -d -v threadtime
             echo "=== Emulator processes ==="
             ps -ef | grep -E '[e]mulator|[q]emu'
             echo "=== AVD files ==="
