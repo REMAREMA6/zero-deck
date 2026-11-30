@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-014",
+  "id": "T27-WEB-015",
   "purpose": "investigation",
-  "question": "Do SCR-08 Quarantine list and SCR-09 Quarantine details accurately disclose that quarantine storage and item isolation are unavailable, without inventing records or actions?",
-  "expectedObservation": "Capture quarantine list and details routes, exact unavailable copy, item count and empty-data state, enabled/disabled actions, navigation transitions, network requests, console/page errors, screenshots, video and trace.",
-  "purposeDetail": "Independent SCR-08/SCR-09 quarantine unavailable-state and no-fabricated-records investigation.",
+  "question": "At 320px width, does SCR-07 website result URL row and its parent card remain fully within their containers without horizontal overflow?",
+  "expectedObservation": "Capture URL-row and parent-card clientWidth/scrollWidth and viewport bounds, visible result copy, overflow, network, console/page errors, screenshot, video and trace.",
+  "purposeDetail": "Independent narrow-phone SCR-07 result-row geometry investigation.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "quarantine list and details show unavailable states without invented records",
+  "testName": "website result URL row stays within its container at 320px",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 17,
+  "runnerRevision": 18,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
