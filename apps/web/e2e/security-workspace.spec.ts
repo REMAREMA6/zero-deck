@@ -582,3 +582,34 @@ test('quarantine list and details show unavailable states without invented recor
   await page.getByRole('button', { name: 'Account', exact: true }).click();
   await expect(page).toHaveURL(/\/account$/);
 });
+
+for (const width of [320, 390, 768]) {
+  test(`website result URL row stays within its container at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 720 : width === 390 ? 844 : 1024 });
+    await openDashboard(page);
+    await submitWebsiteCheck(page, {
+      status: 503,
+      body: {
+        error: {
+          code: 'URL_PROVIDER_UNAVAILABLE',
+          message: 'No approved website reputation provider is configured.',
+        },
+      },
+    });
+    await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
+
+    const urlRow = page.getByText('Link checked', { exact: true }).locator('..').locator('..');
+    const geometry = await urlRow.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      return {
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        left: bounds.left,
+        right: bounds.right,
+      };
+    });
+    expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
+    expect(geometry.left).toBeGreaterThanOrEqual(0);
+    expect(geometry.right).toBeLessThanOrEqual(width);
+  });
+}
