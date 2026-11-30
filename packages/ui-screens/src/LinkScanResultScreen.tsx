@@ -270,28 +270,28 @@ export default function LinkScanResultScreen({
                 <View style={[s.detailsGrid, !desktop && s.detailsGridMobile]}>
                   <View style={s.detailsLeft}>
                     <View style={s.detailRow}>
-                      <Text style={s.detailLabel}>Link</Text>
-                      <Text numberOfLines={2} style={s.detailValueLink}>
+                      <Text style={[s.detailLabel, !desktop && s.detailLabelMobile]}>Link</Text>
+                      <Text numberOfLines={2} style={[s.detailValueLink, !desktop && s.detailValueMobile]}>
                         {url}
                       </Text>
                     </View>
                     <View style={s.detailRow}>
-                      <Text style={s.detailLabel}>Result</Text>
-                      <View style={s.resultValue}>
+                      <Text style={[s.detailLabel, !desktop && s.detailLabelMobile]}>Result</Text>
+                      <View style={[s.resultValue, !desktop && s.resultValueMobile]}>
                         <Feather name="alert-circle" size={17} color={C.red} />
-                        <Text style={s.resultValueText}>{resultTitle}</Text>
+                        <Text style={[s.resultValueText, !desktop && s.resultValueTextMobile]}>{resultTitle}</Text>
                       </View>
                     </View>
                     <View style={s.detailRow}>
-                      <Text style={s.detailLabel}>Request time</Text>
-                      <Text style={s.detailValue}>{checkedAt}</Text>
+                      <Text style={[s.detailLabel, !desktop && s.detailLabelMobile]}>Request time</Text>
+                      <Text style={[s.detailValue, !desktop && s.detailValueMobile]}>{checkedAt}</Text>
                     </View>
                   </View>
-                  <View style={s.detailsRight}>
+                  <View style={[s.detailsRight, !desktop && s.detailsRightMobile]}>
                     <Text style={s.detailLabel}>Scan type</Text>
                     <Text style={s.detailValueDark}>URL check</Text>
                     <Text style={[s.detailLabel, { marginTop: 18 }]}>What was checked</Text>
-                    <Text style={s.description}>
+                    <Text style={[s.description, !desktop && s.descriptionMobile]}>
                       {verdict === 'blocked'
                         ? 'The account did not pass the server-authoritative eligibility gates. No provider lookup was dispatched.'
                         : verdict === 'cancelled'
@@ -308,7 +308,7 @@ export default function LinkScanResultScreen({
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Check another link"
-                  style={s.primaryButton}
+                  style={[s.primaryButton, !desktop && s.actionButtonMobile]}
                   onPress={onCheckAnotherLink}
                 >
                   <Feather name="rotate-cw" size={17} color={C.white} />
@@ -317,7 +317,7 @@ export default function LinkScanResultScreen({
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Back to dashboard"
-                  style={s.secondaryButton}
+                  style={[s.secondaryButton, !desktop && s.actionButtonMobile]}
                   onPress={onBackHome}
                 >
                   <Feather name="home" size={17} color={C.blue} />
@@ -516,7 +516,7 @@ const s = StyleSheet.create({
   checkedHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   checkedTitle: { color: C.text, fontSize: 13, fontWeight: '700' },
   checkedItem: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
-  checkedText: { color: C.muted, fontSize: 13, flexShrink: 1 },
+  checkedText: { color: C.muted, fontSize: 13, flexShrink: 1, minWidth: 0 },
   detailsCard: {
     borderWidth: 1,
     borderColor: C.border,
@@ -531,10 +531,14 @@ const s = StyleSheet.create({
   detailsLeft: { flex: 1, paddingHorizontal: 11, paddingVertical: 8, gap: 17 },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   detailLabel: { color: C.muted, fontSize: 13, width: 128 },
+  detailLabelMobile: { width: 92 },
   detailValueLink: { color: C.blue, fontSize: 13, flex: 1 },
+  detailValueMobile: { minWidth: 0, flexShrink: 1 },
   detailValue: { color: C.muted, fontSize: 13, flex: 1 },
   resultValue: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 },
+  resultValueMobile: { minWidth: 0, flexShrink: 1 },
   resultValueText: { color: C.red, fontSize: 13 },
+  resultValueTextMobile: { minWidth: 0, flexShrink: 1 },
   detailsRight: {
     flex: 1,
     paddingHorizontal: 43,
@@ -542,8 +546,15 @@ const s = StyleSheet.create({
     borderLeftWidth: 1,
     borderLeftColor: C.border,
   },
+  detailsRightMobile: {
+    paddingHorizontal: 11,
+    borderLeftWidth: 0,
+    borderTopWidth: 1,
+    borderTopColor: C.border,
+  },
   detailValueDark: { color: C.text, fontSize: 13, marginTop: 6 },
   description: { color: C.muted, fontSize: 13, lineHeight: 22, marginTop: 5, maxWidth: 300 },
+  descriptionMobile: { minWidth: 0, flexShrink: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 28 },
   actionsMobile: { flexDirection: 'column', alignItems: 'stretch' },
   primaryButton: {
@@ -571,5 +582,6 @@ const s = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 18,
   },
+  actionButtonMobile: { minWidth: 0, width: '100%' },
   secondaryButtonText: { color: C.blue, fontSize: 13, fontWeight: '600' },
 });
