@@ -271,3 +271,27 @@ Outcome 2.7 remains **In Progress**. The Owner has replaced the earlier mini-bat
 The 50-test preflight ceiling is already exceeded by the existing inventory: 146 framework-level test instances, with a provisional 270 independently identified cases if the 125 authorization combinations are separated. Maestro decomposition and additional probes may increase the total. Per the Owner's instruction, no new Task 2.7 investigation runs are launched until the Owner authorizes a reduced scope or a count above 50.
 
 The final comprehensive CI workflow remains the last gate and must not be run before investigation, production fixes and fresh evidence-based verification are complete. Full decision: [2026-11-30 outcome 2.7 investigate/fix/verify decision](../decisions/2026-11-30-outcome-2-7-investigate-fix-verify-decision.md).
+
+
+## Task 2.7 — Owner-authorized full-scope continuation checkpoint (2026-11-30)
+
+**Status remains In Progress.** The Owner overruled the earlier pause and removed the 50-test ceiling. The full relevant runtime investigation proceeded without mini-batches.
+
+### Runtime evidence added
+
+- **Web UI:** the 17 previously reported Chromium browser probes remain passing, covering responsive layouts, authentication/navigation, file selection, URL consent/results and quarantine unavailable states. The live production Codespace probe [46486221186](https://github.com/REMAREMA6/zero-deck/actions/runs/46486221186) also passed 1/1 against the actual services on ports 3000/4000: API readiness HTTP 200; production Web home HTTP 200; unauthenticated `/api/session` HTTP 401 `UNAUTHENTICATED`; unauthenticated `/security` redirected to `/login`; sign-in controls visible; zero browser page errors. Evidence artifact [15408294922](https://github.com/REMAREMA6/zero-deck/actions/runs/46486221186/artifacts/15408294922).
+- **API authorization:** the full 125-combination permission × Pro × Owner-activation matrix plus four adjacent safeguards passed **129/129** against isolated PostgreSQL 17 in [run 46484543020](https://github.com/REMAREMA6/zero-deck/actions/runs/46484543020). All 125 expected decisions matched actual decisions, and persisted gate rows were captured per case in artifact [15409676345](https://github.com/REMAREMA6/zero-deck/actions/runs/46484543020/artifacts/15409676345).
+- **API URL checking:** all seven integration scenarios passed in [run 46484841791](https://github.com/REMAREMA6/zero-deck/actions/runs/46484841791), with ten runtime observations covering provider dispatch, consent, invalid URLs, revocation, aborts and protected-work database state. Artifact [15408669799](https://github.com/REMAREMA6/zero-deck/actions/runs/46484841791/artifacts/15408669799).
+- **Prior authorization failure diagnosis:** [run 46470704449](https://github.com/REMAREMA6/zero-deck/actions/runs/46470704449) was a manifest selector error. The manifest selected AUTH-002 while the intended false-permission/true-Pro/true-activation combination is AUTH-026. The run executed zero selected assertions (129 skipped, selectedCount 0); it was not an application authorization failure. Corrected AUTH-026 passed in [run 46483081377](https://github.com/REMAREMA6/zero-deck/actions/runs/46483081377).
+- **Codespace services:** readiness run [46485427487](https://github.com/REMAREMA6/zero-deck/actions/runs/46485427487) reused the existing Codespace, confirmed existing non-Android build outputs, started PostgreSQL, applied migrations, started API and Web servers, and verified HTTP 200 health/readiness responses. No Android build occurred in that readiness run.
+- **Workflow validation:** actionlint passed all workflow files in [run 46485427443](https://github.com/REMAREMA6/zero-deck/actions/runs/46485427443).
+
+### Native Android verification — running
+
+The hardened Android emulator workflow was enabled on this investigation branch and launched in [run 46487061494](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494). Its outcome is not yet known. Inspect APK build results, emulator boot, Maestro execution, screenshots, logcat, diagnostics and artifact upload before drawing conclusions.
+
+The older native run [46406027790](https://github.com/REMAREMA6/zero-deck/actions/runs/46406027790) remains inconclusive because the combined emulator/UI step was cancelled and its diagnostics/artifact upload did not complete. Do not attribute that failure to the app without fresh evidence.
+
+### Completion boundary
+
+Outcome 2.7 must remain **In Progress** until native Android runtime verification is established, any observed failures are diagnosed and corrected with fresh evidence, and the final comprehensive CI workflow passes. Do not run the final comprehensive workflow before those conditions are met. The detailed evidence and interpretation are in [Task 2.7 Investigation Evidence](../../docs/task-2.7-investigation-evidence.md).
