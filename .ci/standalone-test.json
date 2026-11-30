@@ -1,15 +1,15 @@
 {
-  "id": "T27-API-AUTH-PERM-MISSING",
+  "id": "T27-API-URL-001",
   "purpose": "investigation",
-  "question": "Does a missing permission record fail closed when Pro entitlement and owner activation are true and fresh?",
-  "expectedObservation": "Capture missing permission row, other two fresh/enabled rows, permission_unknown decision, database state and selected assertion.",
-  "purposeDetail": "Independent fail-closed authorization gate investigation for SCR-06/07 website checking.",
+  "question": "Does the API satisfy the focused runtime behaviour: does not call the provider when Pro or owner activation is false or unknown?",
+  "expectedObservation": "Capture the exact selected test, PostgreSQL setup, provider mock call count/arguments, protected-work records and status, authorization/consent outcome, runner output and commit SHA.",
+  "purposeDetail": "One independently selectable API integration assertion executed inside the existing Codespace with an isolated PostgreSQL 17 database.",
   "package": "@zerodeck/api",
-  "file": "test/authorization.integration.test.ts",
-  "testName": "gate matrix AUTH-101 permission missing pro true-fresh activation true-fresh",
+  "file": "test/url-checking.integration.test.ts",
+  "testName": "does not call the provider when Pro or owner activation is false or unknown",
   "runner": "vitest",
   "requiresDatabase": true,
-  "testLevel": "PostgreSQL API authorization integration",
+  "testLevel": "PostgreSQL URL-checking API integration",
   "executionTarget": "Existing ZeroDeck Codespace, isolated worktree at workflow commit",
   "evidenceToCapture": [
     "Unique authorization matrix case ID and all three gate input states",
@@ -18,7 +18,7 @@
     "PostgreSQL integration test result and runner stdout",
     "Exact selected assertion and commit SHA"
   ],
-  "runnerRevision": 6,
+  "runnerRevision": 7,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
