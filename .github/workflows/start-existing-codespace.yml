@@ -1,5 +1,6 @@
 name: Verify existing Task 2.7 Codespace build and start application servers
 # Readiness gate: reuse the existing Codespace, wait for the complete build, then verify live services.
+# Owner-authorized Task 2.7 continuation: revalidate live app services before further runtime probes.
 
 on:
   workflow_dispatch:
