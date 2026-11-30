@@ -24,73 +24,96 @@ describe('server-authoritative authorization gates', () => {
     await pool?.end();
   });
 
-  it('evaluates permission, Pro entitlement and owner activation independently across all 125 states', async () => {
-    if (!pool) throw new Error('PostgreSQL is unavailable.');
-    const authorization = createAuthorizationService(pool);
+  const stateLabel = (state: (typeof gateStates)[number]) =>
+    state.freshness === null ? 'missing' : `${String(state.value)}-${state.freshness}`;
 
-    for (const permission of gateStates) {
-      for (const pro of gateStates) {
-        for (const activation of gateStates) {
-          const accountId = randomUUID();
-          const featureKey = 'test.authorization.' + randomUUID();
-          await pool.query(
-            'INSERT INTO accounts (account_id, email, email_canonical) VALUES ($1, $2, $2)',
-            [accountId, accountId + '@example.test'],
-          );
-          if (permission.freshness !== null) {
-            await pool.query(
-              'INSERT INTO account_permissions (account_id, permission_key, granted, state_status) VALUES ($1, $2, $3, $4)',
-              [accountId, 'website.check', permission.value, permission.freshness],
-            );
-          }
-          if (pro.freshness !== null) {
-            await pool.query(
-              'INSERT INTO account_entitlements (account_id, pro_active, state_status) VALUES ($1, $2, $3)',
-              [accountId, pro.value, pro.freshness],
-            );
-          }
-          if (activation.freshness !== null) {
-            await pool.query(
-              'INSERT INTO system_feature_controls (feature_key, enabled, state_status) VALUES ($1, $2, $3)',
-              [featureKey, activation.value, activation.freshness],
-            );
-          }
-          const decision = await authorization.authorize({
-            accountId,
-            permission: 'website.check',
-            requirePro: true,
-            featureKey,
-          });
-          const permitted = permission.value === true && permission.freshness === 'fresh';
-          const proEligible = pro.value === true && pro.freshness === 'fresh';
-          const activated = activation.value === true && activation.freshness === 'fresh';
-          expect(decision.allowed).toBe(permitted && proEligible && activated);
+  const matrixCases = gateStates.flatMap((permission) =>
+    gateStates.flatMap((pro) =>
+      gateStates.map((activation) => ({ permission, pro, activation })),
+    ),
+  );
 
-          if (permission.freshness === null || permission.freshness === 'unknown') {
-            expect(decision).toEqual({ allowed: false, reason: 'permission_unknown' });
-          } else if (permission.freshness === 'stale') {
-            expect(decision).toEqual({ allowed: false, reason: 'permission_stale' });
-          } else if (permission.value === false) {
-            expect(decision).toEqual({ allowed: false, reason: 'permission_denied' });
-          } else if (pro.freshness === null || pro.freshness === 'unknown') {
-            expect(decision).toEqual({ allowed: false, reason: 'entitlement_unknown' });
-          } else if (pro.freshness === 'stale') {
-            expect(decision).toEqual({ allowed: false, reason: 'entitlement_stale' });
-          } else if (pro.value === false) {
-            expect(decision).toEqual({ allowed: false, reason: 'pro_required' });
-          } else if (activation.freshness === null || activation.freshness === 'unknown') {
-            expect(decision).toEqual({ allowed: false, reason: 'activation_unknown' });
-          } else if (activation.freshness === 'stale') {
-            expect(decision).toEqual({ allowed: false, reason: 'activation_stale' });
-          } else if (activation.value === false) {
-            expect(decision).toEqual({ allowed: false, reason: 'activation_disabled' });
-          } else {
-            expect(decision).toEqual({ allowed: true });
-          }
-        }
+  for (const [index, scenario] of matrixCases.entries()) {
+    const caseId = `AUTH-${String(index + 1).padStart(3, '0')}`;
+    const testName = `gate matrix ${caseId} permission ${stateLabel(scenario.permission)} pro ${stateLabel(scenario.pro)} activation ${stateLabel(scenario.activation)}`;
+
+    it(testName, async () => {
+      if (!pool) throw new Error('PostgreSQL is unavailable.');
+      const authorization = createAuthorizationService(pool);
+      const accountId = randomUUID();
+      const featureKey = 'test.authorization.' + randomUUID();
+
+      await pool.query(
+        'INSERT INTO accounts (account_id, email, email_canonical) VALUES ($1, $2, $2)',
+        [accountId, accountId + '@example.test'],
+      );
+      if (scenario.permission.freshness !== null) {
+        await pool.query(
+          'INSERT INTO account_permissions (account_id, permission_key, granted, state_status) VALUES ($1, $2, $3, $4)',
+          [accountId, 'website.check', scenario.permission.value, scenario.permission.freshness],
+        );
       }
-    }
-  });
+      if (scenario.pro.freshness !== null) {
+        await pool.query(
+          'INSERT INTO account_entitlements (account_id, pro_active, state_status) VALUES ($1, $2, $3)',
+          [accountId, scenario.pro.value, scenario.pro.freshness],
+        );
+      }
+      if (scenario.activation.freshness !== null) {
+        await pool.query(
+          'INSERT INTO system_feature_controls (feature_key, enabled, state_status) VALUES ($1, $2, $3)',
+          [featureKey, scenario.activation.value, scenario.activation.freshness],
+        );
+      }
+
+      const decision = await authorization.authorize({
+        accountId,
+        permission: 'website.check',
+        requirePro: true,
+        featureKey,
+      });
+      const permitted = scenario.permission.value === true && scenario.permission.freshness === 'fresh';
+      const proEligible = scenario.pro.value === true && scenario.pro.freshness === 'fresh';
+      const activated = scenario.activation.value === true && scenario.activation.freshness === 'fresh';
+      const expectedAllowed = permitted && proEligible && activated;
+
+      let expectedDecision: { allowed: boolean; reason?: string };
+      if (scenario.permission.freshness === null || scenario.permission.freshness === 'unknown') {
+        expectedDecision = { allowed: false, reason: 'permission_unknown' };
+      } else if (scenario.permission.freshness === 'stale') {
+        expectedDecision = { allowed: false, reason: 'permission_stale' };
+      } else if (scenario.permission.value === false) {
+        expectedDecision = { allowed: false, reason: 'permission_denied' };
+      } else if (scenario.pro.freshness === null || scenario.pro.freshness === 'unknown') {
+        expectedDecision = { allowed: false, reason: 'entitlement_unknown' };
+      } else if (scenario.pro.freshness === 'stale') {
+        expectedDecision = { allowed: false, reason: 'entitlement_stale' };
+      } else if (scenario.pro.value === false) {
+        expectedDecision = { allowed: false, reason: 'pro_required' };
+      } else if (scenario.activation.freshness === null || scenario.activation.freshness === 'unknown') {
+        expectedDecision = { allowed: false, reason: 'activation_unknown' };
+      } else if (scenario.activation.freshness === 'stale') {
+        expectedDecision = { allowed: false, reason: 'activation_stale' };
+      } else if (scenario.activation.value === false) {
+        expectedDecision = { allowed: false, reason: 'activation_disabled' };
+      } else {
+        expectedDecision = { allowed: true };
+      }
+
+      expect(decision.allowed).toBe(expectedAllowed);
+      expect(decision).toEqual(expectedDecision);
+      console.log('TASK27_AUTHORIZATION_MATRIX_EVIDENCE=' + JSON.stringify({
+        caseId,
+        gates: {
+          permission: scenario.permission,
+          proEntitlement: scenario.pro,
+          ownerActivation: scenario.activation,
+        },
+        expected: expectedDecision,
+        actual: decision,
+      }));
+    });
+  }
 
   it('denies disabled and unknown accounts and ignores client-supplied role or gate flags', async () => {
     if (!pool) throw new Error('PostgreSQL is unavailable.');
