@@ -1,12 +1,12 @@
 {
-  "id": "T27-API-AUTH-001",
+  "id": "T27-API-AUTH-002",
   "purpose": "investigation",
-  "question": "With permission, Pro entitlement and owner activation all true and fresh, does the server-authoritative website-check authorization service allow the operation?",
-  "expectedObservation": "Capture the three persisted gate states, exact authorization decision and reason, expected allow/deny result, PostgreSQL test setup, and selected assertion execution output.",
-  "purposeDetail": "First independent case from the 125-state website-check authorization matrix; one database-backed case per Codespace CI run.",
+  "question": "Does the server deny website-check authorization when the permission is explicitly false and fresh, even when Pro entitlement and owner activation are true and fresh?",
+  "expectedObservation": "Capture all three gate rows, the permission_denied decision, expected/actual authorization result, database evidence and selected assertion output.",
+  "purposeDetail": "Independent permission-denial case with later gates enabled; one authorization matrix scenario per Codespace run.",
   "package": "@zerodeck/api",
   "file": "test/authorization.integration.test.ts",
-  "testName": "gate matrix AUTH-001 permission true-fresh pro true-fresh activation true-fresh",
+  "testName": "gate matrix AUTH-002 permission false-fresh pro true-fresh activation true-fresh",
   "runner": "vitest",
   "requiresDatabase": true,
   "testLevel": "PostgreSQL API authorization integration",
@@ -18,7 +18,7 @@
     "PostgreSQL integration test result and runner stdout",
     "Exact selected assertion and commit SHA"
   ],
-  "runnerRevision": 1,
+  "runnerRevision": 2,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
