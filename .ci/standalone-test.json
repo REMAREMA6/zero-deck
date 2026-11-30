@@ -1,12 +1,12 @@
 {
-  "id": "T27-API-URL-002",
+  "id": "T27-API-URL-003",
   "purpose": "investigation",
-  "question": "Does the API satisfy the focused runtime behaviour: calls the provider only after permission, both independent gates and consent pass?",
-  "expectedObservation": "Capture selected assertion, PostgreSQL setup, provider mock call count and arguments, protected-work records and state, authorization/consent outcome, runner output and commit SHA.",
-  "purposeDetail": "One independently selectable API integration assertion executed inside the existing Codespace with an isolated PostgreSQL 17 database.",
+  "question": "Does the API reject unsupported URL schemes, malformed URLs and embedded credentials before any provider dispatch?",
+  "expectedObservation": "Capture each rejected input category, thrown validation result, provider mock call count of zero, runner output and commit SHA.",
+  "purposeDetail": "Independent URL validation and pre-dispatch safety investigation executed in the existing Codespace with an isolated PostgreSQL 17 database.",
   "package": "@zerodeck/api",
   "file": "test/url-checking.integration.test.ts",
-  "testName": "calls the provider only after permission, both independent gates and consent pass",
+  "testName": "rejects unsupported schemes, malformed URLs and embedded credentials before dispatch",
   "runner": "vitest",
   "requiresDatabase": true,
   "testLevel": "PostgreSQL URL-checking API integration",
@@ -18,7 +18,7 @@
     "PostgreSQL integration test result and runner stdout",
     "Exact selected assertion and commit SHA"
   ],
-  "runnerRevision": 9,
+  "runnerRevision": 8,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
