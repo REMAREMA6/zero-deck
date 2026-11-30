@@ -58,7 +58,7 @@ jobs:
           if [ -n "$EXISTING_NAME" ]; then
             CODESPACE_NAME="$EXISTING_NAME"
             echo "Reusing Codespace: $CODESPACE_NAME"
-            STATE="$(gh api "repos/$REPOSITORY/codespaces/$CODESPACE_NAME" --jq '.state')"
+            STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
             if [ "$STATE" != "Available" ]; then
               echo "Starting existing Codespace (state: $STATE)."
               gh codespace start --codespace "$CODESPACE_NAME"
@@ -80,7 +80,7 @@ jobs:
           echo "Waiting for Codespace state Available."
           READY=false
           for attempt in $(seq 1 60); do
-            STATE="$(gh api "repos/$REPOSITORY/codespaces/$CODESPACE_NAME" --jq '.state')"
+            STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
             echo "Codespace state check $attempt/60: $STATE"
             if [ "$STATE" = "Available" ]; then
               READY=true
@@ -91,7 +91,7 @@ jobs:
 
           if [ "$READY" != true ]; then
             echo "::error::Codespace did not become Available within 20 minutes."
-            gh api "repos/$REPOSITORY/codespaces/$CODESPACE_NAME" --jq '{name,state,machine,created_at,updated_at}' || true
+            gh api "user/codespaces/$CODESPACE_NAME" --jq '{name,state,machine,created_at,updated_at}' || true
             exit 1
           fi
 
