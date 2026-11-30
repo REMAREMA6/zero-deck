@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-007",
+  "id": "T27-WEB-008",
   "purpose": "investigation",
-  "question": "At 2560px width, is SCR-02 Home Dashboard intentionally framed at 1440px and centered in the wider environment?",
-  "expectedObservation": "Record the 1440px application frame width and center position, full content/control geometry, overflow, network, console/page errors, screenshot, video and trace.",
-  "purposeDetail": "Independent ultra-wide Web runtime investigation for Outcome 2.7 SCR-02 Home Dashboard in the existing Codespace.",
+  "question": "Can a user open Account from SCR-02 Home Dashboard, return to the security workspace, and retain a reachable dashboard state?",
+  "expectedObservation": "Capture account route transition, return action, final dashboard state, click/event trace, network responses, interactive bounds, console/page errors and screenshot/trace/video.",
+  "purposeDetail": "Independent account/navigation integration investigation connected to SCR-02 Home Dashboard.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "dashboard layout and empty state at wide-desktop-2560",
+  "testName": "account and authentication navigation remain reachable",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 10,
+  "runnerRevision": 11,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
