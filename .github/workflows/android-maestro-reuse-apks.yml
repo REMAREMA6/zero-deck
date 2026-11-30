@@ -113,11 +113,7 @@ jobs:
 
             echo "=== Product APK: install and Maestro smoke flow ==="
             adb install downloaded-android-artifact/e2e/artifacts/zerodeck-product-release.apk
-            maestro test --format junit \
-              --output android-maestro-evidence/product-app-smoke.xml \
-              --test-output-dir=android-maestro-evidence/product-maestro \
-              --debug-output=android-maestro-evidence/product-maestro \
-              apps/android/e2e/maestro/product-app-smoke.yaml
+            maestro test --format junit --output android-maestro-evidence/product-app-smoke.xml --test-output-dir=android-maestro-evidence/product-maestro --debug-output=android-maestro-evidence/product-maestro apps/android/e2e/maestro/product-app-smoke.yaml
             adb shell screencap -p /sdcard/zerodeck-product-smoke.png
             adb pull /sdcard/zerodeck-product-smoke.png android-maestro-evidence/zerodeck-product-smoke.png
             adb logcat -d -v threadtime > android-maestro-evidence/product-logcat.txt
@@ -127,11 +123,7 @@ jobs:
             adb shell mkdir -p /sdcard/Download
             adb push apps/android/e2e/fixtures/zerodeck-native-e2e-fixture.txt /sdcard/Download/zerodeck-native-e2e-fixture.txt
             adb install downloaded-android-artifact/e2e/artifacts/zerodeck-native-e2e-release.apk
-            maestro test --format junit \
-              --output android-maestro-evidence/security-workspace.xml \
-              --test-output-dir=android-maestro-evidence/security-maestro \
-              --debug-output=android-maestro-evidence/security-maestro \
-              apps/android/e2e/maestro/security-workspace.yaml
+            maestro test --format junit --output android-maestro-evidence/security-workspace.xml --test-output-dir=android-maestro-evidence/security-maestro --debug-output=android-maestro-evidence/security-maestro apps/android/e2e/maestro/security-workspace.yaml
             adb shell screencap -p /sdcard/zerodeck-security-workspace.png
             adb pull /sdcard/zerodeck-security-workspace.png android-maestro-evidence/zerodeck-security-workspace.png
             adb logcat -d -v threadtime > android-maestro-evidence/security-logcat.txt
