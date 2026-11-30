@@ -155,7 +155,7 @@ jobs:
             collected=result.numTotalTests; passed=result.numPassedTests; failed=result.numFailedTests;
           }
           const report = {
-            testId:m.id, purpose:m.purpose, question:m.question, expectedObservation:m.expectedObservation,
+            testId:m.id, purpose:m.purpose, question:m.question, expectedObservation:m.expectedObservation, evidenceToCapture:m.evidenceToCapture || [],
             runner:m.runner || 'vitest', package:m.package, file:m.file, selectedTest:m.testName,
             collected, passed, failed, selectedCount:selected.length, selectedExecution:selected,
             environment:{host:process.env.HOSTNAME,node:process.version,databaseConfigured:Boolean(process.env.DATABASE_URL)},
