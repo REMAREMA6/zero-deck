@@ -1,11 +1,11 @@
 {
-  "id": "CI-025",
-  "purpose": "verification",
-  "question": "Does a fresh-password-confirmed account deletion immediately disable access and revoke sessions, defer personal-data deletion until its scheduled due time, and retain minimal audit evidence for 12 months after actual deletion?",
+  "id": "CI-027",
+  "purpose": "investigation",
+  "question": "What happens when the account-deletion policy returns an invalid schedule, and are account/session/database state left unchanged?",
   "package": "@zerodeck/api",
   "file": "test/account-deletion.integration.test.ts",
-  "testName": "requires fresh password authentication and schedules deletion without claiming it is complete",
-  "expectedObservation": "PostgreSQL runtime log reports wrong password 401; valid request 202 with accessDisabled/sessionsRevoked true and personalDataDeleted false; session and password login invalid after request; account remains before due; at due account, credentials and sessions are deleted; minimal audit row is anonymized and retained from actual completion; expiry removes it.",
+  "testName": "rejects an invalid deletion schedule without mutating account state",
+  "expectedObservation": "Capture HTTP status/body, account status, session validity and deletion-request row count after the invalid schedule is processed.",
   "runner": "vitest",
   "requiresDatabase": true
 }
