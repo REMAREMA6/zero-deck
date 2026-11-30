@@ -1,0 +1,109 @@
+name: Inspect existing Zero Deck Codespace (read-only)
+
+on:
+  push:
+    branches:
+      - ci/task-2-7/non-android-investigation
+    paths:
+      - .github/workflows/inspect-existing-codespace.yml
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install GitHub CLI
+        run: |
+          type -p gh >/dev/null || {
+            sudo apt-get update
+            sudo apt-get install -y gh
+          }
+          gh --version
+
+      - name: Connect to the existing Codespace and inspect its current state
+        env:
+          GH_TOKEN: ${{ secrets.CHATGPT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || {
+            echo "::error::CHATGPT secret is unavailable."
+            exit 1
+          }
+
+          REPOSITORY="REMAREMA6/zero-deck"
+          REF="ci/task-2-7/non-android-investigation"
+          EXPECTED_NAME="zero-deck-investigation-v65gq964pvxxfwgxr"
+
+          echo "=== LOCATE EXISTING CODESPACE ==="
+          CODESPACE_NAME="$(gh api "repos/$REPOSITORY/codespaces?per_page=100" --jq ".codespaces[] | select(.name == \"$EXPECTED_NAME\" and .git_status.ref == \"$REF\") | .name" | head -n 1)"
+          if [ -z "$CODESPACE_NAME" ]; then
+            echo "::error::Expected existing Codespace was not found."
+            gh api "repos/$REPOSITORY/codespaces?per_page=100" --jq '.codespaces[] | {name,state,ref:.git_status.ref,repository:.repository.full_name}' || true
+            exit 1
+          fi
+
+          STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
+          echo "CODESPACE_NAME=$CODESPACE_NAME"
+          echo "CODESPACE_STATE_BEFORE=$STATE"
+          if [ "$STATE" != "Available" ]; then
+            echo "Starting the existing Codespace (no replacement will be created)."
+            gh codespace start --codespace "$CODESPACE_NAME"
+          fi
+
+          READY=false
+          for attempt in $(seq 1 30); do
+            STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
+            echo "CODESPACE_STATE_CHECK_$attempt=$STATE"
+            if [ "$STATE" = "Available" ]; then READY=true; break; fi
+            sleep 10
+          done
+          if [ "$READY" != true ]; then
+            echo "::error::Existing Codespace did not become Available."
+            exit 1
+          fi
+
+          cat > /tmp/inspect-codespace.sh <<'REMOTE'
+          set +e
+          cd /workspaces/zero-deck
+          echo "=== LOCATION ==="
+          pwd
+          echo "=== GIT ==="
+          git branch --show-current
+          git status --short --branch
+          git log -1 --oneline
+          echo "=== ROOT CONTENTS ==="
+          ls -lah
+          echo "=== APK FILES ==="
+          find /workspaces/zero-deck -type f -iname '*.apk' -printf '%p (%s bytes)\n' 2>/dev/null | head -100
+          echo "=== ANDROID / BUILD OUTPUT DIRECTORIES ==="
+          find apps -maxdepth 5 -type d \( -name build -o -name outputs -o -name apk \) -print 2>/dev/null | head -100
+          echo "=== ANDROID TOOLING ==="
+          command -v adb
+          adb version 2>&1 | head -3
+          adb devices -l
+          command -v maestro
+          maestro --version 2>&1 | head -5
+          echo "=== RELEVANT PROCESSES ==="
+          ps -eo pid,ppid,stat,etime,args | grep -E '[g]radle|[e]mulator|[m]aestro|[n]ode.*server|[n]ext start|[p]npm.*start'
+          echo "=== LISTENING PORTS ==="
+          (ss -ltnp 2>/dev/null || true) | grep -E ':3000|:4000|:5432|:5555' || true
+          echo "=== DOCKER ==="
+          docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}' 2>&1
+          echo "=== CODESPACE INSPECTION COMPLETE ==="
+          REMOTE
+
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- "bash -s" < /tmp/inspect-codespace.sh | tee /tmp/codespace-inspection.txt
+          echo "=== INSPECTION OUTPUT ==="
+          cat /tmp/codespace-inspection.txt
+
+      - name: Upload inspection output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerodeck-codespace-inspection-${{ github.run_id }}
+          path: /tmp/codespace-inspection.txt
+          if-no-files-found: warn
