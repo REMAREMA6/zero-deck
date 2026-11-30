@@ -168,7 +168,7 @@ jobs:
           REMOTE
 
           echo "Copying the preparation script into the Codespace."
-          gh codespace cp "$REMOTE_SCRIPT" "$CODESPACE_NAME:/tmp/zero-deck-prepare-task27.sh"
+          gh codespace cp --codespace "$CODESPACE_NAME" "$REMOTE_SCRIPT" "codespace:/tmp/zero-deck-prepare-task27.sh"
           echo "Connecting to Codespace and preparing the application build."
           gh codespace ssh --codespace "$CODESPACE_NAME" -- bash /tmp/zero-deck-prepare-task27.sh | tee /tmp/codespace-build-initiation.log
 
