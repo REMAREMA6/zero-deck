@@ -1,21 +1,24 @@
 {
-  "id": "CI-030",
-  "question": "Can two concurrent due-deletion workers process the same scheduled account more than once, and what database state remains?",
-  "testName": "processes one due deletion only once across concurrent workers",
-  "expectedObservation": "Capture both worker result objects, total deletions, account row count and retained anonymized audit row after concurrent execution.",
+  "id": "T27-WEB-001",
   "purpose": "investigation",
-  "package": "@zerodeck/api",
-  "file": "test/account-deletion.integration.test.ts",
-  "runner": "vitest",
-  "requiresDatabase": true,
-  "evidenceToCapture": [
-    "Both concurrent worker result objects, including deleted-account and expired-audit counts",
-    "Total deletions across both workers",
-    "Whether the target account row remains",
-    "Whether exactly one anonymized completed audit row remains for the target deletion timestamp",
-    "Test execution output, PostgreSQL environment, and selected assertion result"
-  ],
-  "testLevel": "PostgreSQL API integration",
+  "question": "At a 320px viewport, what does SCR-02 Home Dashboard actually render, and do its visible controls and content remain fully inside the viewport without clipping or overlap?",
+  "expectedObservation": "Capture dashboard route/readiness, visible headings and cards, empty/recent activity state, all interactive element bounds and visibility, overflow candidates and ancestor geometry, click/event effects, network requests/responses, console/page errors, and final screenshot/trace/video.",
+  "purposeDetail": "Outcome 2.7 Web integration investigation; re-executes the known narrow-phone dashboard probe in the shared Codespace after the earlier 320px layout correction.",
+  "package": "@zerodeck/web",
+  "file": "e2e/security-workspace.spec.ts",
+  "testName": "dashboard layout and empty state at small-phone",
+  "runner": "playwright",
+  "requiresDatabase": false,
+  "testLevel": "Chromium browser runtime",
   "executionTarget": "Existing ZeroDeck Codespace, isolated worktree at workflow commit",
-  "runnerRevision": 2
+  "evidenceToCapture": [
+    "Final screenshot, video, and Playwright trace",
+    "Rendered dashboard body text and DOM snapshot",
+    "Interactive controls with bounds, computed visibility, and center-point occlusion",
+    "Overflow candidates and ancestor clientWidth/scrollWidth/overflowX measurements",
+    "Browser click/input/change events and post-dispatch UI observations",
+    "Network request/response/failure records, browser console messages, and page errors",
+    "Selected Playwright test execution result and exact commit"
+  ],
+  "runnerRevision": 3
 }
