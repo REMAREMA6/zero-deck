@@ -30,11 +30,11 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$GH_TOKEN" || { echo "github_token secret is unavailable"; exit 1; }
-          gh codespace list --repo REMAREMA6/zero-deck --json name,repository,branch,state > /tmp/codespaces.json
-          NAME="$(jq -r '[.[] | select(.repository == "REMAREMA6/zero-deck" and .branch == "ci/task-2-7/non-android-investigation")] | first | .name // empty' /tmp/codespaces.json)"
+          gh codespace list --repo REMAREMA6/zero-deck --json name,repository,gitStatus,state > /tmp/codespaces.json
+          NAME="$(jq -r '[.[] | select(.repository == "REMAREMA6/zero-deck" and .gitStatus.ref == "ci/task-2-7/non-android-investigation")] | first | .name // empty' /tmp/codespaces.json)"
           if [ -z "$NAME" ]; then
             echo "No existing Codespace found for the target repository and branch."
-            jq -r '.[] | [.name,.repository,.branch,.state] | @tsv' /tmp/codespaces.json
+            jq -r '.[] | [.name,.repository,.gitStatus.ref,.state] | @tsv' /tmp/codespaces.json
             exit 2
           fi
           echo "Found existing Codespace: $NAME"
