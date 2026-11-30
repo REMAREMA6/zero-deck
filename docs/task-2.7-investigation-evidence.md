@@ -170,3 +170,62 @@ This change is on the investigation branch and has not been exercised by a new A
 ## Remaining work
 
 - **Deferred native stage only:** run the Android APK/emulator verification when that stage is authorized. Capture the emulator logs, screenshots, Maestro output, and diagnostics artifact; then identify the exact native failure rather than inferring it from the old cancelled run.
+
+
+## Owner-authorized full-scope continuation — 2026-11-30
+
+The Owner explicitly overruled the earlier pause and removed the 50-test ceiling. Full relevant Task 2.7 runtime investigation is active; work is not split into mini-batches. The decision and continuity handoff were updated accordingly.
+
+### Authorization investigation — all 125 gate combinations
+
+**Original failed run diagnosis:** [run 46470704449](https://github.com/REMAREMA6/zero-deck/actions/runs/46470704449) did not execute an authorization assertion. Its manifest selected the text for `AUTH-002`, but the intended state combination (permission false-fresh, Pro true-fresh, activation true-fresh) is `AUTH-026`. Vitest collected 129 tests, passed 0, failed 0 and skipped 129; the evidence collector found `selectedCount: 0` and exited with report code 3. This is a test-manifest selector defect, not evidence of an API authorization failure.
+
+The selector was corrected and the exact `AUTH-026` case passed in [run 46483081377](https://github.com/REMAREMA6/zero-deck/actions/runs/46483081377).
+
+The complete authorization integration file was then executed against isolated PostgreSQL 17 in [run 46484543020](https://github.com/REMAREMA6/zero-deck/actions/runs/46484543020).
+
+- **129/129 assertions passed:** 125 permission × Pro entitlement × Owner activation combinations, plus four adjacent authorization safeguards.
+- All 125 matrix cases had exact agreement between expected and actual authorization decisions.
+- Exactly one matrix combination allowed the operation: all three gates true and fresh. The other 124 combinations denied it.
+- Denial reasons observed across the matrix: permission unknown (50), permission denied (25), permission stale (25), entitlement unknown (10), Pro required (5), entitlement stale (5), activation unknown (2), activation disabled (1), and activation stale (1).
+- Persisted PostgreSQL rows for permission, entitlement and activation were captured for each matrix case.
+- The four additional safeguards recorded: unknown account denied; disabled account denied; client-supplied role/Pro/activation claims ignored; permission revocation observed on the next authorization evaluation; database unavailability fails closed; malformed permission identifier rejected without opening a DB connection. (The first and last safeguards are grouped within the four additional test cases as declared by the test file.)
+
+Evidence artifact: [15409676345](https://github.com/REMAREMA6/zero-deck/actions/runs/46484543020/artifacts/15409676345). It contains the 129 assertion results and `authorization-runtime-observations.ndjson` with 129 records, including expected/actual decisions and persisted gate rows.
+
+### URL-check API investigation — complete seven-scenario file
+
+The complete `url-checking.integration.test.ts` file ran against isolated PostgreSQL 17 in [run 46484841791](https://github.com/REMAREMA6/zero-deck/actions/runs/46484841791): **7/7 assertions passed**.
+
+Ten persisted runtime observations establish:
+
+- Unknown eligibility, Pro denial and Owner activation denial each blocked the request with zero provider calls.
+- Missing consent was rejected; when consent and all gates were satisfied, the provider was called exactly once with the submitted URL and an AbortSignal.
+- `javascript:`, `file:` and malformed URL inputs were rejected before provider dispatch; provider call count remained zero.
+- An unconfigured provider returned `unavailable` and created no protected-work rows.
+- Permission revocation between admission and dispatch blocked the operation, made zero provider calls and persisted a cancelled work item with reason `permission_revoked`.
+- Permission revocation after dispatch aborted the provider signal, returned `cancelled`, made no follow-on provider call and persisted cancellation.
+- Account, permission, entitlement and Owner-activation revocation each produced the expected `cancel_requested`/`cancelled` states and corresponding cancellation reasons.
+
+Evidence artifact: [15408669799](https://github.com/REMAREMA6/zero-deck/actions/runs/46484841791), including `url-check-runtime-observations.ndjson`.
+
+### Existing Codespace and live service readiness
+
+[Run 46485427487](https://github.com/REMAREMA6/zero-deck/actions/runs/46485427487) reconnected to the existing Codespace `zero-deck-investigation-v65gq964pvxxfwgxr`; it did not create a replacement.
+
+- Existing contracts, domain, API and Web build outputs were present and complete.
+- PostgreSQL was not accepting connections at the start of the readiness check; the workflow started the existing PostgreSQL 17 container and it became ready.
+- API migrations applied successfully.
+- The production API server and production Web server were started in the existing Codespace.
+- API `/health/ready` returned HTTP 200 with `{"status":"ready"}`; Web root returned HTTP 200.
+- Ports 3000, 4000 and 5432 were listening and the workflow recorded `APP_READY=true`.
+- No Android build or emulator was started.
+
+The workflow-definition validation run [46485427443](https://github.com/REMAREMA6/zero-deck/actions/runs/46485427443) also passed actionlint across all workflow files.
+
+### Current remaining gates
+
+- A separate Chromium probe against the live production Web service on port 3000 and API on port 4000 is running as [run 46486221186](https://github.com/REMAREMA6/zero-deck/actions/runs/46486221186). It checks the real production home page, API health, unauthenticated session response, and security-workspace redirect to sign-in. Its result and screenshots will be added after the run and artifact are inspected.
+- The previously recorded 17 Web browser investigation scenarios remain passing, with their screenshots/traces/videos in the existing evidence artifact.
+- Android shared-logic tests remain separate from native Android verification. After non-Android runtime investigation and any evidence-backed fixes are complete, run the final native APK/emulator stage with the hardened diagnostics/artifact capture.
+- Outcome 2.7 remains **In Progress**. Do not run the final comprehensive CI workflow until the investigation, fixes and fresh verification evidence are complete.
