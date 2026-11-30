@@ -14,5 +14,7 @@
     "Whether the target account row remains",
     "Whether exactly one anonymized completed audit row remains for the target deletion timestamp",
     "Test execution output, PostgreSQL environment, and selected assertion result"
-  ]
+  ],
+  "testLevel": "PostgreSQL API integration",
+  "executionTarget": "Existing ZeroDeck Codespace, isolated worktree at workflow commit"
 }
