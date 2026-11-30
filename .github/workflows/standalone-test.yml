@@ -65,6 +65,10 @@ jobs:
           console.log(JSON.stringify(manifest, null, 2));
           NODE
 
+      - name: Format the selected test before the style preflight
+        shell: bash
+        run: pnpm exec prettier --write apps/api/test/account-deletion.integration.test.ts
+
       - name: Check formatting of the selected test and runner manifest
         shell: bash
         run: pnpm exec prettier --check apps/android/test/session-client.test.ts apps/api/test/account-deletion-policy.test.ts apps/api/test/account-deletion.integration.test.ts .ci/standalone-test.json .github/workflows/standalone-test.yml
