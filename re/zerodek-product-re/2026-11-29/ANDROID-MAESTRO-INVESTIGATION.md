@@ -117,3 +117,20 @@ This step is still **investigation, not fixes**. Do not edit app behaviour, modi
 - **Evidence artifact:** [15432877281](https://github.com/REMAREMA6/zero-deck/actions/runs/46533329478/artifacts/15432877281).
 
 The workflow was corrected to invoke each `maestro test` command on one shell line, avoiding shell line-continuation ambiguity. The next run should use the same source artifact and should be interpreted as the next attempt to obtain the missing Maestro runtime observations.
+
+
+## 9. Test-only attempt 3 — production smoke passed; native flow exposed a selector mismatch
+
+- **Workflow run:** [46533957465](https://github.com/REMAREMA6/zero-deck/actions/runs/46533957465)
+- **Workflow commit:** `22a30e35232b03c68ee01d89463bc3c78afd24ba`
+- **Artifact:** [15433755436](https://github.com/REMAREMA6/zero-deck/actions/runs/46533957465/artifacts/15433755436)
+- **Preserved APK retrieval and validation:** passed. The workflow downloaded the same original artifact and recorded the APK hashes above.
+- **Emulator boot:** passed. Android reached `sys.boot_completed=1`.
+- **Production app smoke flow:** passed. JUnit reports one test, zero failures. Home, sign-in and registration screenshots were captured.
+- **Native security workspace flow:** started and reached the file-selection interaction. The tap on `zerodeck-native-e2e-fixture.txt` completed. The following assertion for the bare filename failed.
+- **Evidence from the screenshot and native view hierarchy:** the app displayed the selected fixture. The accessible TextView text is `Selected: zerodeck-native-e2e-fixture.txt`; another visible status TextView reads `Selected zerodeck-native-e2e-fixture.txt. No file contents have been read.`. The Maestro assertion was checking only the bare filename, which did not match the full accessible node text.
+- **Failure classification:** test-selector/assertion mismatch. The observed UI indicates that the file selection itself occurred; this failure is not evidence that the app failed to select the fixture.
+- **Security flow remainder:** not reached in this attempt.
+- **Rebuild status:** none. The exact same preserved APKs were reused.
+
+To continue collecting evidence without modifying application code or rewriting the original flow, a separate probe was added at `apps/android/e2e/maestro/security-workspace-investigation.yaml`. It asserts the exact accessible text observed in the view hierarchy (`Selected: zerodeck-native-e2e-fixture.txt`) and then continues through the existing analysis-status, quarantine, and website-link steps. The original `security-workspace.yaml` remains unchanged as the record of the initial test definition. The test-only workflow now runs the evidence-aligned probe.
