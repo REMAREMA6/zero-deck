@@ -16,5 +16,6 @@
     "Test execution output, PostgreSQL environment, and selected assertion result"
   ],
   "testLevel": "PostgreSQL API integration",
-  "executionTarget": "Existing ZeroDeck Codespace, isolated worktree at workflow commit"
+  "executionTarget": "Existing ZeroDeck Codespace, isolated worktree at workflow commit",
+  "runnerRevision": 2
 }
