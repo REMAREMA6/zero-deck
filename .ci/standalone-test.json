@@ -1,12 +1,12 @@
 {
-  "id": "T27-API-URL-004",
+  "id": "T27-API-URL-005",
   "purpose": "investigation",
-  "question": "Does the API satisfy the focused runtime behaviour: does not make a provider call when no provider is configured?",
+  "question": "Does the API satisfy the focused runtime behaviour: cancels queued work before dispatch when permission is revoked in the admission-dispatch gap?",
   "expectedObservation": "Capture selected assertion, PostgreSQL setup, provider mock behaviour, protected-work rows and state, response, runner output and commit SHA.",
   "purposeDetail": "One independently selectable API integration assertion executed inside the existing Codespace with an isolated PostgreSQL 17 database.",
   "package": "@zerodeck/api",
   "file": "test/url-checking.integration.test.ts",
-  "testName": "does not make a provider call when no provider is configured",
+  "testName": "cancels queued work before dispatch when permission is revoked in the admission-dispatch gap",
   "runner": "vitest",
   "requiresDatabase": true,
   "testLevel": "PostgreSQL URL-checking API integration",
@@ -18,7 +18,7 @@
     "PostgreSQL integration test result and runner stdout",
     "Exact selected assertion and commit SHA"
   ],
-  "runnerRevision": 9,
+  "runnerRevision": 10,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
