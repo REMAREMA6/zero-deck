@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { appendFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Pool } from 'pg';
 import { applyMigrations } from '../src/db/migrate.js';
@@ -7,6 +8,15 @@ import { createProtectedWorkService } from '../src/modules/authorization/protect
 
 const databaseUrl = process.env.DATABASE_URL;
 const pool = databaseUrl ? new Pool({ connectionString: databaseUrl }) : null;
+const recordUrlRuntimeEvidence = (record: Record<string, unknown>) => {
+  const evidenceDir = process.env.EVIDENCE;
+  if (evidenceDir) {
+    appendFileSync(
+      `${evidenceDir}/url-check-runtime-observations.ndjson`,
+      `${JSON.stringify(record)}\n`,
+    );
+  }
+};
 
 async function createAccount(accountId: string) {
   if (!pool) throw new Error('PostgreSQL is unavailable.');
@@ -57,16 +67,12 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     }));
     const service = createUrlCheckService(pool, { lookup });
 
-    expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
-      status: 'blocked',
-      reason: 'eligibility_unknown',
-    });
+    const unknownGateResult = await service.check(accountId, 'https://example.com/path', true);
+    expect(unknownGateResult).toEqual({ status: 'blocked', reason: 'eligibility_unknown' });
     expect(lookup).not.toHaveBeenCalled();
     await setUrlGates(accountId, false, true);
-    expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
-      status: 'blocked',
-      reason: 'pro_required',
-    });
+    const proDeniedResult = await service.check(accountId, 'https://example.com/path', true);
+    expect(proDeniedResult).toEqual({ status: 'blocked', reason: 'pro_required' });
     expect(lookup).not.toHaveBeenCalled();
     await pool.query('UPDATE account_entitlements SET pro_active = true WHERE account_id = $1', [
       accountId,
@@ -74,11 +80,23 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     await pool.query(
       "UPDATE system_feature_controls SET enabled = false WHERE feature_key = 'mvp03_url_check'",
     );
-    expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
+    const activationDeniedResult = await service.check(accountId, 'https://example.com/path', true);
+    expect(activationDeniedResult).toEqual({
       status: 'blocked',
       reason: 'activation_disabled',
     });
     expect(lookup).not.toHaveBeenCalled();
+    const [permissionRows, entitlementRows, activationRows] = await Promise.all([
+      pool.query('SELECT granted, state_status FROM account_permissions WHERE account_id = $1', [accountId]),
+      pool.query('SELECT pro_active, state_status FROM account_entitlements WHERE account_id = $1', [accountId]),
+      pool.query("SELECT enabled, state_status FROM system_feature_controls WHERE feature_key = 'mvp03_url_check'"),
+    ]);
+    recordUrlRuntimeEvidence({
+      scenario: 'independent_url_gates_deny_provider_dispatch',
+      results: { unknownGateResult, proDeniedResult, activationDeniedResult },
+      providerCalls: lookup.mock.calls.length,
+      persistedRows: { permission: permissionRows.rows, entitlement: entitlementRows.rows, activation: activationRows.rows },
+    });
   });
 
   it('calls the provider only after permission, both independent gates and consent pass', async () => {
@@ -93,9 +111,16 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     }));
     const service = createUrlCheckService(pool, { lookup });
 
-    await expect(service.check(accountId, 'https://example.com/path', false)).rejects.toThrow();
+    let consentRejected = false;
+    try {
+      await service.check(accountId, 'https://example.com/path', false);
+    } catch {
+      consentRejected = true;
+    }
+    expect(consentRejected).toBe(true);
     expect(lookup).not.toHaveBeenCalled();
-    expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
+    const allowedResult = await service.check(accountId, 'https://example.com/path', true);
+    expect(allowedResult).toEqual({
       status: 'completed',
       verdict: 'no_match',
       explanation: 'No known match was returned. This is not a safety guarantee.',
@@ -105,16 +130,33 @@ describe('MVP-03 independent URL-check authorization gates', () => {
       url: 'https://example.com/path',
       signal: expect.any(AbortSignal),
     });
+    recordUrlRuntimeEvidence({
+      scenario: 'provider_dispatch_requires_all_gates_and_consent',
+      consentRejected,
+      allowedResult,
+      providerCalls: lookup.mock.calls.length,
+      providerArgument: {
+        url: lookup.mock.calls[0]?.[0].url,
+        hasAbortSignal: lookup.mock.calls[0]?.[0].signal instanceof AbortSignal,
+      },
+    });
   });
 
   it('rejects unsupported schemes, malformed URLs and embedded credentials before dispatch', async () => {
     if (!pool) throw new Error('PostgreSQL is unavailable.');
     const lookup = vi.fn();
     const service = createUrlCheckService(pool, { lookup });
+    const rejectedInputs: string[] = [];
     for (const value of ['javascript:alert(1)', 'file:///etc/passwd', '***example.com']) {
       await expect(service.check(randomUUID(), value, true)).rejects.toThrow();
+      rejectedInputs.push(value);
     }
     expect(lookup).not.toHaveBeenCalled();
+    recordUrlRuntimeEvidence({
+      scenario: 'invalid_urls_rejected_before_provider_dispatch',
+      rejectedInputs,
+      providerCalls: lookup.mock.calls.length,
+    });
   });
 
   it('does not make a provider call when no provider is configured', async () => {
@@ -124,8 +166,16 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     await grantWebsitePermission(accountId);
     await setUrlGates(accountId, true, true);
     const service = createUrlCheckService(pool, null);
-    expect(await service.check(accountId, 'https://example.com', true)).toEqual({
-      status: 'unavailable',
+    const unavailableResult = await service.check(accountId, 'https://example.com', true);
+    expect(unavailableResult).toEqual({ status: 'unavailable' });
+    const workRows = await pool.query(
+      'SELECT status, cancellation_reason FROM protected_work_items WHERE account_id = $1',
+      [accountId],
+    );
+    recordUrlRuntimeEvidence({
+      scenario: 'provider_unconfigured',
+      actual: unavailableResult,
+      protectedWorkRows: workRows.rows,
     });
   });
 
@@ -165,16 +215,23 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     );
     releaseDispatch?.();
 
-    await expect(pending).resolves.toEqual({
+    const admissionResult = await pending;
+    expect(admissionResult).toEqual({
       status: 'blocked',
       decision: { allowed: false, reason: 'permission_denied' },
     });
     expect(providerOperation).not.toHaveBeenCalled();
-    const workRows = await pool.query<{ status: string }>(
-      'SELECT status FROM protected_work_items WHERE account_id = $1',
+    const workRows = await pool.query<{ status: string; cancellation_reason: string | null }>(
+      'SELECT status, cancellation_reason FROM protected_work_items WHERE account_id = $1',
       [accountId],
     );
-    expect(workRows.rows).toEqual([{ status: 'cancelled' }]);
+    expect(workRows.rows.map((row) => row.status)).toEqual(['cancelled']);
+    recordUrlRuntimeEvidence({
+      scenario: 'permission_revoked_between_admission_and_dispatch',
+      admissionResult,
+      providerCalls: providerOperation.mock.calls.length,
+      persistedWorkRows: workRows.rows,
+    });
   });
 
   it('aborts dispatched provider work when permission is revoked and never returns its result', async () => {
@@ -210,15 +267,25 @@ describe('MVP-03 independent URL-check authorization gates', () => {
       [accountId],
     );
 
-    await expect(pending).resolves.toEqual({ status: 'cancelled' });
+    const cancellationResult = await pending;
+    expect(cancellationResult).toEqual({ status: 'cancelled' });
     expect(lookup).toHaveBeenCalledTimes(1);
-    expect(lookup.mock.calls[0]?.[0].signal.aborted).toBe(true);
+    const signalAborted = lookup.mock.calls[0]?.[0].signal.aborted === true;
+    expect(signalAborted).toBe(true);
     expect(followOnProviderCall).not.toHaveBeenCalled();
-    const workRows = await pool.query<{ status: string }>(
-      'SELECT status FROM protected_work_items WHERE account_id = $1',
+    const workRows = await pool.query<{ status: string; cancellation_reason: string | null }>(
+      'SELECT status, cancellation_reason FROM protected_work_items WHERE account_id = $1',
       [accountId],
     );
-    expect(workRows.rows).toEqual([{ status: 'cancelled' }]);
+    expect(workRows.rows.map((row) => row.status)).toEqual(['cancelled']);
+    recordUrlRuntimeEvidence({
+      scenario: 'permission_revoked_after_provider_dispatch',
+      cancellationResult,
+      providerCalls: lookup.mock.calls.length,
+      signalAborted,
+      followOnProviderCalls: followOnProviderCall.mock.calls.length,
+      persistedWorkRows: workRows.rows,
+    });
   });
 
   it('revokes queued and dispatched records for every independent authorization gate', async () => {
@@ -266,6 +333,12 @@ describe('MVP-03 independent URL-check authorization gates', () => {
       );
       expect(rows.rows.map((row) => row.status).sort()).toEqual(['cancel_requested', 'cancelled']);
       expect(rows.rows.every((row) => row.cancellation_reason === testCase.reason)).toBe(true);
+      recordUrlRuntimeEvidence({
+        scenario: 'independent_gate_revocation_cancels_protected_work',
+        gate: testCase.gate,
+        expectedCancellationReason: testCase.reason,
+        persistedWorkRows: rows.rows,
+      });
     }
   });
 });
