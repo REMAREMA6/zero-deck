@@ -56,21 +56,61 @@ The workspace unit tests and PostgreSQL integration tests both passed after this
 
 Prettier identified formatting in `apps/api/test/account-deletion.integration.test.ts`. The remaining formatter diff was applied. The final formatting check passed.
 
-## Android native run — still outstanding
+## Android native run — evidence recovered
 
-The pre-existing Android run [#46406027790](https://github.com/REMAREMA6/zero-deck/actions/runs/46406027790) is separate from the non-Android investigation.
+Run [#46406027790](https://github.com/REMAREMA6/zero-deck/actions/runs/46406027790), workflow run 38, was triggered on `main` at commit `99fbd794534e619f9a6ac840acef30566cde4e1f`.
 
-The last observed job state was:
+### Direct GitHub evidence
 
-- Production APK compilation: passed.
-- Native E2E APK compilation: passed.
-- Emulator boot and native UI exercise: failed.
-- Android diagnostic capture: still running at the last status check.
-- Evidence artifact upload: pending at the last status check.
+- The production APK compilation step completed successfully.
+- The separate native E2E APK compilation step completed successfully.
+- Maestro installation and the explicit KVM-access step completed successfully.
+- The combined **“Boot Android emulator and exercise native app/screens”** step completed with **failure**.
+- The following **“Capture Android emulator diagnostics”** step was still `in_progress` when the job ended.
+- The **“Upload native Android verification evidence”** step remained `pending`.
+- The job/check run started at **11:05:50 UTC** and completed at **12:10:50 UTC**: 65 minutes. The workflow sets `timeout-minutes: 60`.
+- GitHub reports the job/run conclusion as **cancelled**. The run's artifact listing is empty.
+- The GitHub job-log download endpoint returned 404/BlobNotFound; the run-log endpoint returned no readable log content. There is therefore no retained emulator console, Maestro output, logcat, screenshot, JUnit report, or preflight log available from this run.
 
-No new APK build or emulator run was started during this investigation. Native Android runtime diagnosis remains the final-stage task under the agreed testing order.
+### What the workflow configuration tells us
 
-**Cancellation note:** The connected GitHub actions interface available for this investigation exposes run/job reads and reruns, but no workflow-run cancellation action. Run #46406027790 therefore could not be cancelled from this session. Its live status should be checked and cancelled from the GitHub Actions run page if it remains active.
+The failed step is a single composite action. It combines emulator startup and every operation below into one step, so the step-level failure alone cannot tell us which operation failed:
+
+1. Install the production APK.
+2. Run the product-app Maestro smoke flow.
+3. Capture and pull a screenshot; uninstall the production app.
+4. Push the Android file-picker fixture.
+5. Install the native E2E APK.
+6. Run the security-workspace Maestro flow.
+7. Capture and pull a second screenshot.
+
+The configured emulator is API 35, Google APIs, x86_64, Pixel 7 Pro, with a 600-second emulator boot timeout. The workflow also gives Maestro a 240,000 ms driver-startup timeout.
+
+The job's 65-minute lifetime is consistent with the 60-minute job timeout being reached, followed by runner cancellation/termination. It is not enough to prove whether the underlying long-running operation was emulator boot, Maestro startup, a UI interaction, or an ADB operation. The check-run conclusion is `cancelled`, not a diagnostic reason naming the operation.
+
+The diagnostics step uses `if: always()`, but that did not guarantee evidence preservation: it was still running when the job ended. The upload step never started. The workflow's diagnostics shell also has no per-command time limits around its ADB `dumpsys` and `logcat` calls. Those are concrete weaknesses in the evidence-capture path, not proof of an application defect.
+
+### Static cross-check of the native UI flow
+
+I compared the two Maestro YAML flows with the current Android app and shared screen source:
+
+- The production smoke flow's expected home heading, sign-in label, registration heading, and registration-policy text are present in `apps/android/App.tsx`.
+- The E2E build sets `EXPO_PUBLIC_ZD_ANDROID_E2E=1`; the app uses that flag to start on the security workspace and provide an E2E profile. The production APK is built separately without that E2E flag.
+- The security flow's expected dashboard heading and “Scan file” action exist in `SecurityScannerDashboard.tsx`.
+- The file-selection screen contains the expected “Choose a file to review”, “Browse device”, and “Continue to analysis status” labels. The dashboard URL controls expose the test IDs used by the flow.
+- The shared flow routes file selection to the unavailable-analysis state and quarantine screens; the URL E2E branch returns an explicit unavailable result instead of calling a production reputation provider.
+
+This source comparison finds no obvious mismatch in the app-owned text labels or navigation wiring used by the Maestro scripts. It cannot validate Android's system document-picker labels (“Show roots”, “Downloads”), emulator readiness, accessibility-tree output, or actual device interaction. Those remain native-runtime questions.
+
+### Interpretation and current root-cause confidence
+
+**Confirmed:** APK compilation succeeded; the combined emulator/UI exercise failed; the diagnostics and artifact upload did not complete; the original run has no retrievable artifacts or job logs.
+
+**Strongly indicated:** The 60-minute job time budget was exhausted or cancellation occurred at approximately that boundary. The evidence-capture stage had no guaranteed remaining time and did not finish. The workflow therefore failed to preserve the very evidence needed to diagnose its emulator/UI failure.
+
+**Not established:** Whether the native app crashed, the emulator failed to boot, ADB became unresponsive, Maestro could not initialize, a system file-picker selector differed, or a screen assertion failed. No specific Android product-code defect can responsibly be named from this run.
+
+**Next justified action:** Before the final Android verification stage, make the evidence-capture path bounded and give it reserved time (a timeout on the emulator exercise plus per-command timeouts for ADB diagnostics), so a repeat failure still uploads its logs and screenshots. Do not change application behavior based on this incomplete run.
 
 ## Remaining work
 
