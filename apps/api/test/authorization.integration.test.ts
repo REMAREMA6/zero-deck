@@ -1,10 +1,20 @@
 import { randomUUID } from 'node:crypto';
+import { appendFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
 import { applyMigrations } from '../src/db/migrate.js';
 import { createAuthorizationService } from '../src/modules/authorization/authorization.js';
 
 const databaseUrl = process.env.DATABASE_URL;
+const recordRuntimeEvidence = (record: Record<string, unknown>) => {
+  const evidenceDir = process.env.EVIDENCE;
+  if (evidenceDir) {
+    appendFileSync(
+      `${evidenceDir}/authorization-runtime-observations.ndjson`,
+      `${JSON.stringify(record)}\\n`,
+    );
+  }
+};
 const pool = databaseUrl ? new Pool({ connectionString: databaseUrl }) : null;
 const gateStates = [
   { value: true, freshness: 'fresh' },
@@ -102,25 +112,48 @@ describe('server-authoritative authorization gates', () => {
 
       expect(decision.allowed).toBe(expectedAllowed);
       expect(decision).toEqual(expectedDecision);
-      console.log('TASK27_AUTHORIZATION_MATRIX_EVIDENCE=' + JSON.stringify({
+      const [permissionRows, entitlementRows, activationRows] = await Promise.all([
+        pool.query(
+          'SELECT granted, state_status FROM account_permissions WHERE account_id = $1 AND permission_key = $2',
+          [accountId, 'website.check'],
+        ),
+        pool.query(
+          'SELECT pro_active, state_status FROM account_entitlements WHERE account_id = $1',
+          [accountId],
+        ),
+        pool.query(
+          'SELECT enabled, state_status FROM system_feature_controls WHERE feature_key = $1',
+          [featureKey],
+        ),
+      ]);
+      recordRuntimeEvidence({
+        scenario: 'authorization_matrix',
         caseId,
         gates: {
           permission: scenario.permission,
           proEntitlement: scenario.pro,
           ownerActivation: scenario.activation,
         },
+        persistedRows: {
+          permission: permissionRows.rows,
+          proEntitlement: entitlementRows.rows,
+          ownerActivation: activationRows.rows,
+        },
         expected: expectedDecision,
         actual: decision,
-      }));
+        expectedAllowed,
+      });
     });
   }
 
   it('denies disabled and unknown accounts and ignores client-supplied role or gate flags', async () => {
     if (!pool) throw new Error('PostgreSQL is unavailable.');
     const authorization = createAuthorizationService(pool);
-    expect(
-      await authorization.authorize({ accountId: randomUUID(), permission: 'website.check' }),
-    ).toEqual({
+    const unknownAccountDecision = await authorization.authorize({
+      accountId: randomUUID(),
+      permission: 'website.check',
+    });
+    expect(unknownAccountDecision).toEqual({
       allowed: false,
       reason: 'account_unknown',
     });
@@ -130,9 +163,11 @@ describe('server-authoritative authorization gates', () => {
       "INSERT INTO accounts (account_id, email, email_canonical, status) VALUES ($1, $2, $2, 'disabled')",
       [disabledId, disabledId + '@example.test'],
     );
-    expect(
-      await authorization.authorize({ accountId: disabledId, permission: 'website.check' }),
-    ).toEqual({
+    const disabledAccountDecision = await authorization.authorize({
+      accountId: disabledId,
+      permission: 'website.check',
+    });
+    expect(disabledAccountDecision).toEqual({
       allowed: false,
       reason: 'account_disabled',
     });
@@ -149,9 +184,20 @@ describe('server-authoritative authorization gates', () => {
       ownerActivation: true,
       role: 'admin',
     } as never;
-    expect(await authorization.authorize(tampered)).toEqual({
+    const tamperedAccountDecision = await authorization.authorize(tampered);
+    expect(tamperedAccountDecision).toEqual({
       allowed: false,
       reason: 'permission_unknown',
+    });
+    recordRuntimeEvidence({
+      scenario: 'account_and_client_claim_safeguards',
+      unknownAccountDecision,
+      disabledAccountDecision,
+      tamperedAccountDecision,
+      persistedDisabledAccount: (
+        await pool.query('SELECT status FROM accounts WHERE account_id = $1', [disabledId])
+      ).rows,
+      clientSuppliedClaims: { proActive: true, ownerActivation: true, role: 'admin' },
     });
   });
 
@@ -167,16 +213,32 @@ describe('server-authoritative authorization gates', () => {
       [accountId],
     );
     const authorization = createAuthorizationService(pool);
-    expect(await authorization.authorize({ accountId, permission: 'website.check' })).toEqual({
-      allowed: true,
+    const beforeRevocation = await authorization.authorize({
+      accountId,
+      permission: 'website.check',
     });
+    expect(beforeRevocation).toEqual({ allowed: true });
     await pool.query(
       "UPDATE account_permissions SET granted = false, updated_at = now() WHERE account_id = $1 AND permission_key = 'website.check'",
       [accountId],
     );
-    expect(await authorization.authorize({ accountId, permission: 'website.check' })).toEqual({
+    const afterRevocation = await authorization.authorize({
+      accountId,
+      permission: 'website.check',
+    });
+    expect(afterRevocation).toEqual({
       allowed: false,
       reason: 'permission_denied',
+    });
+    const persistedPermission = await pool.query(
+      "SELECT granted, state_status FROM account_permissions WHERE account_id = $1 AND permission_key = 'website.check'",
+      [accountId],
+    );
+    recordRuntimeEvidence({
+      scenario: 'permission_revocation',
+      beforeRevocation,
+      afterRevocation,
+      persistedPermission: persistedPermission.rows,
     });
   });
 
@@ -186,11 +248,18 @@ describe('server-authoritative authorization gates', () => {
         throw new Error('database unavailable');
       },
     } as never);
-    expect(
-      await authorization.authorize({ accountId: randomUUID(), permission: 'website.check' }),
-    ).toEqual({
+    const decision = await authorization.authorize({
+      accountId: randomUUID(),
+      permission: 'website.check',
+    });
+    expect(decision).toEqual({
       allowed: false,
       reason: 'unavailable',
+    });
+    recordRuntimeEvidence({
+      scenario: 'authorization_database_unavailable',
+      actual: decision,
+      expected: { allowed: false, reason: 'unavailable' },
     });
   });
 
@@ -202,12 +271,20 @@ describe('server-authoritative authorization gates', () => {
         throw new Error('must not connect');
       },
     } as never);
-    expect(
-      await authorization.authorize({ accountId: randomUUID(), permission: 'Admin *' }),
-    ).toEqual({
+    const decision = await authorization.authorize({
+      accountId: randomUUID(),
+      permission: 'Admin *',
+    });
+    expect(decision).toEqual({
       allowed: false,
       reason: 'permission_unknown',
     });
     expect(connected).toBe(false);
+    recordRuntimeEvidence({
+      scenario: 'malformed_permission_identifier',
+      suppliedPermission: 'Admin *',
+      actual: decision,
+      databaseConnectionAttempted: connected,
+    });
   });
 });
