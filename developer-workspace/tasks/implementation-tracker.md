@@ -288,7 +288,7 @@ The final comprehensive CI workflow remains the last gate and must not be run be
 
 ### Native Android verification — running
 
-The hardened Android emulator workflow was enabled on this investigation branch and launched in [run 46487061494](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494). Its outcome is not yet known. Inspect APK build results, emulator boot, Maestro execution, screenshots, logcat, diagnostics and artifact upload before drawing conclusions.
+The hardened Android emulator workflow ran in [run 46487061494](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494). Both APK builds succeeded and the emulator booted; the product smoke flow exposed a real native safe-area defect when the sign-in Back control failed to return home. Runtime screenshots and accessibility hierarchy showed the top bar overlapped the Android status bar. `apps/android/App.tsx` was corrected to import `SafeAreaView` from `react-native-safe-area-context`, matching its existing `SafeAreaProvider`. Fresh post-fix verification is running in [run 46490898472](https://github.com/REMAREMA6/zero-deck/actions/runs/46490898472); do not mark the fix verified until its Maestro flows and artifacts are inspected. Failed-run evidence artifact [15411621744](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494/artifacts/15411621744).
 
 The older native run [46406027790](https://github.com/REMAREMA6/zero-deck/actions/runs/46406027790) remains inconclusive because the combined emulator/UI step was cancelled and its diagnostics/artifact upload did not complete. Do not attribute that failure to the app without fresh evidence.
 
