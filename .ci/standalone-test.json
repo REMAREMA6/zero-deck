@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-009",
+  "id": "T27-WEB-010",
   "purpose": "investigation",
-  "question": "Does an unauthenticated visitor get redirected to /login before SCR-02 security workspace content is rendered?",
-  "expectedObservation": "Capture the unauthenticated /api/session response, redirect URL, rendered content absence/presence, network trace, console/page errors, screenshot, video and trace.",
-  "purposeDetail": "Independent unauthenticated access-gating investigation for the SCR-02 security workspace.",
+  "question": "Does SCR-03 file selection read only the selected file's metadata, avoid uploading its contents, and transition to an explicit unavailable analysis state?",
+  "expectedObservation": "Capture file-picker selection, filename/type/size metadata, request list proving no file upload or analysis API call, disabled/enabled control state, SCR-04/SCR-05 unavailable result text, network, console/page errors, screenshot/trace/video.",
+  "purposeDetail": "Independent SCR-03 file selection and SCR-04/SCR-05 unavailable analysis flow investigation.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "unauthenticated users are redirected before the security workspace renders",
+  "testName": "file selection reads metadata only and reports the unavailable analysis state",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 12,
+  "runnerRevision": 13,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
