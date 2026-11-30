@@ -120,7 +120,7 @@ jobs:
 
           if [ "$TEST_RUNNER" = "playwright" ]; then
             export CI=true
-            (cd "$PACKAGE_ROOT" && pnpm exec playwright install chromium)
+            (cd "$PACKAGE_ROOT" && pnpm exec playwright install --with-deps chromium)
             pnpm --filter "$TEST_PACKAGE" build
             set +e
             (cd "$PACKAGE_ROOT" && pnpm exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=json) > "$EVIDENCE/runner-result.json" 2> "$EVIDENCE/test-stderr.log"
