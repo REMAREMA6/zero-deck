@@ -62,7 +62,7 @@ A separate workflow is used so the existing build-and-test workflow is not accid
 - **Purpose:** retrieve the preserved APK artifact, boot an Android emulator, install the APKs, run the two existing Maestro flows, and upload evidence.
 - **Build steps:** none. The workflow must not call Expo prebuild, Gradle, or an APK build command.
 - **Artifact retrieval:** use the existing GitHub Actions run ID `46494749055` and artifact name `zerodeck-android-emulator-e2e`.
-- **Credential handling:** use the repository Actions secret `CHATGPT` only as the artifact-download token. Never print it, echo it, or include it in evidence.
+- **Credential handling:** use the workflow's built-in `GITHUB_TOKEN` with the explicit `actions: read` permission for same-repository artifact download. Do not depend on the `CHATGPT` secret for this operation.
 
 If the workflow cannot download the old artifact or boot the emulator, record that as an infrastructure/setup blocker. Do not create a replacement APK.
 
@@ -73,7 +73,7 @@ The previous build-and-test workflow run `46494749055` successfully produced bot
 An earlier run (`46490898472`) reached the production app and demonstrated that the Back action returned to the product home. Its exact multiline heading assertion then mismatched the accessible text. The selector was subsequently updated to assert the complete heading:
 `See clearly.\\nStay in control.`
 
-The latest prior run did not establish the final Maestro outcome because the emulator went offline before the flow could be completed. This test-only run is intended to gather that missing runtime evidence.
+The first test-only attempt, run [46533182845](https://github.com/REMAREMA6/zero-deck/actions/runs/46533182845), stopped at artifact download. The supplied `CHATGPT` personal token did not have the required Actions scope. The APK validation, emulator boot and Maestro steps were skipped; no APK was rebuilt and no application behaviour was exercised. The workflow has been corrected to use its own `GITHUB_TOKEN` with `actions: read`, avoiding a request to expose or change the personal token.
 
 ## 6. Evidence to retain and report
 
