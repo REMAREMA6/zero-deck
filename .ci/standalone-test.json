@@ -2,7 +2,7 @@
   "id": "T27-API-URL-002",
   "purpose": "investigation",
   "question": "Does the API satisfy the focused runtime behaviour: calls the provider only after permission, both independent gates and consent pass?",
-  "expectedObservation": "Capture the exact selected test, PostgreSQL setup, provider mock call count/arguments, protected-work records and status, authorization/consent outcome, runner output and commit SHA.",
+  "expectedObservation": "Capture selected assertion, PostgreSQL setup, provider mock call count and arguments, protected-work records and state, authorization/consent outcome, runner output and commit SHA.",
   "purposeDetail": "One independently selectable API integration assertion executed inside the existing Codespace with an isolated PostgreSQL 17 database.",
   "package": "@zerodeck/api",
   "file": "test/url-checking.integration.test.ts",
@@ -18,7 +18,7 @@
     "PostgreSQL integration test result and runner stdout",
     "Exact selected assertion and commit SHA"
   ],
-  "runnerRevision": 8,
+  "runnerRevision": 9,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
