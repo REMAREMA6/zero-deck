@@ -1,26 +1,22 @@
 {
-  "id": "T27-API-URL-007",
+  "id": "T27-API-AUTH-026",
   "purpose": "investigation",
-  "question": "When account, permission, Pro entitlement or owner activation is revoked, are queued and dispatched protected-work records cancelled with the correct reason?",
-  "expectedObservation": "Capture each gate-revocation scenario, queued/dispatched rows before and after revocation, final statuses and cancellation reasons, PostgreSQL results, runner output and commit SHA.",
-  "purposeDetail": "Independent four-gate protected-work revocation investigation using PostgreSQL 17 in the existing Codespace.",
+  "question": "Does the server deny website-check authorization when permission is explicitly false and fresh while Pro entitlement and Owner activation are true and fresh?",
+  "expectedObservation": "Capture all three gate input rows, the actual authorization decision and reason, expected/actual result, PostgreSQL evidence, selected assertion output and commit SHA.",
+  "purposeDetail": "Corrected selector for matrix case AUTH-026. The prior manifest used AUTH-002 in its title even though the requested false-permission/true-Pro/true-activation combination is AUTH-026; the previous run selected zero tests.",
   "package": "@zerodeck/api",
-  "file": "test/url-checking.integration.test.ts",
-  "testName": "revokes queued and dispatched records for every independent authorization gate",
+  "file": "test/authorization.integration.test.ts",
+  "testName": "gate matrix AUTH-026 permission false-fresh pro true-fresh activation true-fresh",
   "runner": "vitest",
   "requiresDatabase": true,
-  "testLevel": "PostgreSQL URL-checking API integration",
+  "testLevel": "PostgreSQL API authorization integration runtime",
   "executionTarget": "Existing ZeroDeck Codespace, isolated worktree at workflow commit",
   "evidenceToCapture": [
     "Unique authorization matrix case ID and all three gate input states",
     "Actual server authorization decision and reason",
-    "Expected allow/deny outcome",
-    "PostgreSQL integration test result and runner stdout",
+    "Expected allow/deny outcome and selected assertion status",
+    "PostgreSQL integration runtime result and runner stdout",
     "Exact selected assertion and commit SHA"
   ],
-  "runnerRevision": 11,
-  "environmentPrerequisites": [
-    "Chromium browser binary",
-    "Chromium shared-library dependencies installed by Playwright --with-deps"
-  ]
+  "runnerRevision": 3
 }
