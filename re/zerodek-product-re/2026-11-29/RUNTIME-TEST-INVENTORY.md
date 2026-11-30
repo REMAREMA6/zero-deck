@@ -241,3 +241,12 @@ This section supersedes earlier instructions in this inventory that require numb
 - **Decision:** the currently identified scope already exceeds the Owner's 50-test ceiling. No Task 2.7 investigation tests have been launched under this new plan. Stop here and ask the Owner to authorize a scope reduction or a count above 50 before running. Do not silently revive the old batch approach.
 
 The 146/270 figures are inventory counts, not test results and not evidence that outcome 2.7 works. Native Android emulator verification remains a known gap in the implementation report.
+
+
+## Task 2.7 evidence investigation launch — 2026-11-30
+
+Owner authorized full-scope investigation above 50 and rejected pass/fail-only tests. The existing Web Playwright E2E suite was inspected: its per-test teardown emits structured runtime JSON containing final DOM/body text, viewport and scroll dimensions, interactive element bounds/visibility/occlusion, overflow candidates and event trace; the runner captures network requests/responses/failures, console messages and page errors, and writes screenshots. The native Maestro flow exercises the Android SCR-02–SCR-09 journey and emits JUnit/screenshots; the workflow was extended to preserve Android logcat and activity/window state.
+
+A dedicated Web runtime investigation job was added to the existing Android emulator E2E workflow so one PR event can run both Web runtime scenarios and native Android flow. The setup is in PR [#4](https://github.com/REMAREMA6/zero-deck/pull/4), head revision `b28ed2ee239f06f3581ec2abb8fb1b184238623d`.
+
+**Launch status: NOT STARTED / NOT ESTABLISHED.** After PR creation, GitHub reported zero check suites and zero status checks for the head commit; querying Actions runs for the branch returned zero. Therefore no investigation test has yet executed and there is no runtime result to interpret. This is not a product pass or failure. The available GitHub integration exposes workflow-run reads and reruns but no workflow-dispatch/write action, and the PR event did not start the configured workflows. Do not claim that Task 2.7 has been investigated. Next required action is to trigger the configured PR workflows through an Actions-capable connection, then inspect the uploaded evidence artifacts before any production fix.
