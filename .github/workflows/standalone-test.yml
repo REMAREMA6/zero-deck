@@ -1,219 +1,182 @@
-name: ZeroDeck Standalone Test CI
+name: ZeroDeck Standalone Codespace Investigation
 
 on:
   push:
     branches:
       - 'ci/standalone/**'
+      - ci/task-2-7/non-android-investigation
     paths:
       - '.ci/standalone-test.json'
       - '.github/workflows/standalone-test.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  standalone-test:
-    name: ${{ github.ref_name }}
+  standalone-investigation:
+    name: One selected investigation in the shared Codespace
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
-      - name: Check out the exact test revision
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.0.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install locked workspace dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Validate the standalone test manifest
-        id: manifest
+      - name: Install GitHub CLI
         shell: bash
         run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const manifest = JSON.parse(fs.readFileSync('.ci/standalone-test.json', 'utf8'));
-          for (const key of ['id', 'purpose', 'question', 'package', 'file', 'testName', 'expectedObservation']) {
-            if (typeof manifest[key] !== 'string' || !manifest[key].trim()) {
-              throw new Error('Missing required manifest field: ' + key);
-            }
+          set -euo pipefail
+          type -p gh >/dev/null || {
+            sudo apt-get update
+            sudo apt-get install -y gh
           }
-          const runner = manifest.runner ?? 'vitest';
-          if (!['vitest', 'playwright'].includes(runner)) {
-            throw new Error('Unsupported standalone runner: ' + runner);
+          gh --version
+
+      - name: Execute exactly one manifest-selected test in Codespace
+        id: investigation
+        env:
+          GH_TOKEN: ${{ secrets.CHATGPT }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || {
+            echo "::error::CHATGPT secret is unavailable."
+            exit 1
           }
-          fs.appendFileSync(process.env.GITHUB_ENV, [
-            'TEST_ID=' + manifest.id,
-            'TEST_RUNNER=' + runner,
-            'TEST_PURPOSE=' + manifest.purpose,
-            'TEST_PACKAGE=' + manifest.package,
-            'TEST_FILE=' + manifest.file,
-            'TEST_NAME=' + manifest.testName,
-            'TEST_QUESTION=' + manifest.question,
-            'TEST_EXPECTED_OBSERVATION=' + manifest.expectedObservation,
-            'TEST_REQUIRES_DATABASE=' + String(manifest.requiresDatabase === true),
-          ].join('\n') + '\n');
-          console.log(JSON.stringify(manifest, null, 2));
+
+          CODESPACE_NAME="zero-deck-investigation-v65gq964pvxxfwgxr"
+          REMOTE_SCRIPT="$(mktemp)"
+          trap 'rm -f "$REMOTE_SCRIPT"' EXIT
+
+          cat > "$REMOTE_SCRIPT" <<'REMOTE'
+          set -uo pipefail
+          REPO="/workspaces/zero-deck"
+          RUN_ID="$1"
+          TARGET_SHA="$2"
+          WORKTREE="/tmp/zerodeck-investigation-$RUN_ID"
+          EVIDENCE="/tmp/zerodeck-evidence-$RUN_ID"
+          mkdir -p "$EVIDENCE"
+          cd "$REPO"
+
+          echo "CODESPACE=$(hostname)"
+          echo "BASE_BRANCH=$(git branch --show-current)"
+          echo "TARGET_SHA=$TARGET_SHA"
+          git fetch --no-tags origin "$TARGET_SHA"
+          git worktree add --detach "$WORKTREE" "$TARGET_SHA"
+          cd "$WORKTREE"
+
+          node --version
+          corepack enable
+          corepack prepare pnpm@12.0.0 --activate
+          pnpm install --frozen-lockfile
+
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const m = JSON.parse(fs.readFileSync('.ci/standalone-test.json', 'utf8'));
+          for (const k of ['id','purpose','question','package','file','testName','expectedObservation']) {
+            if (typeof m[k] !== 'string' || !m[k].trim()) throw new Error('Missing manifest field: '+k);
+          }
+          if (!['vitest','playwright'].includes(m.runner ?? 'vitest')) throw new Error('Unsupported runner');
+          const root = process.cwd();
+          const target = path.resolve(root, m.file);
+          if (!target.startsWith(root + path.sep) || !fs.existsSync(target)) throw new Error('Manifest test file is missing or outside repository');
+          fs.writeFileSync('/tmp/zerodeck-manifest.json', JSON.stringify(m));
+          console.log('INVESTIGATION_MANIFEST='+JSON.stringify(m));
           NODE
+          MANIFEST="$(cat /tmp/zerodeck-manifest.json)"
+          TEST_ID="$(node -p "JSON.parse(process.argv[1]).id" "$MANIFEST")"
+          TEST_PACKAGE="$(node -p "JSON.parse(process.argv[1]).package" "$MANIFEST")"
+          TEST_FILE="$(node -p "JSON.parse(process.argv[1]).file" "$MANIFEST")"
+          TEST_NAME="$(node -p "JSON.parse(process.argv[1]).testName" "$MANIFEST")"
+          TEST_RUNNER="$(node -p "JSON.parse(process.argv[1]).runner || 'vitest'" "$MANIFEST")"
+          REQUIRES_DB="$(node -p "JSON.parse(process.argv[1]).requiresDatabase === true" "$MANIFEST")"
 
-      - name: Format the selected test before the style preflight
-        shell: bash
-        run: pnpm exec prettier --write apps/api/test/account-deletion.integration.test.ts
+          TEST_EXIT=0
+          if [ "$REQUIRES_DB" = "true" ]; then
+            DB_NAME="zerodeck-investigation-$RUN_ID"
+            docker run -d --name "$DB_NAME" -e POSTGRES_DB=zerodeck_test -e POSTGRES_USER=zerodeck -e POSTGRES_PASSWORD=zerodeck_ci_only -p 127.0.0.1::5432 postgres:17 > "$EVIDENCE/postgres-container-id.txt"
+            DB_PORT="$(docker port "$DB_NAME" 5432/tcp | awk -F: 'NR==1 {print $NF}')"
+            for attempt in $(seq 1 60); do
+              docker exec "$DB_NAME" pg_isready -U zerodeck -d zerodeck_test && break
+              sleep 1
+            done
+            docker exec "$DB_NAME" pg_isready -U zerodeck -d zerodeck_test
+            export DATABASE_URL="postgresql://zerodeck:zerodeck_ci_only@127.0.0.1:$DB_PORT/zerodeck_test"
+            export NODE_ENV=test
+          fi
 
-      - name: Check formatting of the selected test and runner manifest
-        shell: bash
-        run: pnpm exec prettier --check apps/android/test/session-client.test.ts apps/api/test/account-deletion-policy.test.ts apps/api/test/account-deletion.integration.test.ts .ci/standalone-test.json .github/workflows/standalone-test.yml
-
-      - name: Prepare Playwright browser runtime
-        if: env.TEST_RUNNER == 'playwright'
-        shell: bash
-        run: |
-          pnpm --filter "$TEST_PACKAGE" exec playwright install --with-deps chromium
-          pnpm --filter @zerodeck/contracts build
-          pnpm --filter @zerodeck/domain build
-          test -f packages/contracts/dist/index.js
-          test -f packages/domain/dist/index.js
-          pnpm --filter "$TEST_PACKAGE" build
-
-      - name: Build shared workspace packages for API tests
-        if: env.TEST_PACKAGE == '@zerodeck/api'
-        shell: bash
-        run: |
-          pnpm --filter @zerodeck/contracts build
-          pnpm --filter @zerodeck/domain build
-          test -f packages/contracts/dist/index.js
-          test -f packages/domain/dist/index.js
-
-      - name: Start isolated PostgreSQL for this integration test
-        if: env.TEST_REQUIRES_DATABASE == 'true'
-        shell: bash
-        run: |
-          docker run --detach --name zerodeck-standalone-postgres \
-            --env POSTGRES_DB=zerodeck_test \
-            --env POSTGRES_USER=zerodeck \
-            --env POSTGRES_PASSWORD=zerodeck_ci_only \
-            --publish 5432:5432 postgres:17
-          for attempt in $(seq 1 60); do
-            if docker exec zerodeck-standalone-postgres pg_isready -U zerodeck -d zerodeck_test; then
-              break
-            fi
-            sleep 1
-          done
-          docker exec zerodeck-standalone-postgres pg_isready -U zerodeck -d zerodeck_test
-          echo 'DATABASE_URL=postgresql://zerodeck:zerodeck_ci_only@localhost:5432/zerodeck_test' >> "$GITHUB_ENV"
-          echo 'NODE_ENV=test' >> "$GITHUB_ENV"
-
-      - name: Execute exactly the selected test case
-        shell: bash
-        run: |
-          set +e
           if [ "$TEST_RUNNER" = "playwright" ]; then
-            export PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/standalone-test-result.json
-            pnpm --filter "$TEST_PACKAGE" exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=list,json
+            pnpm --filter "$TEST_PACKAGE" exec playwright install chromium
+            set +e
+            pnpm --filter "$TEST_PACKAGE" exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=list,json --output=/tmp/zerodeck-playwright-results
+            TEST_EXIT=$?
+            set -e
           else
-            pnpm --filter "$TEST_PACKAGE" exec vitest run \
-              --reporter=verbose \
-              --reporter=json \
-              --outputFile=/tmp/standalone-test-result.json \
-              "$TEST_FILE" \
-              -t "$TEST_NAME"
+            set +e
+            pnpm --filter "$TEST_PACKAGE" exec vitest run "$TEST_FILE" -t "$TEST_NAME" --reporter=json --outputFile="$EVIDENCE/runner-result.json"
+            TEST_EXIT=$?
+            set -e
           fi
-          test_exit=$?
-          set -e
-          if [ ! -s /tmp/standalone-test-result.json ]; then
-            echo "The selected test runner did not produce its machine-readable result." >&2
-            exit 2
-          fi
-          set +e
-          node <<'NODE'
-          const fs = require('node:fs');
-          const result = JSON.parse(fs.readFileSync('/tmp/standalone-test-result.json', 'utf8'));
-          let selected = [];
-          let framework = process.env.TEST_RUNNER;
-          if (framework === 'playwright') {
-            const visit = (suites) => {
-              for (const suite of suites || []) {
-                for (const spec of suite.specs || []) {
-                  if (spec.title === process.env.TEST_NAME) selected.push(spec);
-                }
-                visit(suite.suites);
-              }
-            };
-            visit(result.suites);
-            selected = selected.map(spec => ({
-              title: spec.title,
-              ok: spec.ok,
-              tests: (spec.tests || []).map(test => ({
-                expectedStatus: test.expectedStatus,
-                status: test.status,
-                results: (test.results || []).map(run => ({
-                  status: run.status,
-                  duration: run.duration,
-                  error: run.error,
-                  attachments: run.attachments,
-                })),
-              })),
-            }));
-          } else {
-            const assertions = (result.testResults || []).flatMap(file => file.assertionResults || []);
-            selected = assertions.filter(test => String(test.fullName || '').endsWith(process.env.TEST_NAME)).map(test => ({
-              fullName: test.fullName,
-              status: test.status,
-              duration: test.duration,
-              ancestorTitles: test.ancestorTitles,
-              failureMessages: test.failureMessages,
-              location: test.location,
-            }));
-          }
-          const evidence = {
-            testId: process.env.TEST_ID,
-            purpose: process.env.TEST_PURPOSE,
-            question: process.env.TEST_QUESTION,
-            runner: framework,
-            package: process.env.TEST_PACKAGE,
-            file: process.env.TEST_FILE,
-            selectedTest: process.env.TEST_NAME,
-            runnerSummary: framework === 'vitest' ? {
-              collected: result.numTotalTests,
-              passed: result.numPassedTests,
-              failed: result.numFailedTests,
-              pending: result.numPendingTests,
-            } : result.stats,
-            selectedExecution: selected,
-            selectedCount: selected.length,
-            evidenceNote: framework === 'vitest'
-              ? 'Vitest may collect skipped sibling tests. Isolation is determined by the exact selected assertion, not the collected-test total.'
-              : 'Playwright test execution details and attachments are included here; browser runtime evidence is retained under apps/web/test-results.',
-          };
-          fs.writeFileSync('/tmp/standalone-test-evidence.json', JSON.stringify(evidence, null, 2));
-          console.log(JSON.stringify(evidence, null, 2));
-          if (selected.length !== 1) {
-            console.error('Isolation error: expected exactly one selected test result.');
-            process.exit(3);
-          }
-          NODE
-          report_exit=$?
-          set -e
-          if [ "$test_exit" -ne 0 ]; then exit "$test_exit"; fi
-          exit "$report_exit"
 
-      - name: Upload this CI's isolated evidence
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const m = JSON.parse(fs.readFileSync('/tmp/zerodeck-manifest.json','utf8'));
+          const p = '/tmp/zerodeck-evidence-' + process.env.RUN_ID + '/runner-result.json';
+          const result = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p,'utf8')) : {};
+          const assertions = (result.testResults || []).flatMap(f => f.assertionResults || []);
+          const selected = assertions.filter(t => String(t.fullName || '').trim() === m.testName || String(t.fullName || '').endsWith(m.testName));
+          const report = {
+            testId:m.id, purpose:m.purpose, question:m.question, expectedObservation:m.expectedObservation,
+            runner:m.runner || 'vitest', package:m.package, file:m.file, selectedTest:m.testName,
+            collected:result.numTotalTests, passed:result.numPassedTests, failed:result.numFailedTests,
+            selectedCount:selected.length,
+            selectedExecution:selected.map(t=>({fullName:t.fullName,status:t.status,duration:t.duration,ancestorTitles:t.ancestorTitles,failureMessages:t.failureMessages,location:t.location})),
+            environment:{host:process.env.HOSTNAME,node:process.version,databaseConfigured:Boolean(process.env.DATABASE_URL)},
+            testProcessExit:Number(process.env.TEST_EXIT || 0)
+          };
+          fs.writeFileSync(p.replace('runner-result.json','evidence.json'),JSON.stringify(report,null,2));
+          console.log('STRUCTURED_RUNTIME_EVIDENCE='+JSON.stringify(report,null,2));
+          if (selected.length !== 1) process.exitCode=3;
+          NODE
+          REPORT_EXIT=$?
+          set -e
+          echo "TEST_PROCESS_EXIT=$TEST_EXIT"
+          echo "REPORT_EXIT=$REPORT_EXIT"
+          echo "EVIDENCE_DIR=$EVIDENCE"
+          if [ "$REQUIRES_DB" = "true" ]; then docker rm -f "zerodeck-investigation-$RUN_ID" >/dev/null 2>&1 || true; fi
+          git -C "$REPO" worktree remove --force "$WORKTREE" || true
+          if [ "$TEST_EXIT" -ne 0 ]; then exit "$TEST_EXIT"; fi
+          exit "$REPORT_EXIT"
+          REMOTE
+
+          echo "Sending isolated investigation script to the existing Codespace."
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- "cat > /tmp/zerodeck-run-investigation.sh" < "$REMOTE_SCRIPT"
+          set +e
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- bash /tmp/zerodeck-run-investigation.sh "$GITHUB_RUN_ID" "$GITHUB_SHA" | tee /tmp/zerodeck-codespace-investigation.log
+          REMOTE_EXIT=${PIPESTATUS[0]}
+          set -e
+          echo "remote_exit=$REMOTE_EXIT" >> "$GITHUB_OUTPUT"
+          echo "evidence_dir=/tmp/zerodeck-evidence-$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+          exit "$REMOTE_EXIT"
+
+      - name: Retrieve investigation evidence from Codespace
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.CHATGPT }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          CODESPACE_NAME="zero-deck-investigation-v65gq964pvxxfwgxr"
+          gh codespace ssh --codespace "$CODESPACE_NAME" --             "tar -C /tmp -czf - zerodeck-evidence-$GITHUB_RUN_ID" > /tmp/zerodeck-codespace-evidence.tar.gz
+          test -s /tmp/zerodeck-codespace-evidence.tar.gz
+
+      - name: Upload actual Codespace runtime evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: zerodeck-${{ github.run_id }}-${{ github.run_attempt }}-evidence
+          name: zerodeck-${{ github.run_id }}-${{ github.run_attempt }}-codespace-evidence
           if-no-files-found: warn
           path: |
-            .ci/standalone-test.json
-            /tmp/standalone-test-result.json
-            /tmp/standalone-test-evidence.json
-            apps/web/test-results/**
+            /tmp/zerodeck-codespace-investigation.log
+            /tmp/zerodeck-codespace-evidence.tar.gz
