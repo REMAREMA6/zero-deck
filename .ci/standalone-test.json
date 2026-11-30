@@ -1,12 +1,12 @@
 {
-  "id": "T27-API-AUTH-002",
+  "id": "T27-API-AUTH-PERM-FALSE",
   "purpose": "investigation",
   "question": "Does the server deny website-check authorization when the permission is explicitly false and fresh, even when Pro entitlement and owner activation are true and fresh?",
-  "expectedObservation": "Capture all three gate rows, the permission_denied decision, expected/actual authorization result, database evidence and selected assertion output.",
-  "purposeDetail": "Independent permission-denial case with later gates enabled; one authorization matrix scenario per Codespace run.",
+  "expectedObservation": "Capture permission=false/fresh, Pro=true/fresh and owner activation=true/fresh; verify the server returns permission_denied and does not authorize the operation.",
+  "purposeDetail": "Independent permission-denial case with later gates enabled. Test title is matched to the actual generated matrix case ID AUTH-026.",
   "package": "@zerodeck/api",
   "file": "test/authorization.integration.test.ts",
-  "testName": "gate matrix AUTH-002 permission false-fresh pro true-fresh activation true-fresh",
+  "testName": "gate matrix AUTH-026 permission false-fresh pro true-fresh activation true-fresh",
   "runner": "vitest",
   "requiresDatabase": true,
   "testLevel": "PostgreSQL API authorization integration",
@@ -18,7 +18,7 @@
     "PostgreSQL integration test result and runner stdout",
     "Exact selected assertion and commit SHA"
   ],
-  "runnerRevision": 2,
+  "runnerRevision": 3,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
