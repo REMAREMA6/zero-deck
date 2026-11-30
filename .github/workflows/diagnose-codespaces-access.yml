@@ -22,7 +22,7 @@ jobs:
             sudo apt-get install -y gh
           }
 
-      - name: Probe Codespaces access using the stored classic PAT
+      - name: Probe Codespaces access using the stored secret
         env:
           GH_TOKEN: ${{ secrets.github_token }}
         shell: bash
@@ -77,9 +77,11 @@ jobs:
             echo "::endgroup::"
           }
 
-          echo "Probe A: list Codespaces for this repository (read-only)."
+          echo "Probe 1: authenticated user's Codespaces (tests classic PAT codespace scope without calling GET /user)."
+          probe "GET user Codespaces" gh api --include "user/codespaces?per_page=1"
+
+          echo "Probe 2: Codespaces associated with zero-deck."
           probe "GET repository Codespaces" gh api --include "repos/REMAREMA6/zero-deck/codespaces?per_page=10"
 
-          echo "Probe B: create one Codespace through the documented repository REST endpoint."
+          echo "Probe 3: create Codespace directly for zero-deck."
           probe "POST repository Codespaces" gh api --include --method POST "repos/REMAREMA6/zero-deck/codespaces" -f "ref=ci/task-2-7/non-android-investigation" -f "display_name=Zero Deck Investigation"
-
