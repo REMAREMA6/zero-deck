@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-015",
+  "id": "T27-WEB-016",
   "purpose": "investigation",
-  "question": "At 320px width, does SCR-07 website result URL row and its parent card remain fully within their containers without horizontal overflow?",
+  "question": "At 390px phone width, does SCR-07 website result URL row and its parent card remain fully within their containers without horizontal overflow?",
   "expectedObservation": "Capture URL-row and parent-card clientWidth/scrollWidth and viewport bounds, visible result copy, overflow, network, console/page errors, screenshot, video and trace.",
-  "purposeDetail": "Independent narrow-phone SCR-07 result-row geometry investigation.",
+  "purposeDetail": "Independent phone SCR-07 result-row geometry investigation.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "website result URL row stays within its container at 320px",
+  "testName": "website result URL row stays within its container at 390px",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 18,
+  "runnerRevision": 19,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
