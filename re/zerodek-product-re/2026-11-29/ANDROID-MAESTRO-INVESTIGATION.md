@@ -176,3 +176,16 @@ The test-only workflow now references this separate investigation flow. Its conc
 - **Rebuild status:** none.
 
 The diagnostic flow now asserts the selected-state indicator and the observed 129-byte size rather than assuming the picker always supplies the original filename. The screenshot and hierarchy remain the evidence for the actual displayed name. This allows the probe to continue to the analysis, quarantine, and link-check screens without changing app code.
+
+
+## 13. Test-only attempt 6 — Maestro text matching requires the full selected-state label
+
+- **Workflow run:** [46537236944](https://github.com/REMAREMA6/zero-deck/actions/runs/46537236944)
+- **Workflow commit:** `98215f0dc413a7771373848a5bd0bd1f4bf2be9b`
+- **Evidence artifact:** [15435451042](https://github.com/REMAREMA6/zero-deck/actions/runs/46537236944/artifacts/15435451042)
+- **Production app smoke:** passed (one flow, zero failures).
+- **Native flow:** selected the fixture; the screenshot and accessibility hierarchy show the selected-state labels `Selected msf:1000000017. No file contents have been read.` and `Selected: msf:1000000017`, plus `129 bytes · text/plain`.
+- **Assertion result:** `assertVisible: 'Selected'` failed even though the screenshot shows that word. Maestro's text selector is matching the full accessibility text node rather than this partial substring. This is another selector/assertion mismatch, not evidence that the file was not selected.
+- **Rebuild status:** none.
+
+The diagnostic probe now asserts the stable full metadata node `129 bytes · text/plain` and leaves the variable selected-name value visible in the captured screenshot/hierarchy. It then continues through the analysis-status and quarantine navigation. No app code is changed.
