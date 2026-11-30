@@ -183,3 +183,37 @@ Each run selected exactly one test, reported zero failures, and uploaded a run-s
 - The successful runs use Vitest with fake storage and injected fetchers. They prove the Android client/adapter contract under those controlled conditions, not Expo SecureStore on a device, a live API, or the complete native Android experience.
 
 **Batch 11–20 conclusion:** all ten defined cases have authoritative passing runs with matching runtime logs and uploaded artifacts. No Android product defect was found. CI-015, CI-017 and CI-018 were strengthened and rerun before closure.
+
+
+## CI-021–CI-030 — account-deletion and Android rotation investigations — VERIFIED WITH RUNTIME EVIDENCE
+
+**Mandatory process rule:** [Investigate → Fix → Verify with Evidence](../standards/INVESTIGATE-FIX-VERIFY-WITH-EVIDENCE.md). Investigation is for extracting actual runtime behaviour, not chasing a pass/fail result. Diagnose from observed behaviour; make only justified fixes; verify with fresh runtime observations. Missing evidence is not a pass.
+
+### CI-021–CI-026 — authoritative runtime observations
+
+| CI | Actual runtime observation | Authoritative run |
+|---|---|---|
+| CI-021 | One rotation POST returned HTTP 503. Stored credential remained `possibly-valid-token`; secure-storage writes = 0 and clears = 0; client classified the result as unavailable. | [46309908914](https://github.com/REMAREMA6/zero-deck/actions/runs/46309908914) |
+| CI-022 | Request time `2026-11-28T12:34:56.789Z`; deletion due `2026-12-28T12:34:56.789Z`; audit retention through `2027-12-28T12:34:56.789Z`. Runtime log also emitted the approved purpose and reason. | [46309913112](https://github.com/REMAREMA6/zero-deck/actions/runs/46309913112) |
+| CI-023 | Request time `2026-01-29T00:00:00.000Z`; deletion due `2026-02-28T00:00:00.000Z`; audit retention through `2027-02-28T00:00:00.000Z`. No March overflow. | [46309916711](https://github.com/REMAREMA6/zero-deck/actions/runs/46309916711) |
+| CI-024 | With retention policy unavailable: account status `active`; existing session valid; deletion-request rows = 0. | [46309921164](https://github.com/REMAREMA6/zero-deck/actions/runs/46309921164) |
+| CI-025 | Wrong password HTTP 401. Confirmed request HTTP 202 with access disabled, sessions revoked and `personalDataDeleted: false`; session and password login invalid afterward; account row still present before due time. Due worker deleted 1 account; account, credentials and sessions then had 0 rows. Audit row had null account ID, status `completed`, completion `2026-12-30T00:00:00.000Z`, retention through `2027-12-30T00:00:00.000Z`; later expiry execution removed 1 audit record. | [46309925196](https://github.com/REMAREMA6/zero-deck/actions/runs/46309925196) |
+| CI-026 | Unconfirmed request HTTP 422; account remained `active`; existing session valid; deletion-request rows = 0. | [46309737311](https://github.com/REMAREMA6/zero-deck/actions/runs/46309737311) |
+
+### CI-027–CI-030 — new runtime investigations
+
+| CI | Actual runtime observation | Authoritative run |
+|---|---|---|
+| CI-027 | Invalid schedule returned HTTP 503 with `ACCOUNT_DELETION_UNAVAILABLE`; account remained `active`; session valid; deletion-request rows = 0. | [46385767146](https://github.com/REMAREMA6/zero-deck/actions/runs/46385767146) |
+| CI-028 | Policy resolver threw; route returned sanitized HTTP 500 `INTERNAL_ERROR`; account remained `active`; session valid; deletion-request rows = 0. | [46385773799](https://github.com/REMAREMA6/zero-deck/actions/runs/46385773799) |
+| CI-029 | First worker execution: `deletedAccounts: 1`, `expiredAuditRecords: 0`. Second execution: `deletedAccounts: 0`, `expiredAuditRecords: 0`. Account rows = 0; one audit row remained with status `completed` and null account ID. | [46385779097](https://github.com/REMAREMA6/zero-deck/actions/runs/46385779097) |
+| CI-030 | Concurrent workers: first reported one deletion, second zero; combined deletions = 1. Account rows = 0; one completed audit row remained with null account ID. | [46385787077](https://github.com/REMAREMA6/zero-deck/actions/runs/46385787077) |
+
+### Fixes, diagnosis and verification
+
+- CI-021–CI-030 found no confirmed production-code defect in the exercised paths. No production source was changed. The observed safeguards matched the tested contracts: temporary rotation failure preserves the credential; invalid/unavailable deletion policy does not mutate account state; policy resolver failure is sanitized and leaves state unchanged; repeat and concurrent workers process a scheduled deletion once and preserve an anonymized audit row.
+- The first CI-027–CI-030 attempts ([46385612925](https://github.com/REMAREMA6/zero-deck/actions/runs/46385612925), [46385637538](https://github.com/REMAREMA6/zero-deck/actions/runs/46385637538), [46385659077](https://github.com/REMAREMA6/zero-deck/actions/runs/46385659077), [46385674211](https://github.com/REMAREMA6/zero-deck/actions/runs/46385674211)) stopped at Prettier before executing the selected test. They are runner/style-preflight failures, not product failures or runtime observations.
+- Corrected the standalone runner to format the focused integration test before the formatting preflight. The runner correction was exercised in [46385742122](https://github.com/REMAREMA6/zero-deck/actions/runs/46385742122). The authoritative case-specific reruns CI-027–CI-030 then each executed exactly one selected assertion, emitted the structured observation shown above, passed, and uploaded run-specific evidence artifacts.
+- Test scope: Vitest integration tests against isolated PostgreSQL 17 and injected clocks/policy resolvers. This is server-side integration evidence, not a production database, production scheduler deployment, legal-retention approval, or native Android/device verification.
+
+**Batch conclusion:** CI-021–CI-030 are verified at the tested boundaries with runtime observations. No production fix was justified by the observed results. The formatting preflight issue was a runner issue and was corrected before authoritative reruns.
