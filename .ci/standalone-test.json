@@ -20,5 +20,9 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 3
+  "runnerRevision": 4,
+  "environmentPrerequisites": [
+    "Chromium browser binary",
+    "Chromium shared-library dependencies installed by Playwright --with-deps"
+  ]
 }
