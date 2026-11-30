@@ -1,11 +1,11 @@
 {
-  "id": "CI-030",
+  "id": "CI-027",
+  "question": "What happens when the account-deletion policy returns an invalid schedule, and are account/session/database state left unchanged?",
+  "testName": "rejects an invalid deletion schedule without mutating account state",
+  "expectedObservation": "Capture HTTP status/body, account status, session validity and deletion-request row count after the invalid schedule is processed.",
   "purpose": "investigation",
-  "question": "Can two concurrent due-deletion workers process the same scheduled account more than once, and what database state remains?",
   "package": "@zerodeck/api",
   "file": "test/account-deletion.integration.test.ts",
-  "testName": "processes one due deletion only once across concurrent workers",
-  "expectedObservation": "Capture both worker result objects, total deletions, account row count and retained anonymized audit row after concurrent execution.",
   "runner": "vitest",
   "requiresDatabase": true
 }
