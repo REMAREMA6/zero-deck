@@ -202,3 +202,52 @@ jobs:
           path: |
             apps/android/e2e/artifacts/**
             apps/android/android/app/build/outputs/apk/release/app-release.apk
+
+  web-runtime-investigation:
+    name: Task 2.7 Web runtime evidence investigation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      API_INTERNAL_URL: http://127.0.0.1:3999
+    steps:
+      - name: Check out investigation revision
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.0.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install locked workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared contracts and domain packages
+        run: |
+          pnpm --filter @zerodeck/contracts build
+          pnpm --filter @zerodeck/domain build
+
+      - name: Build Web application
+        run: pnpm --filter @zerodeck/web build
+
+      - name: Install Chromium for runtime investigation
+        run: pnpm --filter @zerodeck/web exec playwright install --with-deps chromium
+
+      - name: Run all Task 2.7 Web runtime scenarios
+        run: pnpm --filter @zerodeck/web exec playwright test e2e/security-workspace.spec.ts --reporter=list
+
+      - name: Upload Web runtime evidence (including successful runs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerodeck-task-2-7-web-runtime-evidence
+          if-no-files-found: warn
+          path: |
+            apps/web/test-results/**
+            apps/web/playwright-report/**
