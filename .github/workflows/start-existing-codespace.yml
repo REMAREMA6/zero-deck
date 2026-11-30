@@ -167,10 +167,10 @@ jobs:
           tail -n 60 "$BUILD_LOG" || true
           REMOTE
 
-          REMOTE_B64="$(base64 -w 0 "$REMOTE_SCRIPT")"
+          echo "Copying the preparation script into the Codespace."
+          gh codespace cp "$REMOTE_SCRIPT" "$CODESPACE_NAME:/tmp/zero-deck-prepare-task27.sh"
           echo "Connecting to Codespace and preparing the application build."
-          gh codespace ssh --codespace "$CODESPACE_NAME" -- bash -lc \
-            "printf '%s' '$REMOTE_B64' | base64 -d | bash" | tee /tmp/codespace-build-initiation.log
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- bash /tmp/zero-deck-prepare-task27.sh | tee /tmp/codespace-build-initiation.log
 
           grep -q 'BUILD_LAUNCH_CONFIRMED=true\|BUILD_ALREADY_RUNNING=true' /tmp/codespace-build-initiation.log || {
             echo "::error::Could not verify that the application build is running."
