@@ -30,6 +30,12 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$GH_TOKEN" || { echo "github_token secret is unavailable"; exit 1; }
+          echo "Checking token identity (no token value will be printed):"
+          gh api user --jq '"authenticated as: " + .login'
+          echo "Checking classic PAT scopes, if GitHub exposes them:"
+          gh api -i user 2>/dev/null | tr -d '\r' | grep -i '^x-oauth-scopes:' || echo "No X-OAuth-Scopes header returned (this can happen with fine-grained tokens or app tokens)."
+          echo "Checking Codespaces endpoint access:"
+          gh api -i repos/REMAREMA6/zero-deck/codespaces?per_page=1 2>&1 | sed -n '/^HTTP\//p;/^x-accepted-github-permissions:/Ip;/^x-oauth-scopes:/Ip;/^\r$/d;/Resource not accessible/p' || true
           gh codespace list --repo REMAREMA6/zero-deck --json name,repository,gitStatus,state > /tmp/codespaces.json
           NAME="$(jq -r '[.[] | select(.repository == "REMAREMA6/zero-deck" and .gitStatus.ref == "ci/task-2-7/non-android-investigation")] | first | .name // empty' /tmp/codespaces.json)"
           if [ -z "$NAME" ]; then
