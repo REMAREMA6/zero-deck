@@ -527,10 +527,10 @@ Resume Task 2.7 in `REMAREMA6/zero-deck`. Read this handoff, especially §19, an
 
 ### Exact continuation point
 
-1. Resume on `ci/task-2-7/non-android-investigation` and verify current branch HEAD and the manifest before any run.
-2. Diagnose run [46470704449](https://github.com/REMAREMA6/zero-deck/actions/runs/46470704449): inspect jobs, complete logs, artifact availability, selected manifest test and corresponding test assertion. Classify whether the failure is a test/probe expectation, harness/workflow issue, environment issue or actual application behaviour. Do not guess.
-3. Confirm conclusions for the remaining focused API probes from their individual run records and artifacts; do not rely on a green aggregate or on this summary alone.
-4. Keep the existing Codespace; do not create another. Do not claim the application remains live after this pause without checking it again.
-5. The Owner has since explicitly authorized the full relevant investigation without a 50-test ceiling or mini-batch stops. Continue through all material runtime cases, updating this handoff, `docs/task-2.7-investigation-evidence.md`, and the Developer tracker with verified evidence. Do not stop for interim progress reports; stop only when the investigation is complete or Owner input is required. Keep Outcome 2.7 In Progress until all applicable acceptance criteria, including final native verification, are satisfied.
+1. Verify current branch HEAD and the standalone manifest before the next workflow change.
+2. Inspect the native Android verification [run 46487061494](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494): APK build results, emulator boot, Maestro flows, screenshots, logcat, diagnostics and artifact upload. Do not infer the failing operation from the previous cancelled run.
+3. If the native workflow fails, classify from captured runtime evidence, make only a justified correction, then run fresh native verification. If it passes, verify the artifacts and acceptance evidence rather than relying on the green conclusion alone.
+4. Run the final comprehensive CI workflow only after the native stage and all evidence-backed fixes are complete.
+5. The Owner has authorized full-scope execution without a 50-test ceiling or mini-batch stops. Do not stop for routine progress reports; stop only when investigation is complete or Owner input is genuinely required. Keep Outcome 2.7 In Progress until all applicable acceptance criteria are satisfied.
 
 The latest detailed runtime findings remain in [`docs/task-2.7-investigation-evidence.md`](../../docs/task-2.7-investigation-evidence.md). This checkpoint records only the state established by the current investigation session; it does not supersede earlier evidence or close any outstanding gate.
