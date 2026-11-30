@@ -119,7 +119,7 @@ jobs:
             adb logcat -d -v threadtime > android-maestro-evidence/product-logcat.txt
             adb uninstall com.zerodeck.app
 
-            echo "=== Native E2E APK: install fixture and Maestro security flow ==="
+            echo "=== Native E2E APK: install fixture and evidence-aligned Maestro security flow ==="
             adb shell mkdir -p /sdcard/Download
             adb push apps/android/e2e/fixtures/zerodeck-native-e2e-fixture.txt /sdcard/Download/zerodeck-native-e2e-fixture.txt
             adb install downloaded-android-artifact/e2e/artifacts/zerodeck-native-e2e-release.apk
