@@ -7,5 +7,12 @@
   "package": "@zerodeck/api",
   "file": "test/account-deletion.integration.test.ts",
   "runner": "vitest",
-  "requiresDatabase": true
+  "requiresDatabase": true,
+  "evidenceToCapture": [
+    "Both concurrent worker result objects, including deleted-account and expired-audit counts",
+    "Total deletions across both workers",
+    "Whether the target account row remains",
+    "Whether exactly one anonymized completed audit row remains for the target deletion timestamp",
+    "Test execution output, PostgreSQL environment, and selected assertion result"
+  ]
 }
