@@ -6,15 +6,10 @@ on:
     paths:
       - 'package.json'
       - 'apps/*/package.json'
-      - 'apps/**/*.ts'
-      - 'apps/**/*.tsx'
-      - 'packages/**/*.ts'
-      - 'packages/**/*.tsx'
-      - 'scripts/**/*.mjs'
       - 'packages/*/package.json'
-      - '.github/workflows/refresh-ui-lockfile.yml'
       - 'pnpm-workspace.yaml'
       - 'pnpm-lock.yaml'
+      - '.github/workflows/refresh-ui-lockfile.yml'
   workflow_dispatch:
 
 permissions:
@@ -29,23 +24,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: zerodeck_test
-          POSTGRES_USER: zerodeck
-          POSTGRES_PASSWORD: zerodeck_ci_only
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U zerodeck -d zerodeck_test"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      DATABASE_URL: postgresql://zerodeck:zerodeck_ci_only@localhost:5432/zerodeck_test
-      NODE_ENV: test
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -73,17 +51,14 @@ jobs:
       - name: Install from the refreshed lockfile
         run: pnpm install --frozen-lockfile
 
-      - name: Format workspace files
-        run: pnpm exec prettier --write "apps/**/*.{ts,tsx,js,jsx,json,css,yml,yaml}" "packages/**/*.{ts,tsx,js,jsx,json}"
-
-      - name: Commit formatted workspace and refreshed lockfile
+      - name: Commit only the refreshed lockfile
         run: |
-          if git diff --quiet; then
-            echo "Workspace manifests, source formatting and lockfile are already committed."
+          if git diff --quiet -- pnpm-lock.yaml; then
+            echo "The dependency lockfile is already current."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A apps packages pnpm-lock.yaml
+            git add -- pnpm-lock.yaml
             git commit -m "chore: refresh UI dependency lockfile [lockfile-refresh]"
             git pull --rebase origin main
             git push origin HEAD:main
