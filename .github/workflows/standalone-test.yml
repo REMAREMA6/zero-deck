@@ -128,8 +128,12 @@ jobs:
             set -e
           else
             set +e
-            (cd "$PACKAGE_ROOT" && pnpm exec vitest run "$TEST_FILE" -t "$TEST_NAME" --reporter=json --outputFile="$EVIDENCE/runner-result.json")
-            TEST_EXIT=$?
+            if [ "$TEST_NAME" = "__ALL__" ]; then
+              (cd "$PACKAGE_ROOT" && pnpm exec vitest run "$TEST_FILE" --reporter=json --outputFile="$EVIDENCE/runner-result.json") 2>&1 | tee "$EVIDENCE/test-output.log"
+            else
+              (cd "$PACKAGE_ROOT" && pnpm exec vitest run "$TEST_FILE" -t "$TEST_NAME" --reporter=json --outputFile="$EVIDENCE/runner-result.json") 2>&1 | tee "$EVIDENCE/test-output.log"
+            fi
+            TEST_EXIT=${PIPESTATUS[0]}
             set -e
           fi
 
@@ -171,7 +175,7 @@ jobs:
             failed = result.stats?.unexpected;
           } else {
             const assertions = (result.testResults || []).flatMap(f => f.assertionResults || []);
-            selected = assertions.filter(t => String(t.fullName || '').trim() === m.testName || String(t.fullName || '').endsWith(m.testName))
+            selected = m.selectionMode === 'all' ? assertions : assertions.filter(t => String(t.fullName || '').trim() === m.testName || String(t.fullName || '').endsWith(m.testName))
               .map(t=>({fullName:t.fullName,status:t.status,duration:t.duration,ancestorTitles:t.ancestorTitles,failureMessages:t.failureMessages,location:t.location}));
             collected=result.numTotalTests; passed=result.numPassedTests; failed=result.numFailedTests;
           }
@@ -184,7 +188,8 @@ jobs:
           };
           fs.writeFileSync(p.replace('runner-result.json','evidence.json'),JSON.stringify(report,null,2));
           console.log('STRUCTURED_RUNTIME_EVIDENCE='+JSON.stringify(report,null,2));
-          if (selected.length !== 1) process.exitCode=3;
+          const expectedSelectedCount = Number(m.expectedSelectedCount ?? 1);
+          if (selected.length !== expectedSelectedCount) process.exitCode=3;
           NODE
           REPORT_EXIT=$?
           set -e
