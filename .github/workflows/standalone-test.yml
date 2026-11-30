@@ -69,7 +69,6 @@ jobs:
           corepack prepare pnpm@12.0.0 --activate
           pnpm install --frozen-lockfile
 
-          export RUN_ID TEST_EXIT
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import path from 'node:path';
@@ -109,7 +108,7 @@ jobs:
           if [ "$TEST_RUNNER" = "playwright" ]; then
             pnpm --filter "$TEST_PACKAGE" exec playwright install chromium
             set +e
-            pnpm --filter "$TEST_PACKAGE" exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=list,json --output=/tmp/zerodeck-playwright-results
+            pnpm --filter "$TEST_PACKAGE" exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=json > "$EVIDENCE/runner-result.json"
             TEST_EXIT=$?
             set -e
           else
@@ -119,19 +118,46 @@ jobs:
             set -e
           fi
 
+          export RUN_ID TEST_EXIT TEST_RUNNER
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const m = JSON.parse(fs.readFileSync('/tmp/zerodeck-manifest.json','utf8'));
           const p = '/tmp/zerodeck-evidence-' + process.env.RUN_ID + '/runner-result.json';
           const result = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p,'utf8')) : {};
-          const assertions = (result.testResults || []).flatMap(f => f.assertionResults || []);
-          const selected = assertions.filter(t => String(t.fullName || '').trim() === m.testName || String(t.fullName || '').endsWith(m.testName));
+          let selected = [];
+          let collected, passed, failed;
+          if ((m.runner || 'vitest') === 'playwright') {
+            const visit = suites => {
+              for (const suite of suites || []) {
+                for (const spec of suite.specs || []) {
+                  if (spec.title === m.testName) selected.push({
+                    title: spec.title, ok: spec.ok,
+                    tests: (spec.tests || []).map(test => ({
+                      status: test.status, expectedStatus: test.expectedStatus,
+                      results: (test.results || []).map(run => ({
+                        status: run.status, duration: run.duration, error: run.error,
+                        attachments: run.attachments
+                      }))
+                    }))
+                  });
+                }
+                visit(suite.suites);
+              }
+            };
+            visit(result.suites);
+            collected = result.stats?.expected + result.stats?.unexpected + result.stats?.skipped;
+            passed = result.stats?.expected;
+            failed = result.stats?.unexpected;
+          } else {
+            const assertions = (result.testResults || []).flatMap(f => f.assertionResults || []);
+            selected = assertions.filter(t => String(t.fullName || '').trim() === m.testName || String(t.fullName || '').endsWith(m.testName))
+              .map(t=>({fullName:t.fullName,status:t.status,duration:t.duration,ancestorTitles:t.ancestorTitles,failureMessages:t.failureMessages,location:t.location}));
+            collected=result.numTotalTests; passed=result.numPassedTests; failed=result.numFailedTests;
+          }
           const report = {
             testId:m.id, purpose:m.purpose, question:m.question, expectedObservation:m.expectedObservation,
             runner:m.runner || 'vitest', package:m.package, file:m.file, selectedTest:m.testName,
-            collected:result.numTotalTests, passed:result.numPassedTests, failed:result.numFailedTests,
-            selectedCount:selected.length,
-            selectedExecution:selected.map(t=>({fullName:t.fullName,status:t.status,duration:t.duration,ancestorTitles:t.ancestorTitles,failureMessages:t.failureMessages,location:t.location})),
+            collected, passed, failed, selectedCount:selected.length, selectedExecution:selected,
             environment:{host:process.env.HOSTNAME,node:process.version,databaseConfigured:Boolean(process.env.DATABASE_URL)},
             testProcessExit:Number(process.env.TEST_EXIT || 0)
           };
