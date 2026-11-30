@@ -105,7 +105,7 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     await createAccount(accountId);
     await grantWebsitePermission(accountId);
     await setUrlGates(accountId, true, true);
-    const lookup = vi.fn(async () => ({
+    const lookup = vi.fn(async (_input: { url: string; signal: AbortSignal }) => ({
       verdict: 'no_match',
       explanation: 'No known match was returned. This is not a safety guarantee.',
     }));
