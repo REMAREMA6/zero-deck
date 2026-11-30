@@ -15,7 +15,7 @@ appId: com.zerodeck.app
 - takeScreenshot: 01-file-selection
 - tapOn: 'Continue to analysis status'
 - assertVisible: 'Analysis unavailable'
-- assertVisible: 'No scan was started.'
+- assertVisible: 'No file content has been read or uploaded. An approved local analysis engine is not configured, so no scan was started.'
 - takeScreenshot: 02-scan-progress
 - tapOn: 'View analysis status'
 - assertVisible: 'Analysis status'
