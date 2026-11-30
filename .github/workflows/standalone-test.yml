@@ -88,6 +88,7 @@ jobs:
           if (!packageRoot) throw new Error('Manifest package does not exist in this workspace: '+m.package);
           const target = path.resolve(packageRoot, m.file);
           if (!target.startsWith(packageRoot + path.sep) || !fs.existsSync(target)) throw new Error('Manifest test file is missing or outside its package');
+          fs.copyFileSync('.ci/standalone-test.json', process.env.EVIDENCE + '/manifest.json');
           console.log('PACKAGE_ROOT='+packageRoot);
           console.log('INVESTIGATION_MANIFEST='+JSON.stringify(m));
           NODE
@@ -118,10 +119,11 @@ jobs:
           pnpm --filter @zerodeck/domain build
 
           if [ "$TEST_RUNNER" = "playwright" ]; then
+            export CI=true
             (cd "$PACKAGE_ROOT" && pnpm exec playwright install chromium)
             pnpm --filter "$TEST_PACKAGE" build
             set +e
-            (cd "$PACKAGE_ROOT" && pnpm exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=json) > "$EVIDENCE/runner-result.json"
+            (cd "$PACKAGE_ROOT" && pnpm exec playwright test "$TEST_FILE" --grep "$TEST_NAME" --reporter=json) > "$EVIDENCE/runner-result.json" 2> "$EVIDENCE/test-stderr.log"
             TEST_EXIT=$?
             set -e
           else
@@ -129,6 +131,11 @@ jobs:
             (cd "$PACKAGE_ROOT" && pnpm exec vitest run "$TEST_FILE" -t "$TEST_NAME" --reporter=json --outputFile="$EVIDENCE/runner-result.json")
             TEST_EXIT=$?
             set -e
+          fi
+
+          if [ "$TEST_RUNNER" = "playwright" ]; then
+            if [ -d "$PACKAGE_ROOT/test-results" ]; then cp -a "$PACKAGE_ROOT/test-results" "$EVIDENCE/playwright-test-results"; fi
+            if [ -d "$PACKAGE_ROOT/playwright-report" ]; then cp -a "$PACKAGE_ROOT/playwright-report" "$EVIDENCE/playwright-report"; fi
           fi
 
           export RUN_ID TEST_EXIT TEST_RUNNER WORKTREE
