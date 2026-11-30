@@ -368,15 +368,11 @@ describe('policy-gated account deletion with PostgreSQL', () => {
     });
     const sessions = createSessionService(pool);
     const issued = await sessions.authenticate(email, 'current-password');
-    const deletion = createAccountDeletionService(
-      pool,
-      createFreshAuthenticationGuard(pool),
-      {
-        resolveSchedule: async () => {
-          throw new Error('policy resolver test failure');
-        },
+    const deletion = createAccountDeletionService(pool, createFreshAuthenticationGuard(pool), {
+      resolveSchedule: async () => {
+        throw new Error('policy resolver test failure');
       },
-    );
+    });
     const app = buildApp({ database: pool, sessionService: sessions, accountDeletion: deletion });
 
     try {
