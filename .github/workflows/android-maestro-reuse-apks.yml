@@ -125,7 +125,7 @@ jobs:
             adb shell mkdir -p /sdcard/Download
             adb push apps/android/e2e/fixtures/zerodeck-native-e2e-fixture.txt /sdcard/Download/zerodeck-native-e2e-fixture.txt
             adb install downloaded-android-artifact/e2e/artifacts/zerodeck-native-e2e-release.apk
-            maestro test --format junit --output android-maestro-evidence/security-workspace-investigation.xml --test-output-dir=android-maestro-evidence/security-maestro-investigation --debug-output=android-maestro-evidence/security-maestro-investigation apps/android/e2e/maestro/security-workspace-investigation.yaml
+            maestro test --format junit --output android-maestro-evidence/security-workspace-investigation.xml --test-output-dir=android-maestro-evidence/security-maestro-investigation --debug-output=android-maestro-evidence/security-maestro-investigation re/zerodek-product-re/2026-11-29/maestro/security-workspace-investigation.yaml
             adb shell screencap -p /sdcard/zerodeck-security-workspace.png
             adb pull /sdcard/zerodeck-security-workspace.png android-maestro-evidence/zerodeck-security-workspace.png
             adb logcat -d -v threadtime > android-maestro-evidence/security-logcat.txt
