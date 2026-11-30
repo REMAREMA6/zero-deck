@@ -262,3 +262,12 @@ Each run selected exactly one test, reported zero failures, and uploaded a run-s
 - Test scope: Vitest integration tests against isolated PostgreSQL 17 and injected clocks/policy resolvers. This is server-side integration evidence, not a production database, production scheduler deployment, legal-retention approval, or native Android/device verification.
 
 **Batch conclusion:** CI-021–CI-030 are verified at the tested boundaries with runtime observations. No production fix was justified by the observed results. The formatting preflight issue was a runner issue and was corrected before authoritative reruns.
+
+
+## Owner decision update — 2026-11-30: Task 2.7 evidence-first execution
+
+Outcome 2.7 remains **In Progress**. The Owner has replaced the earlier mini-batch approach with one outcome-level investigation/fix/verification effort. When an error appears, first reproduce it with a focused test and record runtime evidence explaining the cause; then fix the confirmed cause; then run fresh tests and record runtime evidence proving the behaviour is restored. Pass/fail status alone is never sufficient.
+
+The 50-test preflight ceiling is already exceeded by the existing inventory: 146 framework-level test instances, with a provisional 270 independently identified cases if the 125 authorization combinations are separated. Maestro decomposition and additional probes may increase the total. Per the Owner's instruction, no new Task 2.7 investigation runs are launched until the Owner authorizes a reduced scope or a count above 50.
+
+The final comprehensive CI workflow remains the last gate and must not be run before investigation, production fixes and fresh evidence-based verification are complete. Full decision: [2026-11-30 outcome 2.7 investigate/fix/verify decision](../decisions/2026-11-30-outcome-2-7-investigate-fix-verify-decision.md).
