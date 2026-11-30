@@ -229,3 +229,23 @@ The workflow-definition validation run [46485427443](https://github.com/REMAREMA
 - The previously recorded 17 Web browser investigation scenarios remain passing, with their screenshots/traces/videos in the existing evidence artifact.
 - Android shared-logic tests remain separate from native Android verification. After non-Android runtime investigation and any evidence-backed fixes are complete, run the final native APK/emulator stage with the hardened diagnostics/artifact capture.
 - Outcome 2.7 remains **In Progress**. Do not run the final comprehensive CI workflow until the investigation, fixes and fresh verification evidence are complete.
+
+
+### Native Android investigation — first runtime failure and evidence-backed correction
+
+The hardened native workflow [run 46487061494](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494) completed both APK builds successfully, booted the Android emulator in approximately 36 seconds, installed the production APK successfully, and launched the product-app-smoke Maestro flow.
+
+The flow established that:
+- The initial product home rendered and the combined “See clearly / Stay in control” assertion passed.
+- Tapping Sign in opened the sign-in screen.
+- “Welcome back.” and “Email address” were visible and the sign-in screenshot was captured.
+- Tapping the “Back to home” control did not return to the home screen. The next home-heading assertion failed; the captured failure screenshot still showed the sign-in screen.
+
+**Runtime diagnosis:** the failed-state screenshot and accessibility hierarchy show the top-right Back button bounds at `[1190,58][1363,190]`, overlapping the Android status-bar bounds at `[0,0][1440,144]`. The Maestro tap was issued at the button center (approximately y=124), within the system status-bar area. The button's source handler already calls `setScreen('home')`; the runtime hierarchy showed the sign-in screen remained mounted, and the captured logcat had no React Native fatal exception or JS error explaining a crash.
+
+**Confirmed source cause:** `apps/android/App.tsx` wrapped the app in `SafeAreaProvider` from `react-native-safe-area-context` but imported `SafeAreaView` from `react-native`. That native SafeAreaView did not consume the provider's insets, leaving the top bar and its touch target under the Android status bar. The same overlap was visible on the initial home screenshot.
+
+**Fix applied:** `SafeAreaView` is now imported from `react-native-safe-area-context`, matching the existing `SafeAreaProvider`. No navigation handler or product flow was changed. This is an evidence-backed native layout fix, not a Maestro selector workaround.
+
+- Failed-run evidence: [run 46487061494](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494), artifact [15411621744](https://github.com/REMAREMA6/zero-deck/actions/runs/46487061494/artifacts/15411621744). The artifact contains both APKs, JUnit XML, Maestro command log, device logcat, accessibility hierarchy, failure screenshot and emulator diagnostics.
+- Fresh post-fix native verification: [run 46490898472](https://github.com/REMAREMA6/zero-deck/actions/runs/46490898472) is running on the corrected source revision. Do not call the fix verified until this run's Maestro flows and artifacts are inspected.
