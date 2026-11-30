@@ -1,8 +1,8 @@
 {
-  "id": "CI-027",
-  "question": "What happens when the account-deletion policy returns an invalid schedule, and are account/session/database state left unchanged?",
-  "testName": "rejects an invalid deletion schedule without mutating account state",
-  "expectedObservation": "Capture HTTP status/body, account status, session validity and deletion-request row count after the invalid schedule is processed.",
+  "id": "CI-028",
+  "question": "What happens when the account-deletion retention-policy resolver throws unexpectedly, and are account/session/database state left unchanged?",
+  "testName": "preserves account state when the policy resolver throws",
+  "expectedObservation": "Capture HTTP status/body, account status, session validity and deletion-request row count after the policy resolver throws.",
   "purpose": "investigation",
   "package": "@zerodeck/api",
   "file": "test/account-deletion.integration.test.ts",
