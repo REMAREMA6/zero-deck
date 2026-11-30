@@ -1,9 +1,7 @@
 name: Task 2.7 Non-Android Investigation
 
 on:
-  push:
-    branches:
-      - 'ci/task-2-7/**'
+  workflow_dispatch:
 
 permissions:
   contents: read
