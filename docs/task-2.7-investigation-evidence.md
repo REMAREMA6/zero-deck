@@ -2,11 +2,11 @@
 
 **Date:** 2026-11-30  
 **Branch:** `ci/task-2-7/non-android-investigation`  
-**Final verification commit:** `6cdb3dab76f341a7e6fc6e6b514ac9af9f61659d`
+**Final non-Android verification commit:** `cb56510736bc3002abe56716c96f9dfb02d9e975`
 
 ## Final non-Android verification
 
-GitHub Actions run [#46415591947](https://github.com/REMAREMA6/zero-deck/actions/runs/46415591947) completed successfully.
+GitHub Actions run [#46422858562](https://github.com/REMAREMA6/zero-deck/actions/runs/46422858562) completed successfully.
 
 | Check | Result |
 |---|---|
@@ -14,24 +14,26 @@ GitHub Actions run [#46415591947](https://github.com/REMAREMA6/zero-deck/actions
 | Prettier formatting check | Passed |
 | TypeScript type checks | Passed |
 | Workspace unit tests | Passed |
-| PostgreSQL API integration tests | Passed |
-| Overall job | **Passed** |
+| Android shared-logic unit tests | 21 passed |
+| PostgreSQL API integration tests | 48 passed |
+| Web browser runtime scenarios | 17 passed |
+| Overall workflow | **Passed** |
 
-The final run completed in approximately 65 seconds. It did not build an APK, boot an Android emulator, or run Maestro.
+The run did not build an APK, boot an Android emulator, or run Maestro. The browser evidence was uploaded as artifact [15379168593](https://github.com/REMAREMA6/zero-deck/actions/runs/46422858562/artifacts/15379168593).
 
 ## Web browser runtime evidence
 
-The Web runtime investigation completed successfully in [run #46414323350](https://github.com/REMAREMA6/zero-deck/actions/runs/46414323350), job **Task 2.7 Web browser runtime investigation**.
+The Web runtime job ran the Playwright security-workspace scenarios in an actual Chromium browser.
 
-- Shared contracts and domain packages built successfully.
-- The Web application built successfully.
-- Playwright executed all 14 scenarios; **14 passed, 0 failed**.
-- Responsive viewport coverage: 320, 390, 768, 1440, 1680, 1920, and 2560 pixels.
+- **17 scenarios passed, 0 failed.**
+- The original responsive coverage included 320, 390, 768, 1440, 1680, 1920, and 2560 pixel viewports.
+- Three additional result-screen scenarios exercised 320px, 390px, and 768px.
+- The result-screen checks measured both the URL/action row and the full result card. All three final runtime snapshots reported no horizontal overflow candidates, and no interactive controls were outside the viewport.
 - Interaction coverage included authentication navigation, unauthenticated redirects, file metadata-only selection, consent-gated URL checks, denied/cancelled result states, inconclusive results, and quarantine unavailable states.
 
-Evidence artifact: [task-2-7-web-runtime-evidence — artifact 15375803495](https://github.com/REMAREMA6/zero-deck/actions/runs/46414323350/artifacts/15375803495).
+Evidence artifact: [Web runtime evidence — artifact 15379168593](https://github.com/REMAREMA6/zero-deck/actions/runs/46422858562/artifacts/15379168593). It contains the Playwright result data, screenshots, traces, and videos.
 
-An earlier independent Web run also passed 14/14 scenarios: [run #46412831525](https://github.com/REMAREMA6/zero-deck/actions/runs/46412831525), artifact 15374707582.
+The browser URL-check scenario verifies that the browser does not navigate to or request the submitted destination. API integration coverage separately verifies policy-denied/unavailable cases do not dispatch provider calls.
 
 ## Defects found and corrected
 
@@ -50,11 +52,46 @@ The tests now use a fresh clock per test and select the exact `deletion_due_at` 
 - Sequential rerun: first execution deleted 1 account; second deleted 0; exactly 1 matching audit row remained.
 - Concurrent workers: combined deletions equalled 1; the account was absent; exactly 1 matching completed audit row remained.
 
-The workspace unit tests and PostgreSQL integration tests both passed after this correction.
+### 3. URL-result mobile overflow
 
-### 3. Formatting
+Inspection of the original browser artifact [15375803495](https://github.com/REMAREMA6/zero-deck/actions/runs/46414323350/artifacts/15375803495) found an issue that the page-width assertion had missed:
 
-Prettier identified formatting in `apps/api/test/account-deletion.integration.test.ts`. The remaining formatter diff was applied. The final formatting check passed.
+- At 390px, the URL/action row had a 312px client width but a 342px scroll width.
+- Its containing result card also had horizontal overflow. The outer page concealed this with clipping, so the page itself still reported a 390px width.
+
+The 320px runtime screenshot exposed further sources inside the same result screen:
+
+- Fixed 128px detail labels left too little width for long URL/result values.
+- The desktop details column retained 43px horizontal padding when stacked on mobile.
+- Action buttons retained 278px/264px minimum widths inside a narrower card.
+
+The component was corrected with a wrapping mobile URL/action row, shrinkable detail values and labels, mobile details-column padding/separator rules, and full-width mobile buttons with no oversized minimum width. The Playwright test now asserts that the entire result card—not just the page—fits its own client width at 320px, 390px, and 768px.
+
+The final artifact contains 17 runtime snapshots; **none reports a horizontal overflow candidate**. The mobile screenshot at 320px confirms the detail text and both actions remain inside the card.
+
+### 4. Misleading provider-status icon
+
+The original result screen used a green shield-check icon for the provider-status card even when the provider was unavailable or inconclusive. The text correctly said that no provider result was available, but the green check could imply a safe result.
+
+The icon was changed to a neutral blue information symbol. The unavailable-state wording remains explicit that the result must not be interpreted as safe. The final browser screenshot confirms the neutral treatment.
+
+### 5. Formatting
+
+Prettier identified formatting in `apps/api/test/account-deletion.integration.test.ts` and, during the new UI changes, in `packages/ui-screens/src/LinkScanResultScreen.tsx`. Both were formatted. The final formatting check passed.
+
+## Android shared-logic investigation
+
+The final software run exercised the Android shared-logic tests without building or running the native app:
+
+| Test file | Coverage | Result |
+|---|---|---|
+| `apps/android/test/file-selection.test.ts` | Picker cancellation, metadata-only selection, explicit byte reads, local-read/network boundaries, revoked/unreadable file handling, metadata mismatch | 7 passed |
+| `apps/android/test/session-client.test.ts` | Session rotation, 401 invalidation, transient failure preservation, secure-storage failure handling | 10 passed |
+| `apps/android/test/session-storage.test.ts` | Secure-storage read/write/clear behavior and fail-closed handling | 4 passed |
+
+**Interpretation:** the shared Android file-selection and session logic is covered by passing unit tests. These tests do not establish that Android's system picker, native permissions, emulator startup, or actual device UI interactions work.
+
+The CI-021 observation recorded a single rotation request returning 503 while retaining the possibly valid stored credential and making zero secure writes or clears. That supports the intended behavior: a temporary service failure does not destroy a credential that may still be valid.
 
 ## Android native run — evidence recovered
 
@@ -88,7 +125,7 @@ The configured emulator is API 35, Google APIs, x86_64, Pixel 7 Pro, with a 600-
 
 The job's 65-minute lifetime is consistent with the 60-minute job timeout being reached, followed by runner cancellation/termination. It is not enough to prove whether the underlying long-running operation was emulator boot, Maestro startup, a UI interaction, or an ADB operation. The check-run conclusion is `cancelled`, not a diagnostic reason naming the operation.
 
-The diagnostics step uses `if: always()`, but that did not guarantee evidence preservation: it was still running when the job ended. The upload step never started. The workflow's diagnostics shell also has no per-command time limits around its ADB `dumpsys` and `logcat` calls. Those are concrete weaknesses in the evidence-capture path, not proof of an application defect.
+The diagnostics step uses `if: always()`, but that did not guarantee evidence preservation: it was still running when the job ended. The upload step never started. The workflow's diagnostics shell also had no per-command time limits around its ADB diagnostics. Those are concrete weaknesses in the evidence-capture path, not proof of an application defect.
 
 ### Static cross-check of the native UI flow
 
@@ -102,18 +139,34 @@ I compared the two Maestro YAML flows with the current Android app and shared sc
 
 This source comparison finds no obvious mismatch in the app-owned text labels or navigation wiring used by the Maestro scripts. It cannot validate Android's system document-picker labels (“Show roots”, “Downloads”), emulator readiness, accessibility-tree output, or actual device interaction. Those remain native-runtime questions.
 
+### Evidence-capture workflow hardening
+
+The investigation branch now hardens `.github/workflows/android-emulator-e2e.yml` for the final native verification:
+
+- Job timeout increased from 60 to 90 minutes.
+- The combined emulator exercise has a 60-minute step timeout, leaving a reserved window for evidence capture.
+- Diagnostics have a 10-minute step timeout.
+- ADB `dumpsys` and `logcat` commands are individually bounded at 20 seconds.
+- Artifact upload has its own 5-minute timeout.
+
+This change is on the investigation branch and has not been exercised by a new Android run. It is intended to preserve evidence if the final native run fails; it does not resolve the original failure.
+
 ### Interpretation and current root-cause confidence
 
 **Confirmed:** APK compilation succeeded; the combined emulator/UI exercise failed; the diagnostics and artifact upload did not complete; the original run has no retrievable artifacts or job logs.
 
-**Strongly indicated:** The 60-minute job time budget was exhausted or cancellation occurred at approximately that boundary. The evidence-capture stage had no guaranteed remaining time and did not finish. The workflow therefore failed to preserve the very evidence needed to diagnose its emulator/UI failure.
+**Strongly indicated:** the 60-minute job time budget was exhausted or cancellation occurred at approximately that boundary. The evidence-capture stage had no guaranteed remaining time and did not finish. The workflow therefore failed to preserve the evidence needed to diagnose its emulator/UI failure.
 
-**Not established:** Whether the native app crashed, the emulator failed to boot, ADB became unresponsive, Maestro could not initialize, a system file-picker selector differed, or a screen assertion failed. No specific Android product-code defect can responsibly be named from this run.
+**Not established:** whether the native app crashed, the emulator failed to boot, ADB became unresponsive, Maestro could not initialize, a system file-picker selector differed, or a screen assertion failed. No specific Android product-code defect can responsibly be named from this run.
 
-**Next justified action:** Before the final Android verification stage, make the evidence-capture path bounded and give it reserved time (a timeout on the emulator exercise plus per-command timeouts for ADB diagnostics), so a repeat failure still uploads its logs and screenshots. Do not change application behavior based on this incomplete run.
+## What the evidence means
+
+1. The non-Android application and API investigation is complete for the agreed scope: lint, type checks, workspace tests, PostgreSQL integration, and actual Web browser runtime are green.
+2. The browser artifact exposed two real Web result-screen issues: mobile content overflow and a misleading green provider-status icon. Both were corrected and verified in the final 17-scenario browser run.
+3. The Android shared file-selection and session logic has passing unit coverage. This narrows the remaining uncertainty to native runtime behavior, especially emulator/device startup, Android system picker behavior, and Maestro interactions.
+4. The original Android failure cannot be root-caused from its retained evidence because GitHub preserved neither job logs nor uploaded diagnostics. It would be inaccurate to claim that the app itself caused the failure.
+5. No new APK build or emulator was started during this investigation. The only remaining verification is the explicitly deferred native APK/emulator run, using the hardened evidence-capture workflow.
 
 ## Remaining work
 
-1. Inspect the Android failure and diagnostic artifact from run #46406027790 once available.
-2. Resolve the emulator/runtime cause without conflating it with the now-passing shared, Web, type, and PostgreSQL checks.
-3. Run the agreed final Android APK/emulator verification only after that investigation is complete.
+- **Deferred native stage only:** run the Android APK/emulator verification when that stage is authorized. Capture the emulator logs, screenshots, Maestro output, and diagnostics artifact; then identify the exact native failure rather than inferring it from the old cancelled run.
