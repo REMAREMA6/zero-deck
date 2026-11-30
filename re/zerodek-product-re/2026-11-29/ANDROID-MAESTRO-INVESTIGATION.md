@@ -134,3 +134,30 @@ The workflow was corrected to invoke each `maestro test` command on one shell li
 - **Rebuild status:** none. The exact same preserved APKs were reused.
 
 To continue collecting evidence without modifying application code or rewriting the original flow, a separate probe was added at `apps/android/e2e/maestro/security-workspace-investigation.yaml`. It asserts the exact accessible text observed in the view hierarchy (`Selected: zerodeck-native-e2e-fixture.txt`) and then continues through the existing analysis-status, quarantine, and website-link steps. The original `security-workspace.yaml` remains unchanged as the record of the initial test definition. The test-only workflow now runs the evidence-aligned probe.
+
+
+## 10. Test-only attempt 4 — file selection and analysis-status evidence captured
+
+- **Workflow run:** [46535486205](https://github.com/REMAREMA6/zero-deck/actions/runs/46535486205)
+- **Workflow commit:** `d06fbe47bfbb354f50d5a5ac759b345b58161a42`
+- **Evidence artifact:** [15435116076](https://github.com/REMAREMA6/zero-deck/actions/runs/46535486205/artifacts/15435116076)
+- **Preserved APK retrieval and fingerprint validation:** passed. The same original product and native E2E APKs were used.
+- **Production app smoke:** passed (JUnit: one test, zero failures).
+- **Native security flow:** passed the dashboard, file-picker navigation, fixture selection, analysis-unavailable screen, and analysis-status screen.
+- **Fixture selection:** the selected filename was visible in the app's accessibility tree and screenshot after asserting the exact observed text.
+- **Analysis status observation:** the screen displayed the selected fixture, reported that analysis was unavailable because the available local engine could not analyse the file, and showed scan date `Not performed`, engine `Not configured`, and result `Not performed`. The UI is evidence that the fixture was selected but no scan was performed.
+- **Next interaction:** the flow could not find `View quarantine` at the current viewport. The screenshot shows the analysis-status page's scrollable content ending at the `What happened?` section; the hierarchy confirms a full-screen scrollable `android.widget.ScrollView`. The button may be below the current viewport; this run does not establish that the quarantine destination is absent.
+- **Failure classification:** test navigation/viewport handling is the current hypothesis, not a confirmed application defect. The evidence-based next probe scrolls the page until `View quarantine` is visible before tapping it.
+- **Rebuild status:** none.
+
+A second overlapping attempt, [46535590583](https://github.com/REMAREMA6/zero-deck/actions/runs/46535590583), ran concurrently because the concurrency safeguard was added while another test-only run was already active. Its product smoke stopped at the initial heading assertion. The failure screenshot shows an Android system dialog, **“Pixel Launcher isn't responding”**, covering the app; the expected heading is visible behind the dialog. This is classified as emulator/hosted-device instability and not as an application heading defect. The duplicate run did not reach the native security flow. Its evidence artifact is [15433757003](https://github.com/REMAREMA6/zero-deck/actions/runs/46535590583/artifacts/15433757003).
+
+## 11. Scroll-aware probe
+
+To avoid changing anything under `apps/android/**` (which would match the legacy build workflow's path filter), the next diagnostic flow is stored outside the application source tree:
+
+- `re/zerodek-product-re/2026-11-29/maestro/security-workspace-investigation.yaml`
+
+It preserves the existing test sequence, uses the exact observed accessibility text for the selected fixture and analysis-unavailable explanation, and uses Maestro `scrollUntilVisible` before attempting the quarantine navigation and its follow-up controls. The original `apps/android/e2e/maestro/security-workspace.yaml` remains unchanged.
+
+The test-only workflow now references this separate investigation flow. Its concurrency group is shared with the legacy Android build workflow so a test-only run supersedes any accidental build workflow on the same branch. Continue to use the existing artifact only; no build step is permitted.
