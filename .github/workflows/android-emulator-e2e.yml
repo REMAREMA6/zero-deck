@@ -196,7 +196,7 @@ jobs:
             echo "=== Emulator logcat (last 5000 lines) ==="
             timeout 20s adb logcat -d -t 5000 -v threadtime
             echo "=== Emulator processes ==="
-            ps -ef | grep -E '[e]mulator|[q]emu'
+            pgrep -af 'emulator|qemu' || true
             echo "=== AVD files ==="
             find "$HOME/.android/avd" -maxdepth 3 -type f -print 2>/dev/null
             echo "=== Emulator crash/log files ==="
