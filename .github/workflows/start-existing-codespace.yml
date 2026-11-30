@@ -1,0 +1,51 @@
+name: Start existing Codespace and prepare Zero Deck
+
+on:
+  push:
+    branches:
+      - ci/task-2-7/non-android-investigation
+    paths:
+      - .github/workflows/start-existing-codespace.yml
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-codespace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install GitHub CLI
+        run: |
+          type -p gh >/dev/null || {
+            sudo apt-get update
+            sudo apt-get install -y gh
+          }
+
+      - name: Find and start the existing Codespace
+        id: codespace
+        env:
+          GH_TOKEN: ${{ secrets.github_token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "github_token secret is unavailable"; exit 1; }
+          gh codespace list --repo REMAREMA6/zero-deck --json name,repository,branch,state > /tmp/codespaces.json
+          NAME="$(jq -r '[.[] | select(.repository == "REMAREMA6/zero-deck" and .branch == "ci/task-2-7/non-android-investigation")] | first | .name // empty' /tmp/codespaces.json)"
+          if [ -z "$NAME" ]; then
+            echo "No existing Codespace found for the target repository and branch."
+            jq -r '.[] | [.name,.repository,.branch,.state] | @tsv' /tmp/codespaces.json
+            exit 2
+          fi
+          echo "Found existing Codespace: $NAME"
+          gh codespace start --codespace "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Build and start app services inside Codespace
+        env:
+          GH_TOKEN: ${{ secrets.github_token }}
+          CODESPACE_NAME: ${{ steps.codespace.outputs.name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- "bash -lc 'cd /workspaces/zero-deck && git branch --show-current && pnpm install --frozen-lockfile && pnpm build && mkdir -p /tmp/zero-deck-logs && (nohup pnpm dev:api >/tmp/zero-deck-logs/api.log 2>&1 </dev/null & echo \$! >/tmp/zero-deck-logs/api.pid) && (nohup pnpm dev:web >/tmp/zero-deck-logs/web.log 2>&1 </dev/null & echo \$! >/tmp/zero-deck-logs/web.pid) && sleep 5 && echo SERVICES_STARTED && ps -p \$(cat /tmp/zero-deck-logs/api.pid),\$(cat /tmp/zero-deck-logs/web.pid) -o pid=,args='"
