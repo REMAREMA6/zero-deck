@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: task-2-7-non-android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   software-checks:
