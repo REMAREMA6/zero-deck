@@ -173,7 +173,7 @@ export default function LinkScanResultScreen({
                   <Feather name="alert-circle" size={38} color={C.white} />
                 </View>
                 <View style={s.dangerCopy}>
-                  <Text style={s.dangerTitle}>{resultTitle}</Text>
+                  <Text style={[s.dangerTitle, !desktop && s.dangerTitleMobile]}>{resultTitle}</Text>
                   <Text style={s.dangerSubtitle}>{explanation}</Text>
                 </View>
               </View>
@@ -449,6 +449,7 @@ const s = StyleSheet.create({
   },
   dangerCopy: { flex: 1 },
   dangerTitle: { color: '#D92E30', fontSize: 26, fontWeight: '800', marginBottom: 5 },
+  dangerTitleMobile: { fontSize: 22 },
   dangerSubtitle: { color: C.muted, fontSize: 14, lineHeight: 21 },
   topGrid: { flexDirection: 'row', alignItems: 'flex-start', gap: 21, marginTop: 17 },
   topGridMobile: { flexDirection: 'column' },
