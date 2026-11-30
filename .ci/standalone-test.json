@@ -1,12 +1,12 @@
 {
-  "id": "T27-WEB-005",
+  "id": "T27-WEB-006",
   "purpose": "investigation",
-  "question": "At 1680px desktop width, does SCR-02 Home Dashboard maintain its desktop composition without unintended empty space, clipping or overlap?",
-  "expectedObservation": "Record 1680px layout geometry, content and controls, overflow candidates, network, console/page errors, screenshot, video and trace.",
+  "question": "At 1920px desktop width, does SCR-02 Home Dashboard preserve its intended layout and keep all interactive elements visible and unobstructed?",
+  "expectedObservation": "Record 1920px layout, interactive bounds/occlusion, overflow, network, console/page errors, screenshot, video and trace.",
   "purposeDetail": "Independent responsive Web runtime investigation for Outcome 2.7 SCR-02 Home Dashboard in the existing Codespace.",
   "package": "@zerodeck/web",
   "file": "e2e/security-workspace.spec.ts",
-  "testName": "dashboard layout and empty state at desktop-1680",
+  "testName": "dashboard layout and empty state at desktop-1920",
   "runner": "playwright",
   "requiresDatabase": false,
   "testLevel": "Chromium browser runtime",
@@ -20,7 +20,7 @@
     "Network request/response/failure records, browser console messages, and page errors",
     "Selected Playwright test execution result and exact commit"
   ],
-  "runnerRevision": 8,
+  "runnerRevision": 9,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
