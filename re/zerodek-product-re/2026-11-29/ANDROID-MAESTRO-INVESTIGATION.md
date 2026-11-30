@@ -189,3 +189,20 @@ The diagnostic flow now asserts the selected-state indicator and the observed 12
 - **Rebuild status:** none.
 
 The diagnostic probe now asserts the stable full metadata node `129 bytes · text/plain` and leaves the variable selected-name value visible in the captured screenshot/hierarchy. It then continues through the analysis-status and quarantine navigation. No app code is changed.
+
+
+## 14. Test-only attempt 7 — quarantine evidence gathered; link button was covered by keyboard
+
+- **Workflow run:** [46538002554](https://github.com/REMAREMA6/zero-deck/actions/runs/46538002554)
+- **Workflow commit:** `e1c1f37bf40b8abc763db2e46a3e7e8c89e9fcab`
+- **Evidence artifact:** [15434742945](https://github.com/REMAREMA6/zero-deck/actions/runs/46538002554/artifacts/15434742945)
+- **Production app smoke:** passed (one flow, zero failures).
+- **Native security flow:** passed fixture selection, analysis-unavailable state, analysis-status page, quarantine list, quarantine details, and return to dashboard.
+- **Analysis result:** no scan was performed; the UI reports the local engine is not configured.
+- **Quarantine list:** screenshot shows `0 files quarantined`, `No matching files`, and that quarantine is unavailable in this build; no files are stored or isolated.
+- **Quarantine details:** the app displayed `Quarantine details unavailable` and stated that no quarantined item is available to display. The screenshot also shows the details layout very narrow on this portrait emulator; retain this as visual evidence for later responsive-layout assessment, not as a fix in this investigation.
+- **Link-check step:** the flow returned to the dashboard and entered the URL field. It then failed to locate test ID `dashboard-url-check`. The failure screenshot shows the Android keyboard still open and covering the lower part of the dashboard. The source component `packages/ui-screens/src/SecurityScannerDashboard.tsx` confirms the button has `testID="dashboard-url-check"`; the screenshot and UI state point to keyboard/viewport obstruction rather than a missing component.
+- **Failure classification:** Maestro navigation/viewport handling. No website-check behaviour was exercised in this attempt.
+- **Rebuild status:** none.
+
+The diagnostic flow now dismisses the keyboard and scrolls until the dashboard check button is visible before tapping it. The next run will continue the link-check scenario and capture its result.
