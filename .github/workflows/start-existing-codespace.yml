@@ -167,8 +167,8 @@ jobs:
           tail -n 60 "$BUILD_LOG" || true
           REMOTE
 
-          echo "Copying the preparation script into the Codespace."
-          gh codespace cp --codespace "$CODESPACE_NAME" "$REMOTE_SCRIPT" "codespace:/tmp/zero-deck-prepare-task27.sh"
+          echo "Sending the preparation script to the Codespace over SSH stdin."
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- "cat > /tmp/zero-deck-prepare-task27.sh" < "$REMOTE_SCRIPT"
           echo "Connecting to Codespace and preparing the application build."
           gh codespace ssh --codespace "$CODESPACE_NAME" -- bash /tmp/zero-deck-prepare-task27.sh | tee /tmp/codespace-build-initiation.log
 
