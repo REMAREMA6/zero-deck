@@ -75,20 +75,27 @@ jobs:
           git branch --show-current
           git status --short --branch
           git log -1 --oneline
-          echo "=== ROOT CONTENTS ==="
-          ls -lah
-          echo "=== APK FILES ==="
-          find /workspaces/zero-deck -type f -iname '*.apk' -printf '%p (%s bytes)\n' 2>/dev/null | head -100
-          echo "=== ANDROID / BUILD OUTPUT DIRECTORIES ==="
-          find apps -maxdepth 5 -type d \( -name build -o -name outputs -o -name apk \) -print 2>/dev/null | head -100
+
+          echo "=== APK / ANDROID PACKAGE FILES ACROSS CODESPACE STORAGE ==="
+          for root in /workspaces /home/codespace /tmp; do
+            if [ -d "$root" ]; then
+              echo "--- searching $root ---"
+              find "$root" -type f \( -iname '*.apk' -o -iname '*.aab' \) -printf '%p (%s bytes; modified %TY-%Tm-%Td %TH:%TM)\n' 2>/dev/null | head -200
+            fi
+          done
+
+          echo "=== ANDROID BUILD OUTPUT DIRECTORIES ==="
+          find /workspaces/zero-deck /home/codespace -type d \( -name build -o -name outputs -o -name intermediates -o -name .gradle \) -print 2>/dev/null | head -200
+          echo "=== ANDROID PROJECT FILES ==="
+          find /workspaces/zero-deck/apps -maxdepth 6 -type f \( -name 'gradlew' -o -name 'build.gradle' -o -name 'build.gradle.kts' -o -name 'settings.gradle' -o -name 'settings.gradle.kts' -o -name 'AndroidManifest.xml' \) -print 2>/dev/null | head -200
+
+          echo "=== APPLICATION / BUILD PROCESSES ==="
+          ps -eo pid,ppid,stat,etime,args | grep -E '[g]radle|[j]ava|[e]mulator|[m]aestro|[n]ode.*server|[n]ext start|[p]npm.*start' | head -100
           echo "=== ANDROID TOOLING ==="
-          command -v adb
-          adb version 2>&1 | head -3
-          adb devices -l
-          command -v maestro
-          maestro --version 2>&1 | head -5
-          echo "=== RELEVANT PROCESSES ==="
-          ps -eo pid,ppid,stat,etime,args | grep -E '[g]radle|[e]mulator|[m]aestro|[n]ode.*server|[n]ext start|[p]npm.*start'
+          command -v adb || true
+          adb devices -l 2>&1 || true
+          command -v maestro || true
+          maestro --version 2>&1 | head -5 || true
           echo "=== LISTENING PORTS ==="
           (ss -ltnp 2>/dev/null || true) | grep -E ':3000|:4000|:5432|:5555' || true
           echo "=== DOCKER ==="
