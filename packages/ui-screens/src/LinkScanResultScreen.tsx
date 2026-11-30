@@ -173,7 +173,9 @@ export default function LinkScanResultScreen({
                   <Feather name="alert-circle" size={38} color={C.white} />
                 </View>
                 <View style={s.dangerCopy}>
-                  <Text style={[s.dangerTitle, !desktop && s.dangerTitleMobile]}>{resultTitle}</Text>
+                  <Text style={[s.dangerTitle, !desktop && s.dangerTitleMobile]}>
+                    {resultTitle}
+                  </Text>
                   <Text style={s.dangerSubtitle}>{explanation}</Text>
                 </View>
               </View>
@@ -271,7 +273,10 @@ export default function LinkScanResultScreen({
                   <View style={s.detailsLeft}>
                     <View style={s.detailRow}>
                       <Text style={[s.detailLabel, !desktop && s.detailLabelMobile]}>Link</Text>
-                      <Text numberOfLines={2} style={[s.detailValueLink, !desktop && s.detailValueMobile]}>
+                      <Text
+                        numberOfLines={2}
+                        style={[s.detailValueLink, !desktop && s.detailValueMobile]}
+                      >
                         {url}
                       </Text>
                     </View>
@@ -279,12 +284,18 @@ export default function LinkScanResultScreen({
                       <Text style={[s.detailLabel, !desktop && s.detailLabelMobile]}>Result</Text>
                       <View style={[s.resultValue, !desktop && s.resultValueMobile]}>
                         <Feather name="alert-circle" size={17} color={C.red} />
-                        <Text style={[s.resultValueText, !desktop && s.resultValueTextMobile]}>{resultTitle}</Text>
+                        <Text style={[s.resultValueText, !desktop && s.resultValueTextMobile]}>
+                          {resultTitle}
+                        </Text>
                       </View>
                     </View>
                     <View style={s.detailRow}>
-                      <Text style={[s.detailLabel, !desktop && s.detailLabelMobile]}>Request time</Text>
-                      <Text style={[s.detailValue, !desktop && s.detailValueMobile]}>{checkedAt}</Text>
+                      <Text style={[s.detailLabel, !desktop && s.detailLabelMobile]}>
+                        Request time
+                      </Text>
+                      <Text style={[s.detailValue, !desktop && s.detailValueMobile]}>
+                        {checkedAt}
+                      </Text>
                     </View>
                   </View>
                   <View style={[s.detailsRight, !desktop && s.detailsRightMobile]}>
@@ -449,7 +460,7 @@ const s = StyleSheet.create({
   },
   dangerCopy: { flex: 1 },
   dangerTitle: { color: '#D92E30', fontSize: 26, fontWeight: '800', marginBottom: 5 },
-  dangerTitleMobile: { fontSize: 22 },
+  dangerTitleMobile: { fontSize: 18 },
   dangerSubtitle: { color: C.muted, fontSize: 14, lineHeight: 21 },
   topGrid: { flexDirection: 'row', alignItems: 'flex-start', gap: 21, marginTop: 17 },
   topGridMobile: { flexDirection: 'column' },
