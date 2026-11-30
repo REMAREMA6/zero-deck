@@ -172,6 +172,10 @@ jobs:
             maestro test --format junit --output apps/android/e2e/artifacts/security-workspace.xml --test-output-dir=apps/android/e2e/artifacts/security-maestro --debug-output=apps/android/e2e/artifacts/security-maestro apps/android/e2e/maestro/security-workspace.yaml
             adb shell screencap -p /sdcard/zerodeck-security-workspace.png
             adb pull /sdcard/zerodeck-security-workspace.png apps/android/e2e/artifacts/zerodeck-security-workspace.png
+            # Preserve native runtime diagnostics alongside Maestro's JUnit and screenshots.
+            adb logcat -d -v threadtime > apps/android/e2e/artifacts/android-logcat-after-security-workspace.log
+            adb shell dumpsys activity activities > apps/android/e2e/artifacts/android-activities-after-security-workspace.txt
+            adb shell dumpsys window windows > apps/android/e2e/artifacts/android-windows-after-security-workspace.txt
 
       - name: Capture Android emulator diagnostics
         if: always()
