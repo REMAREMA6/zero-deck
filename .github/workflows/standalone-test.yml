@@ -7,7 +7,6 @@ on:
       - ci/task-2-7/non-android-investigation
     paths:
       - '.ci/standalone-test.json'
-      - '.github/workflows/standalone-test.yml'
   workflow_dispatch:
 
 permissions:
