@@ -232,7 +232,7 @@ Each run selected exactly one test, reported zero failures, and uploaded a run-s
 
 ## CI-021–CI-030 — account-deletion and Android rotation investigations — VERIFIED WITH RUNTIME EVIDENCE
 
-**Mandatory process rule:** [Investigate → Fix → Verify with Evidence](../standards/INVESTIGATE-FIX-VERIFY-WITH-EVIDENCE.md). Investigation is for extracting actual runtime behaviour, not chasing a pass/fail result. Diagnose from observed behaviour; make only justified fixes; verify with fresh runtime observations. Missing evidence is not a pass.
+**Mandatory process rule:** `developer-workspace/standards/INVESTIGATE-FIX-VERIFY-WITH-EVIDENCE.md`. Investigation is for extracting actual runtime behaviour, not chasing a pass/fail result. Diagnose from observed behaviour; make only justified fixes; verify with fresh runtime observations. Missing evidence is not a pass.
 
 ### CI-021–CI-026 — authoritative runtime observations
 
