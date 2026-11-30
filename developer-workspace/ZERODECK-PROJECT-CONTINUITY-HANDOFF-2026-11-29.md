@@ -453,7 +453,7 @@ This section is the authoritative continuation point for Task 2.7. Where earlier
 
 - Repository: `REMAREMA6/zero-deck`
 - Active branch: `ci/task-2-7/non-android-investigation`
-- Latest branch revision observed for this handoff: `2c48458bf52ced978abbc7501964788aef56f8d7`
+- Latest branch revision observed for this handoff: `f1026d288aca71c33a765dc2ba5f507681006aad`
 - Latest Task 2.7 evidence report: [`docs/task-2.7-investigation-evidence.md`](../docs/task-2.7-investigation-evidence.md)
 - Latest evidence report verification run: [GitHub Actions #46422858562](https://github.com/REMAREMA6/zero-deck/actions/runs/46422858562)
 - Browser evidence artifact: [15379168593](https://github.com/REMAREMA6/zero-deck/actions/runs/46422858562/artifacts/15379168593)
