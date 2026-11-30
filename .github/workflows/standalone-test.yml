@@ -130,10 +130,11 @@ jobs:
             set +e
             if [ "$TEST_NAME" = "__ALL__" ]; then
               (cd "$PACKAGE_ROOT" && pnpm exec vitest run "$TEST_FILE" --reporter=json --outputFile="$EVIDENCE/runner-result.json") 2>&1 | tee "$EVIDENCE/test-output.log"
+              TEST_EXIT=${PIPESTATUS[0]}
             else
               (cd "$PACKAGE_ROOT" && pnpm exec vitest run "$TEST_FILE" -t "$TEST_NAME" --reporter=json --outputFile="$EVIDENCE/runner-result.json") 2>&1 | tee "$EVIDENCE/test-output.log"
+              TEST_EXIT=${PIPESTATUS[0]}
             fi
-            TEST_EXIT=${PIPESTATUS[0]}
             set -e
           fi
 
