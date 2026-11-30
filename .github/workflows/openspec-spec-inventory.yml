@@ -21,7 +21,7 @@ jobs:
           node-version: '24'
       - name: Install OpenSpec CLI
         run: |
-          npm install --global @fission-ai/openspec@latest
+          npm install --global @fission-ai/openspec@2.2.0
           openspec --version
       - name: Inspect existing specs
         run: |
