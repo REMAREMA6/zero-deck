@@ -1,25 +1,27 @@
 {
-  "id": "T27-API-AUTH-MATRIX-ALL",
+  "id": "T27-API-URL-SUITE-ALL",
   "purpose": "investigation",
-  "question": "Across all 125 combinations of permission, Pro entitlement and Owner activation state, plus the four adjacent authorization safeguards in this integration test file, does the API make the correct server-authoritative decision and preserve the expected database effects?",
-  "expectedObservation": "Execute every test in authorization.integration.test.ts against isolated PostgreSQL 17. Preserve all 129 assertion outcomes and the test's per-case TASK27_AUTHORIZATION_MATRIX_EVIDENCE console records, including gate inputs, expected and actual decisions/reasons, plus request/database-side observations from the adjacent safeguards.",
-  "purposeDetail": "Full authorization suite rerun after adding persisted per-scenario runtime/database observations; includes all 125 matrix combinations and four adjacent safeguards.",
+  "question": "Do all seven MVP-03 URL-check API integration scenarios enforce independent authorization gates, consent, URL validation, provider availability, cancellation before dispatch, cancellation after dispatch and persisted protected-work cancellation reasons?",
+  "expectedObservation": "Run every test in url-checking.integration.test.ts against isolated PostgreSQL 17. Persist per-scenario runtime observations including actual API result, provider call counts/arguments, abort state, and protected_work_items rows/cancellation reasons.",
+  "purposeDetail": "Full URL-check API runtime suite with per-scenario evidence persistence; no sampling or numeric test ceiling.",
   "package": "@zerodeck/api",
-  "file": "test/authorization.integration.test.ts",
+  "file": "test/url-checking.integration.test.ts",
   "testName": "__ALL__",
   "runner": "vitest",
   "requiresDatabase": true,
   "selectionMode": "all",
-  "expectedSelectedCount": 129,
-  "testLevel": "Full PostgreSQL API authorization integration runtime",
+  "expectedSelectedCount": 7,
+  "testLevel": "Full PostgreSQL URL-check API integration runtime",
   "executionTarget": "Existing ZeroDeck Codespace, isolated worktree at workflow commit",
   "evidenceToCapture": [
-    "All 125 permission × Pro entitlement × Owner activation combinations with expected and actual decision/reason",
-    "Four additional authorization safeguards and their actual runtime outcomes",
-    "129 selected assertion statuses and failure messages",
-    "Full Vitest stdout/stderr including TASK27_AUTHORIZATION_MATRIX_EVIDENCE console records",
-    "PostgreSQL runtime startup, migration and test environment",
-    "Exact workflow commit SHA and uploaded evidence artifact"
+    "All seven test assertion outcomes",
+    "Actual gate results, consent rejection and provider dispatch count",
+    "Invalid URL values rejected before provider invocation",
+    "Unavailable provider outcome",
+    "Admission-dispatch revocation and dispatched-operation abort observations",
+    "PostgreSQL protected_work_items statuses and cancellation reasons for all four independent gates",
+    "Per-scenario NDJSON runtime evidence and full test output",
+    "Workflow commit SHA and uploaded evidence artifact"
   ],
-  "runnerRevision": 5
+  "runnerRevision": 6
 }
