@@ -31,7 +31,7 @@ jobs:
           name: zerodeck-android-emulator-e2e
           repository: REMAREMA6/zero-deck
           run-id: 46494749055
-          github-token: ${{ secrets.CHATGPT }}
+          github-token: ${{ github.token }}
           path: downloaded-android-artifact
 
       - name: Validate and fingerprint preserved APKs
