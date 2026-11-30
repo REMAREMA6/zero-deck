@@ -47,11 +47,13 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Formatting check
         run: pnpm lint
-      - name: Show Prettier diff for the remaining formatting failure
+      - name: Show Prettier diffs for changed investigation files
         if: always()
         run: |
           pnpm exec prettier apps/api/test/account-deletion.integration.test.ts > /tmp/account-deletion.formatted.ts
           diff -u apps/api/test/account-deletion.integration.test.ts /tmp/account-deletion.formatted.ts || true
+          pnpm exec prettier packages/ui-screens/src/LinkScanResultScreen.tsx > /tmp/link-result.formatted.tsx
+          diff -u packages/ui-screens/src/LinkScanResultScreen.tsx /tmp/link-result.formatted.tsx || true
       - name: Type checks (run even if formatting fails)
         if: always()
         run: pnpm typecheck
