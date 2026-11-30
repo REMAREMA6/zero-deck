@@ -1,12 +1,12 @@
 {
-  "id": "T27-API-AUTH-PERM-FALSE",
+  "id": "T27-API-AUTH-PERM-STALE",
   "purpose": "investigation",
-  "question": "Does the server deny website-check authorization when the permission is explicitly false and fresh, even when Pro entitlement and owner activation are true and fresh?",
-  "expectedObservation": "Capture permission=false/fresh, Pro=true/fresh and owner activation=true/fresh; verify the server returns permission_denied and does not authorize the operation.",
-  "purposeDetail": "Independent permission-denial case with later gates enabled. Test title is matched to the actual generated matrix case ID AUTH-026.",
+  "question": "Does a stale permission state deny website-check authorization even when Pro entitlement and owner activation are true and fresh?",
+  "expectedObservation": "Capture stale permission row, other two fresh/enabled rows, permission_stale decision, database state and selected assertion.",
+  "purposeDetail": "Independent fail-closed authorization gate investigation for SCR-06/07 website checking.",
   "package": "@zerodeck/api",
   "file": "test/authorization.integration.test.ts",
-  "testName": "gate matrix AUTH-026 permission false-fresh pro true-fresh activation true-fresh",
+  "testName": "gate matrix AUTH-051 permission true-stale pro true-fresh activation true-fresh",
   "runner": "vitest",
   "requiresDatabase": true,
   "testLevel": "PostgreSQL API authorization integration",
@@ -18,7 +18,7 @@
     "PostgreSQL integration test result and runner stdout",
     "Exact selected assertion and commit SHA"
   ],
-  "runnerRevision": 3,
+  "runnerRevision": 4,
   "environmentPrerequisites": [
     "Chromium browser binary",
     "Chromium shared-library dependencies installed by Playwright --with-deps"
