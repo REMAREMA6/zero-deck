@@ -69,6 +69,7 @@ jobs:
           corepack prepare pnpm@12.0.0 --activate
           pnpm install --frozen-lockfile
 
+          export RUN_ID TEST_EXIT
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import path from 'node:path';
