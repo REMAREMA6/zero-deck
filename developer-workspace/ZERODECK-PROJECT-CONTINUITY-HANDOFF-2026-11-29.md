@@ -1,6 +1,6 @@
 # ZeroDeck — Project Continuity & New-Chat Handoff
 
-**Snapshot date:** 2026-11-29  
+**Snapshot date:** 2026-11-30  
 **Repository:** https://github.com/REMAREMA6/zero-deck  
 **Default working branch:** `main`  
 **Purpose:** Give a fresh ChatGPT session enough project-specific context to resume responsibly without depending on the previous chat.  
@@ -441,3 +441,64 @@ Each run selected exactly one test, reported zero failures, and uploaded a run-s
 - Test scope: Vitest integration tests against isolated PostgreSQL 17 and injected clocks/policy resolvers. This is server-side integration evidence, not a production database, production scheduler deployment, legal-retention approval, or native Android/device verification.
 
 **Batch conclusion:** CI-021–CI-030 are verified at the tested boundaries with runtime observations. No production fix was justified by the observed results. The formatting preflight issue was a runner issue and was corrected before authoritative reruns.
+
+
+---
+
+## 19. Task 2.7 handoff update — 2026-11-30 (supersedes earlier Task 2.7 status)
+
+This section is the authoritative continuation point for Task 2.7. Where earlier sections above describe older CI rounds, old next actions, a pending approval, or an earlier investigation sequence, use this section for the current Task 2.7 state. Historical records remain intact; do not rewrite their past conclusions.
+
+### Current working state
+
+- Repository: `REMAREMA6/zero-deck`
+- Active branch: `ci/task-2-7/non-android-investigation`
+- Latest branch revision observed for this handoff: `f6b53fb5e00f141bc514f0ab222f009a518eef56`
+- Latest Task 2.7 evidence report: [`docs/task-2.7-investigation-evidence.md`](../docs/task-2.7-investigation-evidence.md)
+- Latest evidence report verification run: [GitHub Actions #46422858562](https://github.com/REMAREMA6/zero-deck/actions/runs/46422858562)
+- Browser evidence artifact: [15379168593](https://github.com/REMAREMA6/zero-deck/actions/runs/46422858562/artifacts/15379168593)
+
+### Owner's explicit testing direction — mandatory
+
+The Owner clarified that Task 2.7 investigation must be **runtime investigation, not source-level investigation**.
+
+- Exercise software while it is running. Something must actually be running: the application, browser, API/service, database, or other relevant runtime.
+- Observe actual behaviour and collect evidence: requests/responses, state changes, database state, server/application logs, browser rendering/interactions, screenshots, traces and failure output.
+- CI is useful when it starts the relevant runtime and exercises it. Server-side tests may run without an Android emulator where they start and exercise live test services such as PostgreSQL/API runtime.
+- Do not substitute reading source, static inspection, lint, type-checking or build output for runtime investigation. Those checks may be supporting gates, but are not the investigation itself.
+- Do not inspect source code as a substitute for runtime evidence. Source-level investigation is explicitly out of scope for this Task 2.7 continuation unless the Owner changes this direction.
+- Do not start another Android APK build or emulator run during the current investigation. The APK/emulator stage is deferred until the final native-verification stage, after non-Android runtime investigation and justified fixes are complete.
+- Do not make speculative product changes. A fix must follow an observed runtime defect and a defensible diagnosis.
+- Keep updates concise and report what runtime was exercised, what was observed, what the evidence means, and the cause/fix only when established. Do not lead with generic pass/fail summaries.
+
+### Work already completed and evidence-backed
+
+The latest evidence report records the following:
+
+1. **Web browser runtime:** 17 Playwright scenarios executed in actual Chromium. Coverage includes responsive viewports (320, 390, 768, 1440, 1680, 1920 and 2560px), authentication navigation/redirects, metadata-only file selection, consent-gated URL checks, denied/cancelled and inconclusive results, and quarantine unavailable states. Final result-card measurements at 320/390/768px report no horizontal overflow candidates and no interactive controls outside the viewport.
+2. **Web defects corrected from runtime evidence:**
+   - The URL/action row and result card overflowed internally on mobile even though outer page clipping concealed it. The mobile layout was corrected and verified against the complete result card.
+   - A green shield-check icon could imply a safe provider result when the provider was unavailable/inconclusive. It was changed to a neutral information icon; the unavailable wording remains explicit.
+3. **API/PostgreSQL integration runtime:** 48 PostgreSQL API integration tests were exercised in the final non-Android workflow. Earlier focused account-deletion investigations exercised isolated PostgreSQL 17 with injected clocks/policy resolvers and recorded actual HTTP outcomes, worker results and database rows. CI-027–CI-030 observations include fail-closed behaviour for invalid/unavailable policy, sanitized policy-resolver failure, and exactly-once sequential/concurrent account deletion with one anonymized completed audit row. These are isolated test-service results, not production deployment evidence.
+4. **Android shared logic:** 21 tests passed across file-selection and session-client/storage logic. These do not prove Android system picker, native permissions, emulator startup or actual device UI behaviour.
+5. **Final non-Android verification run:** #46422858562 completed successfully. The evidence report records 48 PostgreSQL integration tests, 17 browser runtime scenarios and 21 Android shared-logic tests, alongside supporting formatting/type/workspace checks. The browser artifact contains result data, screenshots, traces and videos. Treat runtime evidence as the substantive output; supporting static checks are not runtime findings.
+
+Read the current evidence report before extending or restating these findings.
+
+### Android native runtime evidence gap
+
+Run [#46406027790](https://github.com/REMAREMA6/zero-deck/actions/runs/46406027790) built the production APK and native E2E APK, installed Maestro and passed the KVM prerequisite step. The combined emulator boot/native-app exercise failed. The diagnostics step did not finish, artifact upload remained pending, and the run has no retrievable logs or artifacts. GitHub reports the run/job as cancelled. The 65-minute job lifetime is consistent with the configured 60-minute timeout being reached, but the precise failing operation is **not established**.
+
+Consequently, there is no evidence to say the app crashed, emulator failed to boot, ADB stalled, Maestro failed, or a UI assertion failed. No Android product-code fix is justified by this run. The investigation branch contains workflow evidence-capture hardening, but that hardening has not been exercised by a new native run. **Do not launch that run now.** Native APK/emulator verification remains the final stage.
+
+### Immediate continuation point
+
+Continue investigating non-Android runtime behaviour only where additional runtime evidence can materially reduce uncertainty. Prefer existing CI workflows that actually start and exercise the Web browser, API/service and database. Inspect their produced artifacts and runtime observations; do not count static-only steps as investigation. If no existing workflow exercises a needed live runtime, identify the gap and use a focused runtime workflow that does not build an APK or boot an emulator.
+
+For each confirmed runtime defect: reproduce it, capture the observed state and relevant logs/requests/responses, diagnose from that evidence, make only the justified correction, and rerun the focused runtime scenario. Update `docs/task-2.7-investigation-evidence.md` with evidence and interpretation. Keep the current handoff synchronized when the continuation point changes.
+
+Only after non-Android runtime investigation and evidence-backed fixes are complete should the final Android APK/emulator stage be run, with diagnostics and artifact preservation enabled. Do not conflate that final native stage with the current work.
+
+### New-chat opening instruction — use this instead of the older opening instruction above
+
+Resume Task 2.7 in `REMAREMA6/zero-deck`. Read this handoff, especially §19, and read `docs/task-2.7-investigation-evidence.md` before acting. Verify the current branch and latest commits/runs. The Owner requires runtime investigation only: exercise running Web/browser, API/service and database runtimes; capture actual behaviour, requests/responses, state, logs, screenshots/traces and explain what the evidence means. Do not substitute source-level inspection or static checks for runtime investigation. Do not build another APK or start an Android emulator yet; native APK/emulator verification is the final stage after non-Android investigation and justified fixes. Do not make speculative changes. Continue autonomously, keep communications brief, update the evidence report as new findings are established, and do not claim a root cause without runtime evidence.
