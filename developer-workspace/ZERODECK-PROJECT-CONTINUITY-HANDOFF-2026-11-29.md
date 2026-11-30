@@ -506,7 +506,7 @@ Resume Task 2.7 in `REMAREMA6/zero-deck`. Read this handoff, especially §19, an
 ## 20. Current execution checkpoint — 2026-11-30
 
 **Working branch:** `ci/task-2-7/non-android-investigation`  
-**Stop point:** investigation work paused at the Owner's request. Do not resume automatically until instructed.
+**Execution state:** Owner has explicitly overruled the earlier pause and removed the 50-test ceiling. Full-scope runtime investigation is authorized and active. Continue autonomously; do not stop for routine progress updates. Stop only when investigation is complete or Owner input is genuinely required.
 
 ### Verified environment and workflow state
 
@@ -529,6 +529,6 @@ Resume Task 2.7 in `REMAREMA6/zero-deck`. Read this handoff, especially §19, an
 2. Diagnose run [46470704449](https://github.com/REMAREMA6/zero-deck/actions/runs/46470704449): inspect jobs, complete logs, artifact availability, selected manifest test and corresponding test assertion. Classify whether the failure is a test/probe expectation, harness/workflow issue, environment issue or actual application behaviour. Do not guess.
 3. Confirm conclusions for the remaining focused API probes from their individual run records and artifacts; do not rely on a green aggregate or on this summary alone.
 4. Keep the existing Codespace; do not create another. Do not claim the application remains live after this pause without checking it again.
-5. Update this handoff, `docs/task-2.7-investigation-evidence.md`, and the Developer tracker with newly verified evidence before changing status. Keep Outcome 2.7 In Progress until all applicable acceptance criteria, including the authorized native stage, are satisfied.
+5. The Owner has since explicitly authorized the full relevant investigation without a 50-test ceiling or mini-batch stops. Continue through all material runtime cases, updating this handoff, `docs/task-2.7-investigation-evidence.md`, and the Developer tracker with verified evidence. Do not stop for interim progress reports; stop only when the investigation is complete or Owner input is required. Keep Outcome 2.7 In Progress until all applicable acceptance criteria, including final native verification, are satisfied.
 
 The latest detailed runtime findings remain in [`docs/task-2.7-investigation-evidence.md`](../../docs/task-2.7-investigation-evidence.md). This checkpoint records only the state established by the current investigation session; it does not supersede earlier evidence or close any outstanding gate.
