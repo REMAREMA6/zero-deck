@@ -35,7 +35,7 @@ concurrency:
 jobs:
   android-native-e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -141,6 +141,7 @@ jobs:
           } 2>&1 | tee apps/android/e2e/artifacts/emulator-runner-preflight.log
 
       - name: Boot Android emulator and exercise native app/screens
+        timeout-minutes: 60
         uses: reactivecircus/android-emulator-runner@v2
         env:
           # The runner has been granted temporary access to /dev/kvm above.
@@ -179,12 +180,21 @@ jobs:
 
       - name: Capture Android emulator diagnostics
         if: always()
+        timeout-minutes: 10
         run: |
           set +e
           mkdir -p apps/android/e2e/artifacts
           {
             echo "=== ADB devices ==="
-            adb devices -l
+            timeout 20s adb devices -l
+            echo "=== Foreground activity ==="
+            timeout 20s adb shell dumpsys activity activities
+            echo "=== Window state ==="
+            timeout 20s adb shell dumpsys window windows
+            echo "=== Installed ZeroDeck package ==="
+            timeout 20s adb shell dumpsys package com.zerodeck.app
+            echo "=== Emulator logcat (last 5000 lines) ==="
+            timeout 20s adb logcat -d -t 5000 -v threadtime
             echo "=== Emulator processes ==="
             ps -ef | grep -E '[e]mulator|[q]emu'
             echo "=== AVD files ==="
@@ -195,6 +205,7 @@ jobs:
 
       - name: Upload native Android verification evidence
         if: always()
+        timeout-minutes: 5
         uses: actions/upload-artifact@v4
         with:
           name: zerodeck-android-emulator-e2e
