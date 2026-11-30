@@ -97,6 +97,7 @@ jobs:
           TEST_FILE="$(node -e "const m=require('$MANIFEST_FILE'); process.stdout.write(m.file)")"
           TEST_NAME="$(node -e "const m=require('$MANIFEST_FILE'); process.stdout.write(m.testName)")"
           TEST_RUNNER="$(node -e "const m=require('$MANIFEST_FILE'); process.stdout.write(m.runner || 'vitest')")"
+          PACKAGE_ROOT="$(node -e "const fs=require('node:fs'); for (const base of ['apps','packages']) for (const name of fs.readdirSync('$WORKTREE/'+base)) { const dir='$WORKTREE/'+base+'/'+name; const p=dir+'/package.json'; if (fs.existsSync(p) && JSON.parse(fs.readFileSync(p,'utf8')).name === '$TEST_PACKAGE') { process.stdout.write(dir); process.exit(0); } } process.exit(1)")"
           REQUIRES_DB="$(node -e "const m=require('$MANIFEST_FILE'); process.stdout.write(String(m.requiresDatabase === true))")"
 
           TEST_EXIT=0
