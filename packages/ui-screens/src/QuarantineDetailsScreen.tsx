@@ -1,4 +1,5 @@
 import React from 'react';
+import { shouldShowQuarantineSidebar } from './quarantine-details-layout';
 import {
   ScrollView,
   StyleSheet,
@@ -41,7 +42,6 @@ const BLUE = '#0878F9';
 const NAVY = '#142943';
 const MUTED = '#58729B';
 const BORDER = '#DCE9FA';
-import { shouldShowQuarantineSidebar } from './quarantine-details-layout';
 
 function AppButton({
   label,
