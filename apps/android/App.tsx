@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
+import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { createAndroidFileSelectionAdapter, type SelectedAndroidFile } from './src/file-selection';
+import { createExpoDocumentPickerPort } from './src/document-picker-port';
 import {
   ActivityIndicator,
   Pressable,
@@ -26,9 +28,9 @@ import {
 } from './src/session-client';
 
 const sessionStorage = createSessionStorage(SecureStore);
-const fileSelection = createAndroidFileSelectionAdapter({
-  pickFileAsync: () => File.pickFileAsync(),
-});
+const fileSelection = createAndroidFileSelectionAdapter(
+  createExpoDocumentPickerPort(DocumentPicker, (uri) => new File(uri)),
+);
 
 const capabilities = [
   {
