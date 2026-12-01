@@ -27,6 +27,77 @@ jobs:
       - name: Check out investigation branch
         uses: actions/checkout@v4
 
+      - name: Resume Codespace and run source verification there (no Android build)
+        env:
+          GH_TOKEN: ${{ secrets.CHATGPT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          type -p gh >/dev/null || { sudo apt-get update && sudo apt-get install -y gh; }
+          REPOSITORY="REMAREMA6/zero-deck"
+          REF="ci/task-2-7/non-android-investigation"
+          EXPECTED_NAME="zero-deck-investigation-v65gq964pvxxfwgxr"
+          CODESPACE_NAME="$(gh api "repos/$REPOSITORY/codespaces?per_page=100" --jq ".codespaces[] | select(.name == \"$EXPECTED_NAME\" and .git_status.ref == \"$REF\") | .name" | head -n 1)"
+          test -n "$CODESPACE_NAME"
+          STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
+          echo "CODESPACE=$CODESPACE_NAME"
+          echo "STATE_BEFORE=$STATE"
+          if [ "$STATE" != "Available" ]; then
+            gh api --method POST "user/codespaces/$CODESPACE_NAME/start" >/dev/null
+          fi
+          READY=false
+          for attempt in $(seq 1 36); do
+            STATE="$(gh api "user/codespaces/$CODESPACE_NAME" --jq '.state')"
+            echo "STATE_CHECK_$attempt=$STATE"
+            if [ "$STATE" = "Available" ]; then READY=true; break; fi
+            sleep 10
+          done
+          test "$READY" = true
+
+          cat > /tmp/verify-zero-deck.sh <<'REMOTE'
+          set -euo pipefail
+          cd /workspaces/zero-deck
+          git fetch origin ci/task-2-7/non-android-investigation
+          git checkout ci/task-2-7/non-android-investigation
+          git pull --ff-only origin ci/task-2-7/non-android-investigation
+
+          echo "=== CODESPACE BRANCH AND SOURCE REVISION ==="
+          git branch --show-current
+          git log -1 --oneline
+          git status --short
+
+          echo "=== FORMAT EXISTING UNFORMATTED TESTS AND TASK 2.7 FILES ==="
+          pnpm exec prettier --write \
+            apps/api/test/authorization.integration.test.ts \
+            apps/api/test/url-checking.integration.test.ts \
+            apps/web/e2e/live-codespace.spec.ts \
+            packages/ui-screens/src/QuarantineDetailsScreen.tsx \
+            packages/ui-screens/src/quarantine-details-layout.ts \
+            packages/ui-screens/src/quarantine-details-layout.test.ts
+
+          echo "=== LINT ==="
+          pnpm lint
+          echo "=== TYPECHECK ==="
+          pnpm typecheck
+          echo "=== UNIT TESTS ==="
+          pnpm test
+
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add apps/api/test/authorization.integration.test.ts apps/api/test/url-checking.integration.test.ts apps/web/e2e/live-codespace.spec.ts packages/ui-screens/src/QuarantineDetailsScreen.tsx packages/ui-screens/src/quarantine-details-layout.ts packages/ui-screens/src/quarantine-details-layout.test.ts
+            git commit -m "style: format Task 2.7 verification sources"
+            gh auth setup-git
+            git push origin ci/task-2-7/non-android-investigation
+          fi
+
+          echo "=== FINAL SOURCE STATE ==="
+          git status --short --branch
+          git log -1 --oneline
+          REMOTE
+
+          gh codespace ssh --codespace "$CODESPACE_NAME" -- "bash -s" < /tmp/verify-zero-deck.sh | tee codespace-source-verification.log
+
       - name: Download the previously built APK artifact (no rebuild)
         uses: actions/download-artifact@v4
         with:
@@ -160,4 +231,6 @@ jobs:
         with:
           name: zerodeck-android-maestro-investigation-${{ github.run_id }}
           if-no-files-found: warn
-          path: android-maestro-evidence/**
+          path: |
+            android-maestro-evidence/**
+            codespace-source-verification.log
