@@ -37,6 +37,12 @@ jobs:
 
           CODESPACE_NAME="zero-deck-investigation-v65gq964pvxxfwgxr"
           echo "TOKEN_SOURCE=CHATGPT"
+          echo "Cancelling any legacy APK-build workflow currently running on this branch."
+          gh run list --repo REMAREMA6/zero-deck --workflow android-emulator-e2e.yml --branch ci/task-2-7/non-android-investigation --status in_progress --json databaseId --jq '.[].databaseId' | while read -r run_id; do
+            [ -n "$run_id" ] || continue
+            echo "Cancelling legacy Android build run $run_id"
+            gh run cancel "$run_id" --repo REMAREMA6/zero-deck
+          done
           echo "Checking authenticated user's Codespaces endpoint."
           gh api --include "user/codespaces?per_page=1" > /tmp/user-codespaces.txt
           sed -n '1,18p' /tmp/user-codespaces.txt
