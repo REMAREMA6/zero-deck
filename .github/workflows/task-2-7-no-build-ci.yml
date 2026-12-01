@@ -6,6 +6,9 @@ on:
       - ci/task-2-7/non-android-investigation
     paths:
       - '.github/workflows/task-2-7-no-build-ci.yml'
+      - 'packages/ui-screens/src/**'
+      - 'apps/api/test/**'
+      - 'apps/web/e2e/**'
   workflow_dispatch:
 
 permissions:
