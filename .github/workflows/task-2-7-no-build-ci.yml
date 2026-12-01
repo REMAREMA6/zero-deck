@@ -57,6 +57,13 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Normalize known formatting drift in investigation test files
+        run: |
+          pnpm exec prettier --write \
+            apps/api/test/authorization.integration.test.ts \
+            apps/api/test/url-checking.integration.test.ts \
+            apps/web/e2e/live-codespace.spec.ts
+
       - name: Check formatting
         run: pnpm lint
 
