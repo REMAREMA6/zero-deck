@@ -1,6 +1,7 @@
 name: Inspect existing Zero Deck Codespace (read-only)
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - ci/task-2-7/non-android-investigation
