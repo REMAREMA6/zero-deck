@@ -166,8 +166,8 @@ export default function QuarantineDetailsScreen({
       <View style={styles.main}>
         <View style={styles.topbar}>
           {compact ? (
-            <Text style={styles.brandText}>
-              Security <Text style={styles.brandAccent}>Scanner</Text>
+            <Text style={styles.compactBrandText}>
+              Security <Text style={styles.compactBrandAccent}>Scanner</Text>
             </Text>
           ) : (
             <View />
@@ -238,6 +238,8 @@ const styles = StyleSheet.create({
     borderRadius: 13,
   },
   brandText: { color: '#FFFFFF', fontSize: 20, fontWeight: '800' },
+  compactBrandText: { color: NAVY, fontSize: 18, fontWeight: '800' },
+  compactBrandAccent: { color: BLUE },
   brandAccent: { color: '#69BEFF' },
   navList: { gap: 7 },
   navItem: {
