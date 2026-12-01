@@ -154,15 +154,23 @@ export default function QuarantineDetailsScreen({
 
   return (
     <View style={styles.app}>
-      <Sidebar
-        onHome={onHome ?? (() => {})}
-        onHistory={onHistory ?? (() => {})}
-        onSettings={onSettings ?? (() => {})}
-        onOpenQuarantine={onOpenQuarantine ?? (() => {})}
-      />
+      {!compact ? (
+        <Sidebar
+          onHome={onHome ?? (() => {})}
+          onHistory={onHistory ?? (() => {})}
+          onSettings={onSettings ?? (() => {})}
+          onOpenQuarantine={onOpenQuarantine ?? (() => {})}
+        />
+      ) : null}
       <View style={styles.main}>
         <View style={styles.topbar}>
-          <View />
+          {compact ? (
+            <Text style={styles.brandText}>
+              Security <Text style={styles.brandAccent}>Scanner</Text>
+            </Text>
+          ) : (
+            <View />
+          )}
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Account"
