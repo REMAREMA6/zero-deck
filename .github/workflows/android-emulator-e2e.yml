@@ -6,25 +6,29 @@ on:
       - main
       - ci/task-2-7/non-android-investigation
     paths:
-      - 'apps/android/**'
+      - 'apps/android/App.tsx'
+      - 'apps/android/src/**'
+      - 'apps/android/package.json'
+      - 'apps/android/android/**'
       - 'packages/ui-screens/**'
       - 'packages/domain/**'
       - 'packages/contracts/**'
       - 'pnpm-lock.yaml'
       - 'package.json'
       - 'pnpm-workspace.yaml'
-      - '.github/workflows/android-emulator-e2e.yml'
   pull_request:
     branches: [main]
     paths:
-      - 'apps/android/**'
+      - 'apps/android/App.tsx'
+      - 'apps/android/src/**'
+      - 'apps/android/package.json'
+      - 'apps/android/android/**'
       - 'packages/ui-screens/**'
       - 'packages/domain/**'
       - 'packages/contracts/**'
       - 'pnpm-lock.yaml'
       - 'package.json'
       - 'pnpm-workspace.yaml'
-      - '.github/workflows/android-emulator-e2e.yml'
   workflow_dispatch:
 
 permissions:

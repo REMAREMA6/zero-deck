@@ -6,6 +6,8 @@ on:
       - ci/task-2-7/non-android-investigation
     paths:
       - '.github/workflows/android-maestro-reuse-apks.yml'
+      - 'apps/android/e2e/maestro/**'
+      - 're/zerodek-product-re/2026-11-29/maestro/**'
   workflow_dispatch:
 
 permissions:
@@ -113,9 +115,9 @@ jobs:
       - name: Download the previously built APK artifact (no rebuild)
         uses: actions/download-artifact@v4
         with:
-          name: zerodeck-android-emulator-e2e
+          name: zerodeck-android-emulator-e2e-46637778008-1
           repository: REMAREMA6/zero-deck
-          run-id: 46494749055
+          run-id: 46637778008
           github-token: ${{ github.token }}
           path: downloaded-android-artifact
 
@@ -136,9 +138,9 @@ jobs:
 
           mkdir -p android-maestro-evidence
           {
-            echo "Source workflow run: 46494749055"
-            echo "Source artifact: zerodeck-android-emulator-e2e"
-            echo "Source build commit: 285a8641609d59070e7a0523dfb9e9dee5a3e33a"
+            echo "Source workflow run: 46637778008"
+            echo "Source artifact: zerodeck-android-emulator-e2e-46637778008-1"
+            echo "Source build commit: 23a958b0211c092c67261f4982a329ed359a4664"
             echo
             ls -lh "$PRODUCT_APK" "$NATIVE_APK"
             sha256sum "$PRODUCT_APK" "$NATIVE_APK"

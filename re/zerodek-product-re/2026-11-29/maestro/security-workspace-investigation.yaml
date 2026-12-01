@@ -2,6 +2,12 @@ appId: com.zerodeck.app
 ---
 - launchApp:
     clearState: true
+- runFlow:
+    when:
+      visible: "Pixel Launcher isn't responding"
+    commands:
+      - tapOn: 'Close app'
+      - waitForAnimationToEnd
 - assertVisible: 'Your security'
 - takeScreenshot: 00-dashboard
 - tapOn: 'Scan file'
