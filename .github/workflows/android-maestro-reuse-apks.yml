@@ -59,7 +59,7 @@ jobs:
           cd /workspaces/zero-deck
           git fetch origin ci/task-2-7/non-android-investigation
           git checkout ci/task-2-7/non-android-investigation
-          git pull --ff-only origin ci/task-2-7/non-android-investigation
+          git reset --hard origin/ci/task-2-7/non-android-investigation
 
           echo "=== CODESPACE BRANCH AND SOURCE REVISION ==="
           git branch --show-current
