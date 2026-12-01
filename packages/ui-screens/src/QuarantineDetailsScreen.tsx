@@ -142,6 +142,10 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+export function shouldShowQuarantineSidebar(width: number): boolean {
+  return width >= 900;
+}
+
 export default function QuarantineDetailsScreen({
   onBack,
   onHome,
@@ -150,7 +154,7 @@ export default function QuarantineDetailsScreen({
   onOpenQuarantine,
 }: Props) {
   const { width } = useWindowDimensions();
-  const compact = width < 900;
+  const compact = !shouldShowQuarantineSidebar(width);
 
   return (
     <View style={styles.app}>
