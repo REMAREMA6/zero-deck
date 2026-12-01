@@ -252,3 +252,56 @@ The flow established that:
 
 
 **Post-fix runtime confirmation and second-run diagnosis:** [run 46490898472](https://github.com/REMAREMA6/zero-deck/actions/runs/46490898472) rebuilt both APKs and booted the emulator. The sign-in screenshot now shows the Back control below the status bar; the post-tap failure screenshot and accessibility hierarchy show that tapping Back successfully returned to the product home. The content viewport begins at y=144, below the status-bar bounds, confirming the safe-area correction took effect. The run failed only because the Maestro flow then asserted the exact text node `See clearly.`, while the actual accessible Text node is the complete multiline string `See clearly.\nStay in control.`. The screenshot visibly shows the home page; this is a test-selector mismatch, not a remaining navigation defect. The Maestro assertion was corrected to match the full heading. Fresh verification is running in [run 46494749055](https://github.com/REMAREMA6/zero-deck/actions/runs/46494749055). Evidence artifact [15413641517](https://github.com/REMAREMA6/zero-deck/actions/runs/46490898472/artifacts/15413641517) contains the post-fix screenshots and accessibility hierarchy.
+
+
+## Follow-up investigation — 2026-12-01
+
+**Branch head verified:** `cc839a90c57efc1403f8b0ed4aa7478b544cb9ea`  
+**Prior verified head:** `63d22abecbc9339dfaed650f83494622364d64ef`
+
+### Android document-picker correction
+
+The follow-up native investigation identified that the picker adapter was exposing a file handle name rather than reliably preserving the Android document provider's display name. The source correction adds `apps/android/src/document-picker-port.ts` and wires it into `apps/android/App.tsx`.
+
+The adapter now:
+- requests one document with `copyToCacheDirectory: false`;
+- uses the provider-returned `asset.name`, `asset.size`, and `asset.mimeType` as the selected-file metadata;
+- constructs the file handle from the returned content URI;
+- defers reading file bytes until the caller explicitly invokes `readBytes()`;
+- preserves picker cancellation without constructing a file handle.
+
+The fixture is 129 bytes, matching the test's declared size. The new adapter test checks the provider display name, metadata-only selection, deferred byte read, and cancellation behavior.
+
+### Fresh source verification
+
+GitHub Actions run [#46634411746](https://github.com/REMAREMA6/zero-deck/actions/runs/46634411746) completed successfully on commit `cc839a90c57efc1403f8b0ed4aa7478b544cb9ea`.
+
+| Check | Result |
+|---|---|
+| Locked dependency installation | Passed |
+| Prettier check | Passed |
+| TypeScript type checks | Passed |
+| Workspace tests | **31 files, 278 tests passed** |
+| Dedicated PostgreSQL API integration rerun | **10 files, 172 tests passed** |
+| Evidence artifact upload | Passed |
+
+Android-specific tests in the workspace run:
+- `file-selection.test.ts`: 7 passed.
+- `document-picker-port.test.ts`: 2 passed.
+- `session-client.test.ts`: 10 passed.
+- `session-storage.test.ts`: 4 passed.
+
+The run also repeated the 129-assertion authorization matrix and the URL-check integration cases as part of the API test coverage. The dedicated API integration rerun independently passed 172 tests across 10 files.
+
+Evidence artifact: [15480782736 — Task 2.7 no-build verification](https://github.com/REMAREMA6/zero-deck/actions/runs/46634411746/artifacts/15480782736).
+
+### Native runtime verification status — not yet confirmed
+
+A separate Android Emulator E2E workflow [#46634384448](https://github.com/REMAREMA6/zero-deck/actions/runs/46634384448), triggered on commit `8c55c72f1f2bb48f4c9b6a8f80e85ec11cf196cc`, was still reported by GitHub as `in_progress` at the last live check. Its job had completed dependency installation and source preflight and was at **“Prebuild and compile the standalone production Android APK”**. The native E2E APK, emulator, and Maestro steps were still pending.
+
+The job-log download endpoint returned `BlobNotFound` while this job remained in progress. No artifact from this run was available at that check. Therefore:
+- The source correction and its unit tests are verified.
+- The new Android system document-picker behavior is **not yet verified on an emulator/device**.
+- Do not mark the native fix complete until this run reaches a terminal state and its Maestro output, screenshots, logs, and artifact are inspected.
+
+The run was not represented as stopped: the GitHub Actions API still returned `in_progress` at the last check, despite the user reporting that they had stopped the retry. Recheck the run before taking any further action.
