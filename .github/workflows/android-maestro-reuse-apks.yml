@@ -101,15 +101,8 @@ jobs:
           echo "=== UNIT AND POSTGRESQL INTEGRATION TESTS ==="
           pnpm test
 
-          if ! git diff --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add apps/api/test/authorization.integration.test.ts apps/api/test/url-checking.integration.test.ts apps/web/e2e/live-codespace.spec.ts packages/ui-screens/src/QuarantineDetailsScreen.tsx packages/ui-screens/src/quarantine-details-layout.ts packages/ui-screens/src/quarantine-details-layout.test.ts
-            git commit -m "style: format Task 2.7 verification sources"
-            gh auth setup-git
-            git push origin ci/task-2-7/non-android-investigation
-          fi
-
+          echo "=== SOURCE DIFF AFTER FORMATTING ==="
+          git diff --stat
           echo "=== FINAL SOURCE STATE ==="
           git status --short --branch
           git log -1 --oneline
