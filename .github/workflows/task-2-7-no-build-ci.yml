@@ -68,9 +68,7 @@ jobs:
           pnpm exec prettier --write \
             apps/api/test/authorization.integration.test.ts \
             apps/api/test/url-checking.integration.test.ts \
-            apps/web/e2e/live-codespace.spec.ts \
-            apps/android/src/document-picker-port.ts \
-            apps/android/test/document-picker-port.test.ts
+            apps/web/e2e/live-codespace.spec.ts
 
       - name: Check formatting
         run: pnpm lint
