@@ -71,6 +71,7 @@ jobs:
             apps/api/test/authorization.integration.test.ts \
             apps/api/test/url-checking.integration.test.ts \
             apps/web/e2e/live-codespace.spec.ts \
+            apps/web/next-env.d.ts \
             packages/ui-screens/src/QuarantineDetailsScreen.tsx \
             packages/ui-screens/src/quarantine-details-layout.ts \
             packages/ui-screens/src/quarantine-details-layout.test.ts
