@@ -9,6 +9,12 @@ on:
       - 'packages/ui-screens/src/**'
       - 'apps/api/test/**'
       - 'apps/web/e2e/**'
+      - 'apps/android/App.tsx'
+      - 'apps/android/package.json'
+      - 'apps/android/src/**'
+      - 'apps/android/test/**'
+      - 'apps/android/e2e/**'
+      - 'pnpm-lock.yaml'
   workflow_dispatch:
 
 permissions:
@@ -87,3 +93,8 @@ jobs:
             packages/ui-screens/src/quarantine-details-layout.ts
             packages/ui-screens/src/quarantine-details-layout.test.ts
             packages/ui-screens/package.json
+            apps/android/App.tsx
+            apps/android/package.json
+            apps/android/src/**
+            apps/android/test/**
+            apps/android/e2e/maestro/**
