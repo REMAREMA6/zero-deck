@@ -59,6 +59,14 @@ jobs:
           cat > /tmp/verify-zero-deck.sh <<'REMOTE'
           set -euo pipefail
           cd /workspaces/zero-deck
+          cleanup() {
+            docker rm -f zerodeck-task-2-7-postgres >/dev/null 2>&1 || true
+            rm -f apps/web/next-env.d.ts apps/web/tsconfig.tsbuildinfo package-lock.json
+            echo "=== CODESPACE STATUS AFTER TEST CLEANUP ==="
+            git status --short --branch
+          }
+          trap cleanup EXIT
+
           git fetch origin ci/task-2-7/non-android-investigation
           git checkout ci/task-2-7/non-android-investigation
           git reset --hard origin/ci/task-2-7/non-android-investigation
@@ -82,13 +90,15 @@ jobs:
           pnpm lint
           echo "=== TYPECHECK ==="
           pnpm typecheck
+          echo "=== EXISTING CODESPACE DOCKER CONTAINERS ==="
+          docker ps --format 'table {{.Names}}\t{{.Ports}}\t{{.Status}}'
           echo "=== START ISOLATED POSTGRESQL FOR API TESTS ==="
           docker rm -f zerodeck-task-2-7-postgres >/dev/null 2>&1 || true
           docker run -d --name zerodeck-task-2-7-postgres \
             -e POSTGRES_DB=zerodeck_test \
             -e POSTGRES_USER=zerodeck \
             -e POSTGRES_PASSWORD=zerodeck_ci_only \
-            -p 5432:5432 postgres:17
+            -p 127.0.0.1:5433:5432 postgres:17
           for attempt in $(seq 1 30); do
             if docker exec zerodeck-task-2-7-postgres pg_isready -U zerodeck -d zerodeck_test; then
               break
@@ -96,7 +106,7 @@ jobs:
             sleep 2
           done
           docker exec zerodeck-task-2-7-postgres pg_isready -U zerodeck -d zerodeck_test
-          export DATABASE_URL="postgresql://zerodeck:zerodeck_ci_only@127.0.0.1:5432/zerodeck_test"
+          export DATABASE_URL="postgresql://zerodeck:zerodeck_ci_only@127.0.0.1:5433/zerodeck_test"
           echo "=== APPLY API DATABASE MIGRATIONS ==="
           pnpm --filter @zerodeck/api migrate
 
