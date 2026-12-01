@@ -210,7 +210,7 @@ jobs:
         timeout-minutes: 5
         uses: actions/upload-artifact@v4
         with:
-          name: zerodeck-android-emulator-e2e
+          name: zerodeck-android-emulator-e2e-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: warn
           path: |
             apps/android/e2e/artifacts/**
