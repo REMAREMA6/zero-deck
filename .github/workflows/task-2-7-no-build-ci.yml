@@ -1,0 +1,79 @@
+name: Task 2.7 Source Verification (No APK Build)
+
+on:
+  push:
+    branches:
+      - ci/task-2-7/non-android-investigation
+    paths:
+      - '.github/workflows/task-2-7-no-build-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zerodeck-task-2-7-no-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: zerodeck_test
+          POSTGRES_USER: zerodeck
+          POSTGRES_PASSWORD: zerodeck_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U zerodeck -d zerodeck_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://zerodeck:zerodeck_ci_only@localhost:5432/zerodeck_test
+      NODE_ENV: test
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.0.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Run PostgreSQL API integration tests
+        run: pnpm --filter @zerodeck/api test:integration
+
+      - name: Upload source-verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-2-7-no-build-evidence-${{ github.run_id }}
+          if-no-files-found: warn
+          path: |
+            packages/ui-screens/src/QuarantineDetailsScreen.tsx
+            packages/ui-screens/src/quarantine-details-layout.ts
+            packages/ui-screens/src/quarantine-details-layout.test.ts
+            packages/ui-screens/package.json
