@@ -41,10 +41,7 @@ const BLUE = '#0878F9';
 const NAVY = '#142943';
 const MUTED = '#58729B';
 const BORDER = '#DCE9FA';
-
-export function shouldShowQuarantineSidebar(width: number): boolean {
-  return width >= 900;
-}
+import { shouldShowQuarantineSidebar } from './quarantine-details-layout';
 
 function AppButton({
   label,
@@ -154,7 +151,7 @@ export default function QuarantineDetailsScreen({
   onOpenQuarantine,
 }: Props) {
   const { width } = useWindowDimensions();
-  const compact = width < 900;
+  const compact = !shouldShowQuarantineSidebar(width);
 
   return (
     <View style={styles.app}>
