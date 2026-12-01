@@ -42,6 +42,10 @@ const NAVY = '#142943';
 const MUTED = '#58729B';
 const BORDER = '#DCE9FA';
 
+export function shouldShowQuarantineSidebar(width: number): boolean {
+  return width >= 900;
+}
+
 function AppButton({
   label,
   onPress,
@@ -142,10 +146,6 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function shouldShowQuarantineSidebar(width: number): boolean {
-  return width >= 900;
-}
-
 export default function QuarantineDetailsScreen({
   onBack,
   onHome,
@@ -154,7 +154,7 @@ export default function QuarantineDetailsScreen({
   onOpenQuarantine,
 }: Props) {
   const { width } = useWindowDimensions();
-  const compact = !shouldShowQuarantineSidebar(width);
+  const compact = width < 900;
 
   return (
     <View style={styles.app}>
