@@ -2,14 +2,22 @@ appId: com.zerodeck.app
 ---
 - launchApp:
     clearState: true
-- assertVisible: "See clearly.\\nStay in control."
+- runFlow:
+    when:
+      visible: "Pixel Launcher isn't responding"
+    commands:
+      - tapOn: 'Close app'
+      - waitForAnimationToEnd
+- assertVisible: 'See clearly.'
+- assertVisible: 'Stay in control.'
 - takeScreenshot: 00-product-home
 - tapOn: 'Sign in'
 - assertVisible: 'Welcome back.'
 - assertVisible: 'Email address'
 - takeScreenshot: 01-sign-in
 - tapOn: 'Back to home'
-- assertVisible: "See clearly.\\nStay in control."
+- assertVisible: 'See clearly.'
+- assertVisible: 'Stay in control.'
 - tapOn: 'Create account'
 - assertVisible: 'Create your account.'
 - assertVisible: 'Registration stays disabled until the owner-approved password policy is configured.'
