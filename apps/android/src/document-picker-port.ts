@@ -13,8 +13,7 @@ export interface ExpoDocumentPickerPort {
     multiple: false;
     type: '*/*';
   }): Promise<
-    | { canceled: true; assets: null }
-    | { canceled: false; assets: ExpoDocumentPickerAsset[] }
+    { canceled: true; assets: null } | { canceled: false; assets: ExpoDocumentPickerAsset[] }
   >;
 }
 

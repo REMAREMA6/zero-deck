@@ -4,7 +4,7 @@ import { createExpoDocumentPickerPort } from '../src/document-picker-port';
 
 describe('Expo document picker metadata adapter', () => {
   it('uses the provider display name and defers file reads until explicitly requested', async () => {
-    const bytes = new Uint8Array([1, 2, 3]);
+    const bytes = new Uint8Array(129).fill(7);
     const file = {
       size: 129,
       type: 'text/plain',
@@ -13,28 +13,26 @@ describe('Expo document picker metadata adapter', () => {
     };
     const uri = 'content://com.android.providers.media.documents/document/msf:1000000017';
     const picker = {
-      getDocumentAsync: vi.fn(async (options: {
-        copyToCacheDirectory: false;
-        multiple: false;
-        type: '*/*';
-      }) => {
-        expect(options).toEqual({
-          copyToCacheDirectory: false,
-          multiple: false,
-          type: '*/*',
-        });
-        return {
-          canceled: false as const,
-          assets: [
-            {
-              name: 'zerodeck-native-e2e-fixture.txt',
-              size: 129,
-              mimeType: 'text/plain',
-              uri,
-            },
-          ],
-        };
-      }),
+      getDocumentAsync: vi.fn(
+        async (options: { copyToCacheDirectory: false; multiple: false; type: '*/*' }) => {
+          expect(options).toEqual({
+            copyToCacheDirectory: false,
+            multiple: false,
+            type: '*/*',
+          });
+          return {
+            canceled: false as const,
+            assets: [
+              {
+                name: 'zerodeck-native-e2e-fixture.txt',
+                size: 129,
+                mimeType: 'text/plain',
+                uri,
+              },
+            ],
+          };
+        },
+      ),
     };
     const createFile = vi.fn(() => file);
     const port = createExpoDocumentPickerPort(picker, createFile);
