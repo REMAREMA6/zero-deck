@@ -80,7 +80,25 @@ jobs:
           pnpm lint
           echo "=== TYPECHECK ==="
           pnpm typecheck
-          echo "=== UNIT TESTS ==="
+          echo "=== START ISOLATED POSTGRESQL FOR API TESTS ==="
+          docker rm -f zerodeck-task-2-7-postgres >/dev/null 2>&1 || true
+          docker run -d --name zerodeck-task-2-7-postgres \
+            -e POSTGRES_DB=zerodeck_test \
+            -e POSTGRES_USER=zerodeck \
+            -e POSTGRES_PASSWORD=zerodeck_ci_only \
+            -p 5432:5432 postgres:17
+          for attempt in $(seq 1 30); do
+            if docker exec zerodeck-task-2-7-postgres pg_isready -U zerodeck -d zerodeck_test; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec zerodeck-task-2-7-postgres pg_isready -U zerodeck -d zerodeck_test
+          export DATABASE_URL="postgresql://zerodeck:zerodeck_ci_only@127.0.0.1:5432/zerodeck_test"
+          echo "=== APPLY API DATABASE MIGRATIONS ==="
+          pnpm --filter @zerodeck/api migrate
+
+          echo "=== UNIT AND POSTGRESQL INTEGRATION TESTS ==="
           pnpm test
 
           if ! git diff --quiet; then
