@@ -1,8 +1,10 @@
+import { evaluateFileSupport, type FileSupportStatus } from '@zerodeck/domain';
+
 export interface SelectedFileMetadata {
   name: string;
   sizeBytes: number;
   declaredType: string;
-  supportStatus: 'not_evaluated';
+  supportStatus: FileSupportStatus;
 }
 
 export interface WebFileHandle {
@@ -32,7 +34,8 @@ export function summarizeSelectedFile(
     name: file.name,
     sizeBytes: file.size,
     declaredType: file.type || 'Not reported by the browser',
-    supportStatus: 'not_evaluated',
+    supportStatus: evaluateFileSupport({ name: file.name, size: file.size, type: file.type })
+      .supportStatus,
   };
 }
 

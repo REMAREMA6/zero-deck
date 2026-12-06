@@ -1,3 +1,5 @@
+import { evaluateFileSupport, type FileSupportStatus } from '@zerodeck/domain';
+
 export interface AndroidPickedFileHandle {
   readonly name: string;
   readonly size: number;
@@ -17,7 +19,7 @@ export interface SelectedAndroidFile {
   name: string;
   sizeBytes: number;
   declaredType: string;
-  supportStatus: 'not_evaluated';
+  supportStatus: FileSupportStatus;
   readBytes(): Promise<Uint8Array>;
 }
 
@@ -52,7 +54,11 @@ export function createAndroidFileSelectionAdapter(picker: AndroidFilePickerPort)
         name: handle.name,
         sizeBytes: selectedSize,
         declaredType: handle.type || 'Not reported by Android',
-        supportStatus: 'not_evaluated',
+        supportStatus: evaluateFileSupport({
+          name: handle.name,
+          size: handle.size,
+          type: handle.type,
+        }).supportStatus,
         async readBytes() {
           try {
             if (!handle.exists) throw new AndroidFileAccessError('unavailable');

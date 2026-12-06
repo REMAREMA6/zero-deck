@@ -23,7 +23,7 @@ describe('Web file selection and access', () => {
       name: 'sample.pdf',
       sizeBytes: 3,
       declaredType: 'application/pdf',
-      supportStatus: 'not_evaluated',
+      supportStatus: 'supported',
     });
     expect(file.arrayBuffer).not.toHaveBeenCalled();
     await expect(selected.readBytes()).resolves.toEqual(bytes);

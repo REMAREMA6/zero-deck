@@ -127,6 +127,9 @@ importers:
       '@zerodeck/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@zerodeck/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@zerodeck/ui-screens':
         specifier: workspace:*
         version: link:../../packages/ui-screens
@@ -210,6 +213,9 @@ importers:
       '@zerodeck/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@zerodeck/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@zerodeck/ui-screens':
         specifier: workspace:*
         version: link:../../packages/ui-screens

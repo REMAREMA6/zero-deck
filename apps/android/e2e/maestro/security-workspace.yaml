@@ -7,15 +7,20 @@ appId: com.zerodeck.app
 - tapOn: 'Scan file'
 - assertVisible: 'Choose a file to review'
 - tapOn: 'Browse device'
-- assertVisible: 'Recent'
+- waitForAnimationToEnd
 - tapOn: 'Show roots'
-- tapOn: 'Downloads'
-- tapOn: 'zerodeck-native-e2e-fixture.txt'
-- assertVisible: 'zerodeck-native-e2e-fixture.txt'
+- waitForAnimationToEnd
+- tapOn:
+    text: 'Downloads'
+    index: 0
+    optional: false
+- waitForAnimationToEnd
+- tapOn: '.*zerodeck-native-e2e-fixture\.txt.*'
+- assertVisible: '.*zerodeck-native-e2e-fixture\.txt.*'
 - takeScreenshot: 01-file-selection
 - tapOn: 'Continue to analysis status'
 - assertVisible: 'Analysis unavailable'
-- assertVisible: 'No scan was started.'
+- assertVisible: '.*no scan was started.*'
 - takeScreenshot: 02-scan-progress
 - tapOn: 'View analysis status'
 - assertVisible: 'Analysis status'

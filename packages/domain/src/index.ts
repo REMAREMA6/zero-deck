@@ -226,3 +226,5 @@ export async function runLocalFileAnalysis(
     return createAnalysisFailureResult();
   }
 }
+
+export * from './support-matrix.js';
