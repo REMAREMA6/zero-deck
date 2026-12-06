@@ -2,7 +2,7 @@ appId: com.zerodeck.app
 ---
 - launchApp:
     clearState: true
-- assertVisible: ".*See clearly.*Stay in control.*"
+- assertVisible: '.*See clearly.*Stay in control.*'
 - takeScreenshot: 00-product-home
 - tapOn: 'Sign in'
 - assertVisible: 'Welcome back.'
