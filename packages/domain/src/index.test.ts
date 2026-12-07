@@ -211,7 +211,7 @@ describe('local analysis engine boundary', () => {
     const result = await pending;
 
     expect(engine.analyze).toHaveBeenCalledWith({
-      bytes: new Uint8Array([1]),
+      bytes: new Uint8Array([0]),
       signal: controller.signal,
     });
     expect(result).toMatchObject({
