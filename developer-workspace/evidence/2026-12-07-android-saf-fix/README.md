@@ -60,6 +60,19 @@ dependency ordering and docs wording were normalized for the commit; the depende
 and `expo-document-picker` version are unchanged. `source-sha256.txt` records the final
 committed source.
 
+## CI status (post-push)
+
+- **ZeroDeck Core CI:** run `47821532208`, success.
+- **Refresh UI Dependency Lockfile:** run `47821532068`, success.
+- **ZeroDeck Android Emulator E2E:** run `47821531993`, **cancelled**. The job hit
+  its 60-minute limit after step 14 (`Boot Android emulator and exercise native
+  app/screens`) failed; the unconditional diagnostics step then hung. No logs or
+  artifacts were produced. The workflow has no successful run in its listed
+  history (2026-12-01 to 2026-12-07), so it has never been a green gate; the failure cause is
+  unobservable without logs/artifacts, and it is not used as verification for this fix. The workflow was not changed.
+
+See `build/ci-runs.txt` for run IDs and history.
+
 ## Attribution and limits
 
 - The harness is a **test-only**, env-gated code path

@@ -40,11 +40,27 @@
     "react_native": "0.88.0"
   },
   "tests": {
-    "domain": { "passed": 62, "support_matrix": 34, "log": "tests/domain-test.log" },
-    "android": { "passed": 25, "log": "tests/android-test.log" },
-    "web": { "passed": 25, "log": "tests/web-test.log" },
-    "ui_screens": { "passed": 11, "log": "tests/ui-screens-test.log" },
-    "root_typecheck": { "result": "clean", "log": "tests/root-typecheck.log" }
+    "domain": {
+      "passed": 62,
+      "support_matrix": 34,
+      "log": "tests/domain-test.log"
+    },
+    "android": {
+      "passed": 25,
+      "log": "tests/android-test.log"
+    },
+    "web": {
+      "passed": 25,
+      "log": "tests/web-test.log"
+    },
+    "ui_screens": {
+      "passed": 11,
+      "log": "tests/ui-screens-test.log"
+    },
+    "root_typecheck": {
+      "result": "clean",
+      "log": "tests/root-typecheck.log"
+    }
   },
   "shipped_runtime": {
     "maestro_rc": 0,
@@ -70,9 +86,24 @@
     "direct_read_ok": true,
     "direct_read_length": 6487,
     "modes": {
-      "success": { "lifecycle": "completed", "outcome": "no_known_threat_found", "buffer_length": 6487, "zeroed": true },
-      "forced_failure": { "lifecycle": "failed", "outcome": "could_not_decide", "buffer_length": 6487, "zeroed": true },
-      "cancellation": { "lifecycle": "cancelled", "outcome": "could_not_decide", "buffer_length": 6487, "zeroed": true }
+      "success": {
+        "lifecycle": "completed",
+        "outcome": "no_known_threat_found",
+        "buffer_length": 6487,
+        "zeroed": true
+      },
+      "forced_failure": {
+        "lifecycle": "failed",
+        "outcome": "could_not_decide",
+        "buffer_length": 6487,
+        "zeroed": true
+      },
+      "cancellation": {
+        "lifecycle": "cancelled",
+        "outcome": "could_not_decide",
+        "buffer_length": 6487,
+        "zeroed": true
+      }
     },
     "engine_id": "zd47-test-engine",
     "app_data_diff_lines": 0,
@@ -91,6 +122,26 @@
     "Only Android runtime was re-run; Web runtime was not re-run, though domain and Web unit tests/typecheck pass.",
     "copyToCacheDirectory=false depends on expo-file-system reading the content URI; verified on this device/provider only.",
     "The shipped flow's UI hierarchy and screenshots are from the product APK; the harness APK is separately identified.",
-    "After the APK build, package.json dependency ordering and docs wording were normalized for the commit; the dependency set and expo-document-picker version are unchanged, and the App/support/file-selection code hashes are build-time."
-  ]
+    "After the APK build, package.json dependency ordering and docs wording were normalized for the commit; the dependency set and expo-document-picker version are unchanged, and the App/support/file-selection code hashes are build-time.",
+    "CI Android Emulator E2E is not green: run 47821531993 was cancelled after the 60-minute job limit; step 14 failed, the diagnostics step hung, and no logs or artifacts were produced. The workflow has no successful run in its listed history, so the failure cause is unobservable. Local emulator evidence remains the runtime verification."
+  ],
+  "ci": {
+    "evidence": "build/ci-runs.txt",
+    "core_ci": {
+      "run_id": 47821532208,
+      "conclusion": "success"
+    },
+    "refresh_ui_dependency_lockfile": {
+      "run_id": 47821532068,
+      "conclusion": "success"
+    },
+    "android_emulator_e2e": {
+      "run_id": 47821531993,
+      "conclusion": "cancelled",
+      "reason": "job exceeded its 60-minute limit after step 14 (Boot Android emulator and exercise native app/screens) failed; the unconditional diagnostics step hung",
+      "logs_available": false,
+      "artifacts_available": false
+    },
+    "android_emulator_e2e_history": "No successful run in the listed history (2026-12-01 to 2026-12-07); the workflow has never been a green gate. The cause of this run's step-14 failure is unobservable because the diagnostics step hung and produced no logs or artifacts; it is not used as verification."
+  }
 }

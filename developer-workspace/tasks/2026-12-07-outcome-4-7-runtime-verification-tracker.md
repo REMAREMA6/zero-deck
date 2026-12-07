@@ -100,7 +100,7 @@
 | R6.6 | Re-run lifecycle harness with real product `supportStatus` | Done | APK `6236ab3f…`; `productSupportStatus: supported`; direct read 6,487; success/failure/cancel all 6,487 zeroed true |
 | R6.7 | Restore product source; confirm no harness committed | Done | `App.tsx` restored to product `89bff24a…`; harness source not present |
 | R6.8 | Package fix report/evidence; update 4.6 runtime note | Done | [fix report](../reports/2026-12-07-android-saf-fix-report.md), [fix evidence](../evidence/2026-12-07-android-saf-fix/README.md) |
-| R6.9 | Push fix source, tests, docs and evidence | Done | pushed in `43798d8` |
+| R6.9 | Push fix source, tests, docs and evidence | Done | pushed in `43798d8`; Core CI and lockfile refresh passed; Android Emulator E2E has no successful run in its history and was cancelled after its 60-minute limit; its failure cause is unobservable |
 
 ## Findings log
 

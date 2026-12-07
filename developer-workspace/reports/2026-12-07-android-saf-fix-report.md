@@ -167,6 +167,20 @@ The harness used the real `selected.supportStatus` (no `supported` wrapper):
 - Proxy: one system Google-services `CONNECT` (`android.googleapis.com:443`); the app
   UID is absent from the netstats app map.
 
+## CI status (post-push)
+
+- **Core CI:** run `47821532208`, success (formatting, typecheck, unit tests,
+  PostgreSQL integration tests, build).
+- **Refresh UI Dependency Lockfile:** run `47821532068`, success.
+- **Android Emulator E2E:** run `47821531993`, **cancelled**. The job hit its
+  60-minute limit after step 14 (`Boot Android emulator and exercise native
+  app/screens`) failed; the diagnostics step then hung. No logs or artifacts were
+  produced. The workflow has no successful run in its listed history (2026-12-01
+  to 2026-12-07), so it has never been a green gate; the failure cause is
+  unobservable without logs/artifacts, and it is not evidence for this fix.
+  The workflow was not changed. Local emulator evidence above is the runtime
+  verification.
+
 ## Limits
 
 - **No production engine.** The successful harness outcome is from the labelled
