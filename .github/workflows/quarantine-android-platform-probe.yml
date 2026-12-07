@@ -145,16 +145,15 @@ jobs:
             echo 'Installing isolated debug package'
             timeout 60s adb install /tmp/zerodeck-debug.apk
             echo 'Creating app-private probe file'
-            timeout 30s adb shell run-as com.zerodeck.app mkdir -p files/quarantine-feasibility
-            timeout 30s adb shell run-as com.zerodeck.app sh -c "printf 'quarantine-lifecycle-probe' > files/quarantine-feasibility/lifecycle.txt"
-            timeout 30s adb shell run-as com.zerodeck.app cat files/quarantine-feasibility/lifecycle.txt | grep -Fx 'quarantine-lifecycle-probe'
+            timeout 30s adb shell run-as com.zerodeck.app sh -c "mkdir -p /data/user/0/com.zerodeck.app/files/quarantine-feasibility && printf 'quarantine-lifecycle-probe' > /data/user/0/com.zerodeck.app/files/quarantine-feasibility/lifecycle.txt"
+            timeout 30s adb shell run-as com.zerodeck.app cat /data/user/0/com.zerodeck.app/files/quarantine-feasibility/lifecycle.txt | grep -Fx 'quarantine-lifecycle-probe'
             echo 'Force-stopping app process'
             timeout 30s adb shell am force-stop com.zerodeck.app
-            timeout 30s adb shell run-as com.zerodeck.app cat files/quarantine-feasibility/lifecycle.txt | grep -Fx 'quarantine-lifecycle-probe'
+            timeout 30s adb shell run-as com.zerodeck.app cat /data/user/0/com.zerodeck.app/files/quarantine-feasibility/lifecycle.txt | grep -Fx 'quarantine-lifecycle-probe'
             echo 'force-stop/process-death persistence: PASS' | tee apps/android/e2e/quarantine-platform-artifacts/lifecycle-results.txt
             echo 'Clearing app storage'
             timeout 30s adb shell pm clear com.zerodeck.app
-            if timeout 30s adb shell run-as com.zerodeck.app test -f files/quarantine-feasibility/lifecycle.txt; then
+            if timeout 30s adb shell run-as com.zerodeck.app test -f /data/user/0/com.zerodeck.app/files/quarantine-feasibility/lifecycle.txt; then
               echo 'Clear storage unexpectedly retained app-private probe file' >&2
               exit 1
             fi
