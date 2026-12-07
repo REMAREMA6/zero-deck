@@ -2,6 +2,7 @@
 
 **Started:** 2026-12-07  
 **Completed:** 2026-12-07  
+**Post-verification fix re-run:** 2026-12-07  
 **Plan:** `developer-workspace/plans/2026-12-07-outcome-4-7-runtime-verification-plan.md`  
 **Source under test:** codespace `30e629487afdb0715899c956043e066548995918` + domain files synced to main `d844a371aa5bfd4f0eaa659b5c2338b2186b942d`  
 **Status legend:** Not started · In progress · Done · Blocked · Failed
@@ -81,8 +82,24 @@
 |---|---|---|---|
 | R5.1 | Sanitized evidence package + index | Done | `developer-workspace/evidence/2026-12-07-4-7-runtime/README.md`, `checks.json` |
 | R5.2 | Honest report (passed / failed / unverified) | Done | `developer-workspace/reports/2026-12-07-outcome-4-7-runtime-verification-report.md` |
-| R5.3 | 4.7 status decision with production-engine blocker | Done | tracker 4.7 row set to Partial; production engine and Android SAF defect retained |
+| R5.3 | 4.7 status decision with production-engine blocker | Done | initial tracker 4.7 row set to Partial; production engine retained; the Android SAF defect was later fixed in Phase 6 |
 | R5.4 | Push tracker, report, evidence index to `main` | Done | evidence/report commit `e747cd6e0e82511ba1f93e16868b9815cf281df9`; this tracker bookkeeping follows |
+
+## Phase 6 — Post-verification Android SAF filename/support fix (2026-12-07)
+
+**Trigger:** Owner approved fixing D1/D2 after the runtime report and re-running Android.
+
+| ID | Task | Status | Evidence / note |
+|---|---|---|---|
+| R6.1 | Replace URI-derived filename with provider display name and MIME metadata | Done | `expo-document-picker@58.0.5` `getDocumentAsync({copyToCacheDirectory: false})`; mapper in `apps/android/src/file-selection.ts` |
+| R6.2 | Add extensionless MIME fallback; keep unknown extensions fail-closed | Done | `packages/domain/src/support-matrix.ts`; explicit `.exe` + PDF MIME stays `not_evaluated` |
+| R6.3 | Add/rerun automated tests | Done | domain 62 (support matrix 34), Android 25, Web 25, UI 11; root typecheck clean; logs in fix evidence `tests/` |
+| R6.4 | Rebuild shipped APK and re-run shipped flow | Done | APK `6e2965cb…`; Maestro rc 0; app shows `Selected: zd-4.7-runtime-2026-12-07.pdf`, 6,487 bytes/application/pdf |
+| R6.5 | Capture UI, storage, network and diagnostics evidence | Done | UI hierarchy + screenshot; app-data diff 0; 0 app filename/content hits; no app-originated proxy; app UID absent from netstats |
+| R6.6 | Re-run lifecycle harness with real product `supportStatus` | Done | APK `6236ab3f…`; `productSupportStatus: supported`; direct read 6,487; success/failure/cancel all 6,487 zeroed true |
+| R6.7 | Restore product source; confirm no harness committed | Done | `App.tsx` restored to product `89bff24a…`; harness source not present |
+| R6.8 | Package fix report/evidence; update 4.6 runtime note | Done | [fix report](../reports/2026-12-07-android-saf-fix-report.md), [fix evidence](../evidence/2026-12-07-android-saf-fix/README.md) |
+| R6.9 | Push fix source, tests, docs and evidence | Not started | final step |
 
 ## Findings log
 
@@ -93,8 +110,8 @@
 | F3 | Codespace was behind main at start | blob comparison | Resolved: all four domain files now equal main |
 | F4 | No storage/fetch/analytics in the local path | code + tests | Observed: zero writes/requests on Web; zero proxy requests on Android |
 | F5 | AVD/Playwright/disk setup gaps | codespace probe | Resolved: emulator booted; Chromium installed; disk freed |
-| F6 | Android displays SAF document ID `msf:1000000018`, not the filename | shipped run + `ui-selection.xml` | User cannot confirm the selected file; extension lost; **open defect D1** |
-| F7 | Valid PDF classified `not_evaluated` (extension-only matrix + SAF id) | harness + `support-matrix.ts` | If an engine were wired, the orchestrator would refuse the file; affects 4.6 integration; **open defect D2** |
+| F6 | Android displays SAF document ID `msf:1000000018`, not the filename | shipped run + `ui-selection.xml` | **Fixed 2026-12-07 (Phase 6):** app displays the provider display name; UI hierarchy proves `Selected: zd-4.7-runtime-2026-12-07.pdf` |
+| F7 | Valid PDF classified `not_evaluated` (extension-only matrix + SAF id) | harness + `support-matrix.ts` | **Fixed 2026-12-07 (Phase 6):** MIME fallback for extensionless names; harness reports real `productSupportStatus: supported` |
 | F8 | Harness produced 4 MediaProvider SAF path logs (UID 10095) | harness logcat | Platform logs, not app diagnostics; consistent with 4 reads |
 | F9 | One Maestro hierarchy line captured synthetic PDF footer text | harness full logcat | Test-driver artifact, not app; excluded from evidence; app logs had 0 content hits |
 
@@ -104,13 +121,17 @@
 |---|---|---|---|
 | B1 | Production analysis engine not selected/wired | Open | Retained per handoff; prevents full Done |
 | B2 | Android SAF picker automation previously flaky | Closed | Recent + `item_root` flow passed; Maestro rc 0 |
-| B3 | Android filename/support defect (D1/D2) | Open | Not fixed during verification; owner decision required |
+| B3 | Android filename/support defect (D1/D2) | Closed | Fixed and re-verified on 2026-12-07 in Phase 6; see fix report/evidence |
 | B4 | Shipped UI never invokes the orchestrator | Known | Runtime buffer evidence is harness-only |
 
 ## Final disposition
 
 **Partial.** Runtime evidence was collected for the shipped flow and for the test-engine buffer
 lifecycle on Web and Android. No scan-content persistence, transmission or content-bearing
-diagnostics were observed in the shipped flow. The absence of a production engine and the Android
-SAF filename/support defect keep the outcome Partial. 4.6 was not changed; its runtime integration
-finding is recorded in the report and `checks.json` for owner review.
+diagnostics were observed in the shipped flow. The Android SAF filename/support defect was fixed
+and re-verified on 2026-12-07: the app displays the real filename, the real product support status
+is `supported`, and the lifecycle harness no longer needs a test-only wrapper. The absence of a
+production engine and the unwired shipped UI keep the outcome Partial. 4.6 remains Done; its
+runtime integration note is resolved in the implementation tracker. See the
+[fix report](../reports/2026-12-07-android-saf-fix-report.md) and
+[fix evidence](../evidence/2026-12-07-android-saf-fix/README.md).

@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
+import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { createAndroidFileSelectionAdapter, type SelectedAndroidFile } from './src/file-selection';
+import {
+  createAndroidFileSelectionAdapter,
+  toAndroidPickedFileHandle,
+  type SelectedAndroidFile,
+} from './src/file-selection';
 import {
   ActivityIndicator,
   Pressable,
@@ -27,7 +32,22 @@ import {
 
 const sessionStorage = createSessionStorage(SecureStore);
 const fileSelection = createAndroidFileSelectionAdapter({
-  pickFileAsync: () => File.pickFileAsync(),
+  pickFileAsync: async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: '*/*',
+      copyToCacheDirectory: false,
+      multiple: false,
+    });
+    if (result.canceled) return { canceled: true, result: null };
+
+    const asset = result.assets[0];
+    if (!asset) throw new Error('The document picker returned no file.');
+
+    return {
+      canceled: false,
+      result: toAndroidPickedFileHandle(asset, new File(asset.uri)),
+    };
+  },
 });
 
 const capabilities = [

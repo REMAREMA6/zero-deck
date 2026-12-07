@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   AndroidFileAccessError,
   createAndroidFileSelectionAdapter,
+  toAndroidPickedFileHandle,
   type AndroidPickedFileHandle,
 } from '../src/file-selection';
 
@@ -20,6 +21,41 @@ function createHandle(overrides: Partial<AndroidPickedFileHandle> = {}) {
 }
 
 describe('Android document access adapter', () => {
+  it('keeps the provider display name instead of deriving it from the URI', () => {
+    const handle = toAndroidPickedFileHandle(
+      {
+        name: 'zd-4.7-runtime-2026-12-07.pdf',
+        size: 6487,
+        mimeType: 'application/pdf',
+        uri: 'content://com.android.providers.media.documents/document/msf%3A1000000018',
+      },
+      {
+        size: 6487,
+        exists: true,
+        arrayBuffer: vi.fn(async () => new Uint8Array(6487).buffer),
+      },
+    );
+
+    expect(handle.name).toBe('zd-4.7-runtime-2026-12-07.pdf');
+    expect(handle.uri).toContain('msf%3A1000000018');
+    expect(handle.size).toBe(6487);
+    expect(handle.type).toBe('application/pdf');
+  });
+
+  it('falls back to the readable file size and an empty MIME type when not reported', () => {
+    const handle = toAndroidPickedFileHandle(
+      { name: 'provider-document', uri: 'content://provider/document/1' },
+      {
+        size: 42,
+        exists: true,
+        arrayBuffer: vi.fn(async () => new Uint8Array(42).buffer),
+      },
+    );
+
+    expect(handle.size).toBe(42);
+    expect(handle.type).toBe('');
+  });
+
   it('treats picker cancellation as no selection', async () => {
     const picker = {
       pickFileAsync: vi.fn(async () => ({ canceled: true as const, result: null })),
@@ -43,6 +79,46 @@ describe('Android document access adapter', () => {
     expect(handle.arrayBuffer).not.toHaveBeenCalled();
     await expect(selected!.readBytes()).resolves.toEqual(new Uint8Array([1, 2, 3]));
     expect(handle.arrayBuffer).toHaveBeenCalledOnce();
+  });
+
+  it('classifies a real PDF display name as supported', async () => {
+    const bytes = new Uint8Array(6487);
+    const handle = createHandle({
+      name: 'zd-4.7-runtime-2026-12-07.pdf',
+      size: bytes.byteLength,
+      type: 'application/pdf',
+      arrayBuffer: vi.fn(async () => bytes.buffer),
+    });
+    const adapter = createAndroidFileSelectionAdapter({
+      pickFileAsync: vi.fn(async () => ({ canceled: false as const, result: handle })),
+    });
+    const selected = await adapter.select();
+
+    expect(selected).toMatchObject({
+      name: 'zd-4.7-runtime-2026-12-07.pdf',
+      sizeBytes: 6487,
+      declaredType: 'application/pdf',
+      supportStatus: 'supported',
+    });
+  });
+
+  it('uses a reported MIME type when the provider name has no extension', async () => {
+    const bytes = new Uint8Array(6487);
+    const handle = createHandle({
+      name: 'msf:1000000018',
+      size: bytes.byteLength,
+      type: 'application/pdf',
+      arrayBuffer: vi.fn(async () => bytes.buffer),
+    });
+    const adapter = createAndroidFileSelectionAdapter({
+      pickFileAsync: vi.fn(async () => ({ canceled: false as const, result: handle })),
+    });
+    const selected = await adapter.select();
+
+    expect(selected).toMatchObject({
+      name: 'msf:1000000018',
+      supportStatus: 'supported',
+    });
   });
 
   it('reads selected bytes locally without initiating a network request', async () => {

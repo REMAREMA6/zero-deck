@@ -15,6 +15,40 @@ export interface AndroidFilePickerPort {
   >;
 }
 
+/** The provider-reported metadata returned by expo-document-picker. */
+export interface AndroidPickedDocumentAsset {
+  readonly name: string;
+  readonly size?: number;
+  readonly mimeType?: string;
+  readonly uri: string;
+}
+
+/** The readable part of an expo-file-system File, kept injectable for tests. */
+export interface AndroidReadableFile {
+  readonly size: number | null;
+  readonly exists: boolean;
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+
+/**
+ * Build the adapter handle from the provider display name and MIME metadata.
+ * The URI is not used to derive the name: Android MediaStore URIs end in a
+ * document id such as `msf:1000000018`, not the user-visible filename.
+ */
+export function toAndroidPickedFileHandle(
+  asset: AndroidPickedDocumentAsset,
+  file: AndroidReadableFile,
+): AndroidPickedFileHandle {
+  return {
+    name: asset.name,
+    size: asset.size ?? file.size ?? 0,
+    type: asset.mimeType ?? '',
+    uri: asset.uri,
+    exists: file.exists,
+    arrayBuffer: () => file.arrayBuffer(),
+  };
+}
+
 export interface SelectedAndroidFile {
   name: string;
   sizeBytes: number;

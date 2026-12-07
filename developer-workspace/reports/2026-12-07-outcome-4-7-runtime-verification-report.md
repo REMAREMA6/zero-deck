@@ -2,10 +2,23 @@
 
 **Date:** 2026-12-07  
 **Repository:** `REMAREMA6/zero-deck`  
-**Runtime status:** **Partial** — shipped flow and test-engine plumbing observed; no production engine; Android SAF filename/support defect open  
+**Runtime status:** **Partial** — shipped flow and test-engine plumbing observed; no production engine; D1/D2 fixed and re-verified after this report (see fix addendum)  
 **Evidence index:** [`developer-workspace/evidence/2026-12-07-4-7-runtime/`](../evidence/2026-12-07-4-7-runtime/README.md)  
 **Machine-readable results:** [`checks.json`](../evidence/2026-12-07-4-7-runtime/checks.json)  
-**Handoff:** [2026-12-07-outcome-4-7-runtime-verification-handoff.md](2026-12-07-outcome-4-7-runtime-verification-handoff.md)
+**Handoff:** [2026-12-07-outcome-4-7-runtime-verification-handoff.md](2026-12-07-outcome-4-7-runtime-verification-handoff.md)  
+**Fix report:** [2026-12-07-android-saf-fix-report.md](2026-12-07-android-saf-fix-report.md)
+
+> **Fix addendum (2026-12-07):** After this report, the owner approved fixing the
+> Android filename/support defect. D1 is fixed (the app displays the provider
+> display name) and D2's classification failure is fixed (the real PDF is
+> `supported`; extensionless names can use a known MIME fallback). The Android
+> shipped flow and the test-only lifecycle harness were re-run; see the
+> [fix report](2026-12-07-android-saf-fix-report.md) and
+> [fix evidence](../evidence/2026-12-07-android-saf-fix/README.md). The body below
+> records the state at the time of the original capture; its statements that the
+> SAF defect is open and that the harness required a `supported` wrapper are
+> superseded. Outcome 4.7 remains **Partial** because no production engine is wired.
+
 
 ## Verdict
 

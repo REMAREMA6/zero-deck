@@ -61,3 +61,14 @@ matrix checks the extension only; the lifecycle harness therefore used a test-on
 the implementation evidence or limits above; Outcome 4.7 remains **Partial**. See the
 [runtime verification report](2026-12-07-outcome-4-7-runtime-verification-report.md) and
 [evidence index](../evidence/2026-12-07-4-7-runtime/README.md).
+
+## Android SAF fix addendum — 2026-12-07
+
+The Android filename/support defect from the runtime pass was fixed after this report. The Android
+picker now uses `expo-document-picker` for the provider display name and MIME metadata, and the
+support matrix accepts a known MIME type when an extensionless provider name would otherwise be
+refused. The real PDF is now classified `supported`; the test-only lifecycle harness used the real
+product `supportStatus` (no wrapper) and again left the 6,487-byte buffer zeroed after success,
+forced failure and cancellation. No production engine is wired, so Outcome 4.7 remains **Partial**.
+See the [fix report](2026-12-07-android-saf-fix-report.md) and
+[fix evidence](../evidence/2026-12-07-android-saf-fix/README.md).

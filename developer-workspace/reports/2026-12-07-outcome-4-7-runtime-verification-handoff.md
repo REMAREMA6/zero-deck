@@ -73,8 +73,10 @@ Runtime verification was performed after this handoff. The shipped Web and Andro
 observed with the real test PDF, and the test-engine buffer lifecycle was observed on both
 platforms. The shipped flow showed no unintended scan-content persistence, transmission or
 content-bearing app diagnostics. Outcome 4.7 remains **Partial** because no production engine is
-wired and the Android SAF picker/extension-only support path has an open defect (the real PDF is
-classified `not_evaluated`, and the app displays the SAF document ID instead of the filename).
-The production-engine completion gate item therefore remains open. See the
-[runtime verification report](2026-12-07-outcome-4-7-runtime-verification-report.md) and
-[evidence index](../evidence/2026-12-07-4-7-runtime/README.md).
+wired. The Android SAF filename/support defect recorded in the first runtime pass was fixed and
+re-verified later on 2026-12-07: the app displays the real PDF filename, the product support
+classification is `supported`, and the lifecycle harness no longer needs a test-only wrapper. The
+production-engine completion gate item therefore remains the open part. See the
+[runtime verification report](2026-12-07-outcome-4-7-runtime-verification-report.md),
+[fix report](2026-12-07-android-saf-fix-report.md) and
+[fix evidence](../evidence/2026-12-07-android-saf-fix/README.md).
