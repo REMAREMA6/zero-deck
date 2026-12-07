@@ -478,9 +478,15 @@ describe('local analysis engine boundary', () => {
     };
 
     try {
-      const result = await runLocalFileAnalysis(engine, new Uint8Array([1, 2, 3]), clock, undefined, {
-        onLifecycleChange: (state) => lifecycle.push(state),
-      });
+      const result = await runLocalFileAnalysis(
+        engine,
+        new Uint8Array([1, 2, 3]),
+        clock,
+        undefined,
+        {
+          onLifecycleChange: (state) => lifecycle.push(state),
+        },
+      );
 
       expect(result).toEqual(createAnalysisFailureResult());
       expect(JSON.stringify(result)).not.toContain(sensitiveDetails);
