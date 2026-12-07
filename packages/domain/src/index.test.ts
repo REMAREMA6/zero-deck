@@ -49,7 +49,7 @@ describe('local analysis engine boundary', () => {
 
     const result = await runLocalFileAnalysis(engine, bytes, clock);
 
-    expect(engine.analyze).toHaveBeenCalledWith({ bytes });
+    expect(engine.analyze).toHaveBeenCalledWith({ bytes: new Uint8Array([0, 0, 0]) });
     expect(result).toMatchObject({
       outcome,
       lifecycle: 'completed',
@@ -158,7 +158,8 @@ describe('local analysis engine boundary', () => {
     );
 
     expect(readBytes).toHaveBeenCalledOnce();
-    expect(engine.analyze).toHaveBeenCalledWith({ bytes });
+    expect(engine.analyze).toHaveBeenCalledWith({ bytes: new Uint8Array([0, 0, 0]) });
+    expect(bytes).toEqual(new Uint8Array([4, 5, 6]));
     expect(result.outcome).toBe('suspicious');
   });
 
@@ -370,7 +371,7 @@ describe('local analysis engine boundary', () => {
 
     await runLocalFileAnalysis(engine, new Uint8Array([1]), clock, undefined, { onProgress });
 
-    expect(engine.analyze).toHaveBeenCalledWith({ bytes: new Uint8Array([1]) });
+    expect(engine.analyze).toHaveBeenCalledWith({ bytes: new Uint8Array([0]) });
     expect(onProgress).not.toHaveBeenCalled();
   });
 
@@ -400,16 +401,72 @@ describe('local analysis engine boundary', () => {
     );
   });
 
-  it('maps engine exceptions to a failed inconclusive result without exposing error details', async () => {
+  it('clears the private working copy after analysis without mutating caller bytes', async () => {
+    const callerBytes = new Uint8Array([11, 22, 33]);
+    let engineBytes: Uint8Array | undefined;
     const engine = {
-      analyze: vi.fn(async () => {
+      analyze: vi.fn(async ({ bytes }: { bytes: Uint8Array }) => {
+        engineBytes = bytes;
+        expect(bytes).toEqual(new Uint8Array([11, 22, 33]));
+        return {
+          outcome: 'suspicious',
+          explanation: 'The local engine returned suspicious evidence.',
+        };
+      }),
+    };
+
+    const result = await runLocalFileAnalysis(engine, callerBytes, clock);
+
+    expect(result.outcome).toBe('suspicious');
+    expect(callerBytes).toEqual(new Uint8Array([11, 22, 33]));
+    expect(engineBytes).toEqual(new Uint8Array([0, 0, 0]));
+  });
+
+  it('clears the private working copy when analysis fails', async () => {
+    const callerBytes = new Uint8Array([44, 55, 66]);
+    let engineBytes: Uint8Array | undefined;
+    const engine = {
+      analyze: vi.fn(async ({ bytes }: { bytes: Uint8Array }) => {
+        engineBytes = bytes;
         throw new Error('private parser detail');
       }),
     };
 
-    const result = await runLocalFileAnalysis(engine, new Uint8Array([1]), clock);
+    const result = await runLocalFileAnalysis(engine, callerBytes, clock);
 
     expect(result).toEqual(createAnalysisFailureResult());
     expect(result.explanation).not.toContain('private parser detail');
+    expect(callerBytes).toEqual(new Uint8Array([44, 55, 66]));
+    expect(engineBytes).toEqual(new Uint8Array([0, 0, 0]));
+  });
+
+  it('does not send sensitive error details to ordinary console diagnostics', async () => {
+    const sensitiveDetails = 'private-file-content api_token=secret /home/user/private.docx';
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const lifecycle: string[] = [];
+    const engine = {
+      analyze: vi.fn(async () => {
+        throw new Error(sensitiveDetails);
+      }),
+    };
+
+    try {
+      const result = await runLocalFileAnalysis(engine, new Uint8Array([1, 2, 3]), clock, undefined, {
+        onLifecycleChange: (state) => lifecycle.push(state),
+      });
+
+      expect(result).toEqual(createAnalysisFailureResult());
+      expect(JSON.stringify(result)).not.toContain(sensitiveDetails);
+      expect(lifecycle).toEqual(['queued', 'analyzing', 'failed']);
+      expect(log).not.toHaveBeenCalled();
+      expect(warn).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+      warn.mockRestore();
+      error.mockRestore();
+    }
   });
 });
