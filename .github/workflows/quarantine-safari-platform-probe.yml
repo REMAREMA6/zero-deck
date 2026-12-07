@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Enable Safari WebDriver
         run: |
-          safaridriver --enable
+          sudo safaridriver --enable
           safaridriver --version
       - name: Start isolated probe page and Safari WebDriver
         run: |
