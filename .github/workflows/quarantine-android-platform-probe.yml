@@ -69,9 +69,9 @@ jobs:
         run: |
           cd apps/android/android
           apk_kind='zerodeck-debug-apk'
-          if ! ./gradlew :app:assembleDebug --no-daemon --stacktrace; then
+          if ! timeout 120s ./gradlew :app:assembleDebug --no-daemon --stacktrace; then
             echo 'Initial Gradle build failed; retrying once with refreshed dependency metadata.'
-            if ./gradlew :app:assembleDebug --refresh-dependencies --no-daemon --stacktrace; then
+            if timeout 120s ./gradlew :app:assembleDebug --refresh-dependencies --no-daemon --stacktrace; then
               echo 'Gradle build succeeded after refreshing dependency metadata.'
             else
               echo 'Gradle cannot resolve the Foojay settings plugin although the marker POM is reachable by curl.'
@@ -80,7 +80,7 @@ jobs:
               test -n "$rn_settings"
               grep -n 'foojay-resolver-convention' "$rn_settings"
               sed -i '/org.gradle.toolchains.foojay-resolver-convention/d' "$rn_settings"
-              if ! ./gradlew :app:assembleDebug --no-daemon --stacktrace; then
+              if ! timeout 180s ./gradlew :app:assembleDebug --no-daemon --stacktrace; then
                 echo 'ZeroDeck APK build still unavailable. Building a minimal debuggable test package to measure Android app-sandbox lifecycle only.'
                 apk_kind='minimal-sandbox-probe-not-zerodeck-apk'
                 probe_dir="$(mktemp -d)"
