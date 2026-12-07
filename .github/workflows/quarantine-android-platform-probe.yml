@@ -98,6 +98,32 @@ jobs:
           echo 'Not captured: ZeroDeck Gradle build was not completed.' > ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt
           printf 'ZeroDeck effective min/target/compile SDK: NOT ESTABLISHED\n' > ../e2e/quarantine-platform-artifacts/zerodeck-effective-sdk-levels.txt
           printf 'Minimal test APK only: minSdkVersion=24 targetSdkVersion=36; this is not ZeroDeck app metadata.\n' > ../e2e/quarantine-platform-artifacts/test-apk-sdk-levels.txt
+      - name: Enable KVM access for the hosted runner
+        run: |
+          set -euo pipefail
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm
+            test -r /dev/kvm
+            test -w /dev/kvm
+            ls -l /dev/kvm
+          else
+            echo '/dev/kvm is not present on this hosted runner.' >&2
+            exit 1
+          fi
+      - name: Capture Android emulator prerequisites
+        run: |
+          set +e
+          {
+            echo '=== KVM device ==='
+            ls -l /dev/kvm
+            echo '=== CPU virtualization flags ==='
+            grep -m1 -Eo 'vmx|svm' /proc/cpuinfo
+            echo '=== Android emulator ==='
+            command -v emulator
+            emulator -version
+            echo '=== ADB ==='
+            adb version
+          } 2>&1 | tee apps/android/e2e/quarantine-platform-artifacts/emulator-runner-preflight.log
       - name: Boot emulator and test app-private file lifecycle
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -106,7 +132,8 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          emulator-boot-timeout: 300
+          emulator-boot-timeout: 600
+          disable-linux-hw-accel: false
           cores: 2
           ram-size: 2048M
           heap-size: 512M
