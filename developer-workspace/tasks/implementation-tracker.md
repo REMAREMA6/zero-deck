@@ -22,13 +22,13 @@ These counts cover **all 53 numbered Architect outcomes (1.1–7.7 plus 1.6 and 
 
 | Status | Count |
 |---|---:|
-| Done | 19 |
-| Partial | 12 |
+| Done | 18 |
+| Partial | 13 |
 | Blocked | 4 |
 | Not started | 18 |
 | **Total Architect outcomes tracked** | **53** |
 
-**Important:** Seventeen outcomes currently meet the Done definition: 1.6, 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2, 4.3, 4.4, 2.7 and 4.6. Outcome 2.7 is Done (owner manual verification 2026-12-04; automated SAF-picker flow flaky = test-infra, not app). Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. All 53 are Architect-defined implementation outcomes; none are excluded from Developer tracking.
+**Important:** Eighteen outcomes currently meet the Done definition: 1.6, 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2, 4.3, 4.4, 2.7 and 4.6. Outcome 2.7 is Done (owner manual verification 2026-12-04; automated SAF-picker flow flaky = test-infra, not app). Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. All 53 are Architect-defined implementation outcomes; none are excluded from Developer tracking.
 
 ## Section 1 — Architecture baseline and requirement authority
 
