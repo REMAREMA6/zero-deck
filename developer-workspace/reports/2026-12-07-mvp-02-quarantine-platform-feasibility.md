@@ -194,6 +194,30 @@ The following are still needed to close 5.1:
 - Inspect generated Android manifest and backup-rule XML to confirm actual SecureStore exclusions and determine which future quarantine paths would be included by default.
 - Verify that unsupported capability states remain disabled in the shipped Web and Android UI. No quarantine implementation or real platform lifecycle test was performed in this task.
 
+## 7A. Owner-confirmed runtime test matrix (2026-12-07)
+
+The Owner approved the following target matrix for the outstanding Task 5.1 runtime experiments:
+
+| Platform | Approved target |
+|---|---|
+| Desktop Web | Latest stable Google Chrome |
+| Desktop Web | Latest stable Microsoft Edge |
+| Desktop Web | Latest stable Mozilla Firefox |
+| Desktop Web | Latest stable Apple Safari, where macOS runtime access is available |
+| Android | Android 10 (API 29) |
+| Android | Android 12 (API 31) |
+| Android | Android 14 (API 34) |
+| Android | Latest stable Android version available when the experiment runs |
+
+Implementation/test caveats established from official documentation and repository inspection:
+
+- The repository uses Expo SDK ~58.0.6, and `apps/android/app.json` does not explicitly declare `minSdkVersion` or `targetSdkVersion`. Expo's SDK 58 reference lists Android 7+ as its supported Android OS range, with compile SDK 37 and target SDK 36. The generated native Gradle configuration must be inspected before stating ZeroDeck's effective minimum; Android 10 remains the Owner-approved baseline in this matrix, not a claim that it is the app's actual minimum. Source: https://docs.expo.dev/versions/v58.0.0/
+- The Web suite already uses Playwright. Playwright can exercise Chromium, Firefox and WebKit, and can target branded Chrome and Edge channels. Its WebKit build is not Apple's branded Safari; actual Safari verification must be recorded separately on macOS. Source: https://playwright.dev/docs/browsers
+- A WebKit pass must not be reported as an Apple Safari pass. If actual Safari execution is unavailable, record Safari as not tested rather than inferred.
+- The approved matrix is a test scope, not a new public product-support promise. It does not change the app's declared minimum OS/browser support policy.
+
+The matrix approval closes the Owner-input dependency. It does not close Task 5.1: lifecycle/provider experiments, generated Android backup-rule inspection and unsupported-state verification are still outstanding.
+
 ## 8. Explicit exclusions
 
 - No encryption algorithm, cipher/mode, key hierarchy, key protection level, key rotation, recovery or key-loss decision.
