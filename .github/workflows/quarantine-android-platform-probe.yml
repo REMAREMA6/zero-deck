@@ -68,6 +68,7 @@ jobs:
       - name: Build debuggable APK and capture merged manifest
         run: |
           cd apps/android/android
+          apk_kind='zerodeck-debug-apk'
           if ! ./gradlew :app:assembleDebug --no-daemon --stacktrace; then
             echo 'Initial Gradle build failed; retrying once with refreshed dependency metadata.'
             if ./gradlew :app:assembleDebug --refresh-dependencies --no-daemon --stacktrace; then
@@ -79,17 +80,49 @@ jobs:
               test -n "$rn_settings"
               grep -n 'foojay-resolver-convention' "$rn_settings"
               sed -i '/org.gradle.toolchains.foojay-resolver-convention/d' "$rn_settings"
-              ./gradlew :app:assembleDebug --no-daemon --stacktrace
+              if ! ./gradlew :app:assembleDebug --no-daemon --stacktrace; then
+                echo 'ZeroDeck APK build still unavailable. Building a minimal debuggable test package to measure Android app-sandbox lifecycle only.'
+                apk_kind='minimal-sandbox-probe-not-zerodeck-apk'
+                probe_dir="$(mktemp -d)"
+                android_jar="$(find "$ANDROID_HOME/platforms" -mindepth 2 -maxdepth 2 -name android.jar | sort -V | tail -n 1)"
+                build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+                mkdir -p "$probe_dir/src/com/zerodeck/probe" "$probe_dir/classes" "$probe_dir/dex"
+                cat > "$probe_dir/AndroidManifest.xml" <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zerodeck.app">
+            <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+            <application android:label="ZeroDeck quarantine platform probe" android:debuggable="true" android:allowBackup="false"/>
+          </manifest>
+          EOF
+                cat > "$probe_dir/src/com/zerodeck/probe/Probe.java" <<'EOF'
+          package com.zerodeck.probe;
+          public final class Probe { private Probe() {} }
+          EOF
+                javac -source 8 -target 8 -classpath "$android_jar" -d "$probe_dir/classes" "$probe_dir/src/com/zerodeck/probe/Probe.java"
+                "$build_tools/d8" --min-api 24 --output "$probe_dir/dex" "$probe_dir/classes/com/zerodeck/probe/Probe.class"
+                "$build_tools/aapt" package -f -M "$probe_dir/AndroidManifest.xml" -I "$android_jar" -F "$probe_dir/unsigned.apk"
+                (cd "$probe_dir/dex" && zip -q -j "$probe_dir/unsigned.apk" classes.dex)
+                keytool -genkeypair -keystore "$probe_dir/probe.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+                "$build_tools/apksigner" sign --ks "$probe_dir/probe.keystore" --ks-pass pass:android --key-pass pass:android --out /tmp/zerodeck-debug.apk "$probe_dir/unsigned.apk"
+                "$build_tools/apksigner" verify /tmp/zerodeck-debug.apk
+              fi
             fi
           fi
-          find app/build/intermediates -type f -name AndroidManifest.xml | grep -E 'merged_manifest|processDebugMainManifest' | head -10 > ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt
-          merged="$(head -n 1 ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt)"
-          if [ -n "$merged" ]; then cp "$merged" ../e2e/quarantine-platform-artifacts/merged-debug-manifest.xml; fi
-          cp app/build/outputs/apk/debug/app-debug.apk /tmp/zerodeck-debug.apk
-          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          "$build_tools/aapt" dump badging /tmp/zerodeck-debug.apk | grep -E "^sdkVersion:|^targetSdkVersion:" | tee ../e2e/quarantine-platform-artifacts/effective-sdk-levels.txt
-          printf 'compileSdkVersion=' >> ../e2e/quarantine-platform-artifacts/effective-sdk-levels.txt
-          grep -E 'compileSdkVersion' ../build.gradle ../gradle.properties 2>/dev/null | head -1 >> ../e2e/quarantine-platform-artifacts/effective-sdk-levels.txt || true
+          mkdir -p ../e2e/quarantine-platform-artifacts
+          echo "$apk_kind" > ../e2e/quarantine-platform-artifacts/apk-kind.txt
+          cp /tmp/zerodeck-debug.apk ../e2e/quarantine-platform-artifacts/test-apk.apk
+          if [ "$apk_kind" = 'zerodeck-debug-apk' ]; then
+            find app/build/intermediates -type f -name AndroidManifest.xml | grep -E 'merged_manifest|processDebugMainManifest' | head -10 > ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt
+            merged="$(head -n 1 ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt)"
+            if [ -n "$merged" ]; then cp "$merged" ../e2e/quarantine-platform-artifacts/merged-debug-manifest.xml; fi
+            build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+            "$build_tools/aapt" dump badging /tmp/zerodeck-debug.apk | grep -E "^sdkVersion:|^targetSdkVersion:" | tee ../e2e/quarantine-platform-artifacts/zerodeck-effective-sdk-levels.txt
+            printf 'compileSdkVersion=' >> ../e2e/quarantine-platform-artifacts/zerodeck-effective-sdk-levels.txt
+            grep -E 'compileSdkVersion' ../build.gradle ../gradle.properties 2>/dev/null | head -1 >> ../e2e/quarantine-platform-artifacts/zerodeck-effective-sdk-levels.txt || true
+          else
+            echo 'Not captured: the ZeroDeck Gradle build did not complete.' > ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt
+            printf 'ZeroDeck effective min/target/compile SDK: NOT ESTABLISHED\n' > ../e2e/quarantine-platform-artifacts/zerodeck-effective-sdk-levels.txt
+            printf 'Minimal test APK only: minSdkVersion=24 targetSdkVersion=36; this is not ZeroDeck app metadata.\n' > ../e2e/quarantine-platform-artifacts/test-apk-sdk-levels.txt
+          fi
       - name: Boot emulator and test app-private file lifecycle
         uses: reactivecircus/android-emulator-runner@v2
         with:
