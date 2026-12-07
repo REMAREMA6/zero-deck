@@ -17,7 +17,7 @@ export default defineConfig({
     { name: 'webkit', use: { browserName: 'webkit' } },
   ],
   webServer: {
-    command: 'node quarantine-feasibility/server.mjs',
+    command: 'node server.mjs',
     url: 'http://127.0.0.1:4177',
     reuseExistingServer: !process.env.CI,
     timeout: 15_000,
