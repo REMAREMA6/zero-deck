@@ -60,10 +60,18 @@ jobs:
             cp "$file" "apps/android/e2e/quarantine-platform-artifacts/$(basename "$file")"
           done < apps/android/e2e/quarantine-platform-artifacts/backup-rule-files.txt
           cat apps/android/e2e/quarantine-platform-artifacts/backup-rule-files.txt
+      - name: Verify Gradle Plugin Portal can serve the React Native toolchain plugin
+        run: |
+          url='https://plugins.gradle.org/m2/org/gradle/toolchains/foojay-resolver-convention/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin/1.0.0/org.gradle.toolchains.foojay-resolver-convention.gradle.plugin-1.0.0.pom'
+          curl --fail --show-error --location --retry 3 --retry-all-errors --connect-timeout 20 --max-time 90 "$url" --output /tmp/foojay-plugin-marker.pom
+          grep -F '<artifactId>org.gradle.toolchains.foojay-resolver-convention.gradle.plugin</artifactId>' /tmp/foojay-plugin-marker.pom
       - name: Build debuggable APK and capture merged manifest
         run: |
           cd apps/android/android
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          if ! ./gradlew :app:assembleDebug --no-daemon --stacktrace; then
+            echo 'Initial Gradle build failed; retrying once with refreshed dependency metadata.'
+            ./gradlew :app:assembleDebug --refresh-dependencies --no-daemon --stacktrace
+          fi
           find app/build/intermediates -type f -name AndroidManifest.xml | grep -E 'merged_manifest|processDebugMainManifest' | head -10 > ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt
           merged="$(head -n 1 ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt)"
           if [ -n "$merged" ]; then cp "$merged" ../e2e/quarantine-platform-artifacts/merged-debug-manifest.xml; fi
