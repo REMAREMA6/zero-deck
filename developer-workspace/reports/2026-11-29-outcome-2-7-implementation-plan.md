@@ -56,13 +56,13 @@ The following recorded decisions and constraints were checked against the implem
 |---|---|---|
 | A5.2 | Screen-runtime dependency and platform bridge foundation | Frozen-lockfile install, Web and Android typecheck/build |
 | A5.3 | SCR-02 Dashboard on Web | Route/component tests and responsive Playwright evidence |
-| A5.4 | SCR-02 Dashboard on Android | Production APK launch on Android emulator; authenticated workspace and native screen flow exercised |
+| A5.4 | SCR-02 Dashboard on Android | Owner-installed E2E APK; authenticated SCR-02–SCR-09 journey manually exercised and accepted (2026-12-04); automated Maestro/SAF-picker limitation documented |
 | A5.5 | SCR-03 File Selection on both clients | Adapter/UI tests for selection, cancellation, revoked/unreadable access, no read/upload |
 | A5.6 | SCR-04 Progress and SCR-05 File Result on both clients | Real lifecycle/result mapping, cancellation and failure tests |
 | A5.7 | SCR-06 Website/Link Input | Consent/validation/gate tests; denied cases have zero provider calls |
 | A5.8 | SCR-07 Link Result | Canonical result and outage/inconclusive mapping tests |
 | A5.9 | SCR-08 Quarantine List and SCR-09 Details | Empty/unavailable states and no fake operations; platform-policy gates respected |
-| A5.10 | Cross-platform responsive/visual/interaction verification | Web phone/tablet/desktop artifacts plus Android emulator launch, navigation and SCR-02–SCR-09 UI test artifacts; full CI |
+| A5.10 | Cross-platform responsive/visual/interaction verification | Web phone/tablet/desktop artifacts and full CI passed; owner manually verified installed Android E2E APK through SCR-02–SCR-09; automated emulator/Maestro flow remains unverified/flaky |
 
 Detailed acceptance criteria, dependencies and verification steps are in `developer-workspace/tasks/todo.md` under A5.2–A5.10.
 
