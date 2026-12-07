@@ -302,6 +302,31 @@ describe('local analysis engine boundary', () => {
     expect(second.outcome).toBe('suspicious');
   });
 
+  it('does not persist scan input or results to browser storage', async () => {
+    const setItem = vi.fn();
+    const storage = { setItem };
+    const openDatabase = vi.fn();
+    vi.stubGlobal('localStorage', storage);
+    vi.stubGlobal('sessionStorage', storage);
+    vi.stubGlobal('indexedDB', { open: openDatabase });
+    try {
+      const engine = {
+        analyze: vi.fn(async () => ({
+          outcome: 'suspicious',
+          explanation: 'The local test engine returned suspicious evidence.',
+        })),
+      };
+
+      const result = await runLocalFileAnalysis(engine, new Uint8Array([1, 2, 3]), clock);
+
+      expect(result.outcome).toBe('suspicious');
+      expect(setItem).not.toHaveBeenCalled();
+      expect(openDatabase).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('does not call the network while running the local analysis orchestrator', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
