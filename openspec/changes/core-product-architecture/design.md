@@ -4,7 +4,7 @@
 
 See [proposal.md](proposal.md) for the motivation and scope. This architecture has been revised after inspecting the complete relevant Reverse Engineering, Product Management and Developer workspaces, including the five product contracts, owner decisions, platform/integration assessment, RE Software Rules, interface source review, preserved owner-supplied UI source and current Developer implementation evidence.
 
-The repository now contains a first-party implementation under `apps/` and `packages/`, PostgreSQL migrations, GitHub Actions workflows and Developer verification evidence. Before reconciliation, the Developer tracker recorded 14 Done, 14 Partial, 4 Blocked and 19 Not Started across 51 outcomes. After completing outcomes 1.6 and 4.3 and adding outcome 2.7, it records 16 Done, 13 Partial, 4 Blocked and 20 Not Started across 53 outcomes. These are Developer assessments, not independent Architect approval. Existing code and successful CI runs prove only the paths actually tested; they do not establish complete runtime, platform or product conformance. No production deployment/runtime evidence is claimed.
+The repository now contains a first-party implementation under `apps/` and `packages/`, PostgreSQL migrations, GitHub Actions workflows and Developer verification evidence. Before the 2026-12-04 update, the Developer tracker recorded 16 Done, 13 Partial, 4 Blocked and 20 Not Started across 53 outcomes. The current tracker records 18 Done, 13 Partial, 4 Blocked and 18 Not Started after owner-accepted closure of outcome 2.7 and completion of outcome 4.6. These are Developer assessments, not independent Architect approval. Existing code and successful CI runs prove only the paths actually tested; they do not establish complete runtime, platform or product conformance. No production deployment/runtime evidence is claimed.
 
 The Software Rules capture remains explicitly incomplete and not replication-sufficient. That maturity status must be preserved, but it does not prevent reuse of the already-built owner-supplied interface. Existing UI source rules are supplementary evidence; the screen source itself is the starting implementation/design asset. No new reverse engineering of unrelated software or additional UI rule extraction is required before reusing it.
 
@@ -328,18 +328,18 @@ Two purposes must remain distinct:
 
 These records are mandatory context for consideration, not immutable law. If an agent finds an applicable rule mistaken, unsuitable, outdated or conflicting, it must surface the evidence, impact and alternatives to the Product Owner. It must not silently ignore or independently override the rule. Owner-authorized changes are recorded as new/superseding decisions and propagated to affected architecture, requirements and tasks.
 
-## Developer implementation reconciliation — 2026-11-29
+## Developer implementation reconciliation — updated 2026-12-04
 
 The Architect reviewed the current Developer reconciliation report, implementation tracker, source-level implementation evidence and cited CI results. The current Developer assessment covers all 53 outcomes:
 
 | Status | Count | Outcome IDs |
 |---|---:|---|
-| Done | 16 | 1.6, 2.2, 2.4, 3.1–3.9, 4.1–4.4 |
+| Done | 18 | 1.6, 2.2, 2.4, 2.7, 3.1–3.9, 4.1–4.4, 4.6 |
 | Partial | 13 | 1.1, 1.2, 1.3, 2.1, 2.3, 2.5, 2.6, 6.1, 6.2, 6.3, 6.7, 6.8, 6.9 |
 | Blocked | 4 | 4.5, 5.2, 6.5, 6.6 |
-| Not started | 20 | 1.4, 1.5, 2.7, 4.6, 4.7, 5.1, 5.3–5.8, 6.4, 7.1–7.7 |
+| Not started | 18 | 1.4, 1.5, 4.7, 5.1, 5.3–5.8, 6.4, 7.1–7.7 |
 
-These are Developer-reported implementation statuses supported by the Developer's evidence register; they are not an independent assertion that all completed outcomes are production-ready. The Architect outcome plan now marks the 16 reported completed outcomes and retains partial, blocked and not-started outcomes as open. Detailed evidence, caveats and remaining acceptance gaps remain in the Developer tracker.
+These are Developer-reported implementation statuses supported by the Developer's evidence register; they are not an independent assertion that all completed outcomes are production-ready. The Architect outcome plan now marks the 18 reported completed outcomes and retains partial, blocked and not-started outcomes as open. Detailed evidence, caveats and remaining acceptance gaps remain in the Developer tracker.
 
 ### Current architecture-to-implementation findings
 
@@ -349,11 +349,11 @@ These are Developer-reported implementation statuses supported by the Developer'
 - **MVP-01:** local file-selection adapters, canonical result mapping and local orchestration are implemented and tested. No production analysis engine is selected. Safe parsing/resource isolation (4.5) is blocked pending supported formats and resource budgets; support matrix and full data-minimization validation remain open.
 - **MVP-02:** quarantine feasibility, key lifecycle, retention and platform storage operations remain unimplemented or blocked. Do not infer quarantine implementation from the existing screens or product rules.
 - **MVP-03:** input, provider-port, gate, result and redaction work is partial. No production provider is selected or activated; production dispatch remains gated by provider, terms, consent, cost and owner decisions.
-- **Interface:** the 51-file owner-supplied screen source is preserved and SHA-verified, but SCR-02–SCR-09 have not yet been integrated into the current Web/Android apps. Outcome 2.7 remains Not Started and is the next Developer outcome under the current sequence.
+- **Interface:** SCR-02–SCR-09 are integrated into the Web and authenticated Android clients using the preserved owner-supplied screens. The Owner installed the E2E APK and manually verified the complete SCR-02–SCR-09 journey on 2026-12-04 (finding F1 in `engineering-system/facts/findings.md`); outcome 2.7 is Done on that basis. Automated Android Maestro/SAF-picker verification remains flaky and is not claimed as passed. The separate navigation back-stack/hardware-back issue is an open UX decision (finding F2), not a 2.7 acceptance failure.
 - **Verification:** GitHub Actions is the execution environment. The Developer's tracker cites passing runs for completed work. This reconciliation does not claim deployed runtime, full supported-platform coverage or production readiness.
 
 ### Architect ownership and next handoff
 
 The Architect owns this architecture and its outcome-level plans. The Developer owns detailed task decomposition and implementation. This update reconciles what is intended, what the Developer has already implemented and verified, and what remains.
 
-The Developer's next action is outcome 2.7. The Developer must first break that outcome into small, verifiable implementation tasks in its own workspace, select the next dependency-ready task, implement and verify exactly one task, update its tracker/evidence, then stop and report before starting another. Any rule or architecture conflict must be raised for Product Owner discussion rather than silently overridden.
+Outcome 2.7 is closed. The Developer's next action must be selected from the remaining incomplete outcomes using the current dependency graph and task tracker; this reconciliation does not guess which remaining outcome is dependency-ready. The Developer should select one eligible task, implement and verify exactly one task, update its tracker/evidence, then stop and report before starting another. Any rule or architecture conflict must be raised for Product Owner discussion rather than silently overridden.
