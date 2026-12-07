@@ -154,7 +154,7 @@ export async function runLocalFileAnalysis(
         notifyLifecycle(observer, 'failed');
         return createAnalysisFailureResult();
       }
-      // The adapter owns its returned buffer. Copy it before handing bytes to the engine.
+      // Keep the adapter's returned buffer untouched; give the engine a private copy.
       bytes = new Uint8Array(sourceBytes);
     } catch {
       notifyLifecycle(observer, 'failed');
