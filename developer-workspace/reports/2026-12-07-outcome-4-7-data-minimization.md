@@ -4,7 +4,7 @@
 **Repository:** `REMAREMA6/zero-deck`  
 **Branch:** `main`  
 **Final implementation revision:** `796ae2111e6853380a9da88675f5041cf90246b8`  
-**Implementation status:** Done, with the limits below retained explicitly. **Outcome status:** Partial — runtime verification was performed on 2026-12-07; no production engine is wired and an Android SAF filename/support defect remains open. See [runtime verification report](2026-12-07-outcome-4-7-runtime-verification-report.md).
+**Implementation status:** Done, with the limits below retained explicitly. **Outcome status:** Partial — runtime verification was performed on 2026-12-07; no production engine is wired. The Android SAF filename/support defect found in the first runtime pass was fixed and re-verified on 2026-12-07 (see the addendum below). See [runtime verification report](2026-12-07-outcome-4-7-runtime-verification-report.md).
 
 ## Acceptance coverage
 
