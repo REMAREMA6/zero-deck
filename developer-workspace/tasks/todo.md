@@ -115,7 +115,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### A5. Existing owner-supplied interface integration (Architect outcome 2.7)
 
-**Status: Complete — SCR-02–SCR-09 are integrated into the shared Web/Android screen flow and verified by frozen-lockfile CI, Android export and responsive Web interaction tests. Android emulator instrumentation was not available in the current CI environment; see A5.10.**
+**Status: Complete — owner manually installed the E2E APK and verified the full SCR-02–SCR-09 security-workspace journey on 2026-12-04 (finding F1). Web responsive/interaction CI and the Android integration/build checks also passed. Automated Android Maestro/SAF-picker verification remains flaky test infrastructure and is non-blocking for this owner-accepted closure.**
 
 **Description:** Integrate the preserved owner-supplied Expo/React Native screen components and Next.js preview wrappers into the existing Web and Android clients.
 
@@ -148,15 +148,15 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 - [x] GitHub Actions core CI passes the source integrity step and the existing quality/build suite (run [46237070836](https://github.com/REMAREMA6/zero-deck/actions/runs/46237070836)).
 - [x] The script reports 51/51 verified files.
 
-**Dependencies:** Outcome 1.6 source preservation complete; Architect outcome 2.7 active.
+**Dependencies:** Outcome 1.6 source preservation complete; Architect outcome 2.7 is now closed.
 **Files likely touched:** `scripts/verify-reference-interface.mjs`, `.github/workflows/core-ci.yml`.
 **Estimated scope:** Small.
 
 ### A5.2–A5.10 — Developer-owned execution breakdown for outcome 2.7
 
-**Implementation status: In progress — screen integration is present, but Outcome 2.7 is not complete until the required native Android emulator verification passes in GitHub Actions.** This is a Developer execution plan, not an Architect task-plan amendment. Execute exactly one numbered subtask per Developer cycle, verify it, update evidence, and stop before selecting the next.
+**Implementation status: Complete — A5.2–A5.10 and Outcome 2.7 are closed on 2026-12-04 by owner manual verification of the installed E2E APK.** The automated Maestro flow remains flaky around Android SAF/DocumentsUI and is tracked as test-infrastructure, not an application defect. This is the Developer execution breakdown, not an Architect task-plan amendment. Preserve the distinction between completed owner verification and the still-unverified automated emulator flow.
 
-**Source and current-state findings**
+**Historical pre-implementation baseline (2026-11-29; superseded by the implementation and closure evidence below)**
 - The immutable source snapshot contains 51 text files and its 51/51 Git blob integrity check passes in core CI run [46237070836](https://github.com/REMAREMA6/zero-deck/actions/runs/46237070836). Do not edit anything under the preserved snapshot.
 - The Expo hand-off contains the eight in-scope screens SCR-02–SCR-09. Its README explicitly identifies sample dashboard/history/quarantine records, sample file rows, animated demo progress and sample result/verdict content. These are preview-only and must not enter ZeroDeck product state.
 - The Next.js preview supplies the React Native Web route wrappers, `ScreenLoader`, React Native shim, native-global/icon bridge and safe-area metrics. The current `apps/web` package does not yet declare the React Native Web / Expo icon bridge dependencies; `apps/android` does not yet declare the full screen-source icon dependency set. Dependency versions and the pnpm lockfile must be reconciled together, never bypassing frozen-lockfile CI.
@@ -199,7 +199,7 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.4 — SCR-02 Dashboard integration on Android
 
-**Status: Implementation integrated; native runtime verification pending.** The authenticated Android app renders the shared SecurityScannerFlow and retains the account/session callback. Expo export passed previously, but that is not proof of native runtime behaviour. This subtask remains open until the production Android app and authenticated screen flow are exercised on an emulator in GitHub Actions.
+**Status: Done — owner manually installed the E2E APK and verified the authenticated SCR-02–SCR-09 Android journey on 2026-12-04 (finding F1).** The automated Maestro flow remains flaky at the Android SAF/DocumentsUI picker; this automation limitation is recorded separately and does not negate the observed app journey.
 
 **Description:** Render the preserved dashboard component in the Expo application and connect it to the existing authenticated app shell.
 
@@ -300,22 +300,22 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 #### A5.10 — Cross-platform responsive, visual and interaction verification
 
-**Status: In progress — the Web suite previously passed all 14 responsive/interaction tests across seven viewport classes, but native Android runtime verification is still running in the new GitHub Actions emulator workflow. Do not mark A5.10 or Outcome 2.7 Done until the production APK launches and the native SCR-02–SCR-09 flow tests pass with uploaded evidence.**
+**Status: Done — owner acceptance on 2026-12-04.** Web responsive/interaction verification passed, and the owner installed the E2E APK and manually completed the full SCR-02–SCR-09 Android journey (finding F1). The automated Maestro/SAF-picker flow remains flaky and is a non-blocking test-infrastructure limitation. Do not represent automated Android emulator instrumentation as passed.
 
 **Description:** Verify the integrated SCR-02–SCR-09 screen set against the pinned owner-supplied source and approved product behaviour.
 
 **Acceptance criteria**
 - [x] Capture Web visual/interaction evidence at phone, tablet and desktop viewport classes, including wide desktop behaviour.
-- [ ] Build, install and launch the production Android APK on a GitHub Actions Android emulator; exercise the authenticated SCR-02–SCR-09 screen flow and capture native UI test results/screenshots. Typecheck and Expo export alone do not satisfy this criterion.
+- [x] Owner manually installed the E2E APK and exercised the authenticated SCR-02–SCR-09 flow end-to-end on Android; see `engineering-system/facts/findings.md` F1. This is the accepted closure evidence. Automated GitHub-hosted emulator/Maestro execution remains unverified/flaky and is not claimed as passed.
 - [x] Compare hierarchy, spacing, assets, typography, responsive breakpoints and interaction affordances against the preserved source.
 - [x] Cover loading, empty, unavailable, denied, cancellation, error and real-result states; no preview-only state is silently retained.
-- [ ] All relevant tests/builds, including native Android emulator UI tests, pass in GitHub Actions; tracker links exact runs and artifacts.
+- [x] Relevant CI formatting, typecheck, unit, PostgreSQL integration, API/Web/Android builds and Web responsive/interaction tests passed; see run [46297385067](https://github.com/REMAREMA6/zero-deck/actions/runs/46297385067). [ ] Automated Android emulator/Maestro UI tests are not green/verified; this remains a documented non-blocking automation limitation, not a product acceptance claim.
 
-**Verification:** Playwright visual/interaction suite, Android instrumentation/emulator suite where available, full core CI.
+**Verification:** Playwright visual/interaction suite and full core CI passed; owner manually verified the installed Android E2E APK. Automated Android Maestro/SAF-picker flow remains flaky and is explicitly not claimed as passed.
 **Dependencies:** A5.3–A5.9.
 **Estimated scope:** Large.
 
-**Execution order:** A5.2 → A5.3 → A5.4 → A5.5 → A5.6 → A5.7 → A5.8 → A5.9 → A5.10. If a dependency or policy blocker is discovered, stop that slice, document the evidence and safe alternative, and do not fake functionality.
+**Execution order:** A5.2 → A5.3 → A5.4 → A5.5 → A5.6 → A5.7 → A5.8 → A5.9 → A5.10. All implementation subtasks are closed. The remaining automated Android picker-flakiness follow-up is tracked as test-infrastructure and does not reopen Outcome 2.7.
 
 
 ## Phase B — Identity and authorization
