@@ -102,10 +102,10 @@ The checkbox state above is reconciled against the Developer-owned [implementati
 
 | Developer-reported status | Count | Architect plan treatment |
 |---|---:|---|
-| Done | 16 | Checked above: 1.6, 2.2, 2.4, 3.1–3.9, 4.1–4.4 |
+| Done | 18 | Checked above: 1.6, 2.2, 2.4, 2.7, 3.1–3.9, 4.1–4.4, 4.6 |
 | Partial | 13 | Remain unchecked; acceptance criteria still have material gaps |
 | Blocked | 4 | Remain unchecked; dependent on unresolved owner/security/platform/provider decisions |
-| Not started | 20 | Remain unchecked |
+| Not started | 18 | Remain unchecked |
 
 **Partial outcomes:** 1.1, 1.2, 1.3, 2.1, 2.3, 2.5, 2.6, 6.1, 6.2, 6.3, 6.7, 6.8, 6.9.
 
