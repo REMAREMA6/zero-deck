@@ -10,7 +10,7 @@ type ProbeResult = {
   persistentStorage: { supported: boolean; granted: boolean | null };
   quota: { supported: boolean; quotaBytes: number | null; usageBytes: number | null };
   saveFilePicker: { supported: boolean };
-  privateContext: { isolatedProfileStorageWorks: boolean; caveat: string };
+  isolatedProfile: { storageWorks: boolean; caveat: string };
 };
 
 async function runProbe(page: import('@playwright/test').Page) {
@@ -23,7 +23,7 @@ async function runProbe(page: import('@playwright/test').Page) {
       persistentStorage: { supported: typeof navigator.storage?.persist === 'function', granted: null as boolean | null },
       quota: { supported: typeof navigator.storage?.estimate === 'function', quotaBytes: null as number | null, usageBytes: null as number | null },
       saveFilePicker: { supported: typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function' },
-      privateContext: { isolatedProfileStorageWorks: false, caveat: 'A separate ephemeral browser context is not proof of private/incognito-mode behaviour.' },
+      isolatedProfile: { storageWorks: false, caveat: 'A separate browser profile is not proof of private/incognito-mode behaviour.' },
     };
     const dbName = 'zd-quarantine-feasibility';
     const value = 'indexeddb-probe-value';
@@ -120,7 +120,7 @@ test('records browser storage and file-system capabilities across reload and bro
   const privatePage = privateContext.pages()[0] ?? await privateContext.newPage();
   await privatePage.goto('http://127.0.0.1:4177/');
   const ephemeral = await runProbe(privatePage);
-  initial.privateContext.isolatedProfileStorageWorks = ephemeral.indexedDb.writeRead;
+  initial.isolatedProfile.storageWorks = ephemeral.indexedDb.writeRead;
   await privateContext.close();
   await context.close();
 
