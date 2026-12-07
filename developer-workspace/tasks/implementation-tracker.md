@@ -23,12 +23,12 @@ These counts cover **all 53 numbered Architect outcomes (1.1–7.7 plus 1.6 and 
 | Status | Count |
 |---|---:|
 | Done | 18 |
-| Partial | 14 |
+| Partial | 15 |
 | Blocked | 4 |
-| Not started | 17 |
+| Not started | 16 |
 | **Total Architect outcomes tracked** | **53** |
 
-**Important:** Eighteen outcomes currently meet the Done definition: 1.6, 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2, 4.3, 4.4, 2.7 and 4.6. Outcome 4.7 is Partial: Web and Android runtime verification was performed on 2026-12-07, and the Android SAF filename/support defect found in that pass was fixed and re-verified later on 2026-12-07, but no production analysis engine is wired; see [Outcome 4.7 runtime verification report](../reports/2026-12-07-outcome-4-7-runtime-verification-report.md) and [Android SAF fix report](../reports/2026-12-07-android-saf-fix-report.md). Outcome 2.7 is Done (owner manual verification 2026-12-04; automated SAF-picker flow flaky = test-infra, not app). Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. All 53 are Architect-defined implementation outcomes; none are excluded from Developer tracking.
+**Important:** Eighteen outcomes currently meet the Done definition: 1.6, 2.2, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.1, 4.2, 4.3, 4.4, 2.7 and 4.6. Outcome 4.7 is Partial: Web and Android runtime verification was performed on 2026-12-07, and the Android SAF filename/support defect found in that pass was fixed and re-verified later on 2026-12-07, but no production analysis engine is wired; see [Outcome 4.7 runtime verification report](../reports/2026-12-07-outcome-4-7-runtime-verification-report.md) and [Android SAF fix report](../reports/2026-12-07-android-saf-fix-report.md). Outcome 2.7 is Done (owner manual verification 2026-12-04; automated SAF-picker flow flaky = test-infra, not app). Outcome 5.1 is Partial: current official Web and Android documentation and repository inspection establish storage/permission/persistence/uninstall/clear-data/backup/restore feasibility and limitations in [MVP-02 platform feasibility](../reports/2026-12-07-mvp-02-quarantine-platform-feasibility.md); controlled browser/device/provider lifecycle experiments and disabled-state verification remain because the supported target matrix is not declared. Partial items have some implementation and/or evidence, but do not yet satisfy the full acceptance contract. All 53 are Architect-defined implementation outcomes; none are excluded from Developer tracking.
 
 ## Section 1 — Architecture baseline and requirement authority
 
@@ -91,7 +91,7 @@ These are the first six of the 53 Architect-defined outcomes. The Architect's so
 
 | ID | Outcome | Status | Implementation / verification evidence and remaining work |
 |---|---|---|---|
-| 5.1 | Web/Android quarantine platform feasibility | **Not started** | No verified browser/Android storage, persistence, uninstall or key-protection experiments. |
+| 5.1 | Web/Android quarantine platform feasibility | **Partial** | Documentation-backed feasibility report: [MVP-02 platform feasibility](../reports/2026-12-07-mvp-02-quarantine-platform-feasibility.md). Official docs establish Web OPFS/IndexedDB constraints, Android app-private storage/SAF options, persistence and uninstall/clear-data implications, backup caveats and restore destinations. No code changed. Target browser/Android matrix, runtime lifecycle/provider experiments, generated Android backup-rule inspection and shipped disabled-state verification remain. |
 | 5.2 | Quarantine cryptographic/key, integrity, retention and capacity decisions | **Blocked** | Requires security evidence and owner approval. No algorithm, retention period or recovery guarantee is assumed. |
 | 5.3 | Android app-private encrypted quarantine adapter | **Not started** | No approved storage/key policy or verified adapter. |
 | 5.4 | Web quarantine within proven browser capabilities | **Not started** | No browser feasibility evidence or adapter. |
@@ -155,7 +155,7 @@ These are the first six of the 53 Architect-defined outcomes. The Architect's so
 2. Continue MVP-01 by completing 4.3 evidence-led production-engine and threat-intelligence evaluation; do not select or activate a production engine without owner approval. Keep file analysis unavailable while no approved engine/support matrix exists.
 3. Implement safe parsing/resource isolation and bounded processing only after supported formats and resource budgets are established; preserve the current fail-closed behavior.
 4. Complete MVP-03 consent UI, dispatch-time gate revalidation, cancellation/usage controls, redaction evidence and adversarial tests while keeping the production provider disabled.
-5. Continue MVP-02 quarantine feasibility only within owner-approved security boundaries and verified platform capabilities.
+5. Complete the remaining 5.1 runtime experiments after the Owner confirms the supported browser/version and Android API/device matrix; inspect generated Android backup rules and verify capability-disabled UI states. Do not start 5.2 or implementation decisions without the required Owner/security approval.
 ## Maintenance rule
 
 Update this tracker in the same implementation increment that changes status. Every transition to **Done** must cite product source paths and passing GitHub Actions evidence. Every **Blocked** item must state the decision/evidence needed to unblock it. Do not use Architect checklist checkbox state as a proxy for Developer implementation progress.
