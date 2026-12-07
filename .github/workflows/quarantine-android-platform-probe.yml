@@ -106,26 +106,36 @@ jobs:
           arch: x86_64
           profile: pixel_7_pro
           disable-animations: true
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 300
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
           script: |
-            set -eu
+            set -eux
             mkdir -p apps/android/e2e/quarantine-platform-artifacts
-            adb install /tmp/zerodeck-debug.apk
-            adb shell run-as com.zerodeck.app mkdir -p files/quarantine-feasibility
-            adb shell run-as com.zerodeck.app sh -c "printf 'quarantine-lifecycle-probe' > files/quarantine-feasibility/lifecycle.txt"
-            adb shell run-as com.zerodeck.app cat files/quarantine-feasibility/lifecycle.txt | grep -Fx 'quarantine-lifecycle-probe'
-            adb shell am force-stop com.zerodeck.app
-            adb shell run-as com.zerodeck.app cat files/quarantine-feasibility/lifecycle.txt | grep -Fx 'quarantine-lifecycle-probe'
+            echo 'Waiting for Android device'
+            timeout 60s adb wait-for-device
+            echo 'Installing isolated debug package'
+            timeout 60s adb install /tmp/zerodeck-debug.apk
+            echo 'Creating app-private probe file'
+            timeout 30s adb shell run-as com.zerodeck.app mkdir -p files/quarantine-feasibility
+            timeout 30s adb shell run-as com.zerodeck.app sh -c "printf 'quarantine-lifecycle-probe' > files/quarantine-feasibility/lifecycle.txt"
+            timeout 30s adb shell run-as com.zerodeck.app cat files/quarantine-feasibility/lifecycle.txt | grep -Fx 'quarantine-lifecycle-probe'
+            echo 'Force-stopping app process'
+            timeout 30s adb shell am force-stop com.zerodeck.app
+            timeout 30s adb shell run-as com.zerodeck.app cat files/quarantine-feasibility/lifecycle.txt | grep -Fx 'quarantine-lifecycle-probe'
             echo 'force-stop/process-death persistence: PASS' | tee apps/android/e2e/quarantine-platform-artifacts/lifecycle-results.txt
-            adb shell pm clear com.zerodeck.app
-            if adb shell run-as com.zerodeck.app test -f files/quarantine-feasibility/lifecycle.txt; then
+            echo 'Clearing app storage'
+            timeout 30s adb shell pm clear com.zerodeck.app
+            if timeout 30s adb shell run-as com.zerodeck.app test -f files/quarantine-feasibility/lifecycle.txt; then
               echo 'Clear storage unexpectedly retained app-private probe file' >&2
               exit 1
             fi
             echo 'Clear storage removes app-private file: PASS' | tee -a apps/android/e2e/quarantine-platform-artifacts/lifecycle-results.txt
-            adb uninstall com.zerodeck.app
-            adb install /tmp/zerodeck-debug.apk
-            if adb shell run-as com.zerodeck.app test -f files/quarantine-feasibility/lifecycle.txt; then
+            echo 'Uninstalling and reinstalling app'
+            timeout 30s adb uninstall com.zerodeck.app
+            timeout 60s adb install /tmp/zerodeck-debug.apk
+            if timeout 30s adb shell run-as com.zerodeck.app test -f files/quarantine-feasibility/lifecycle.txt; then
               echo 'Uninstall/reinstall unexpectedly retained app-private probe file' >&2
               exit 1
             fi
