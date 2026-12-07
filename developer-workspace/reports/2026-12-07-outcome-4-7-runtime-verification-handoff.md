@@ -66,3 +66,15 @@ If the production engine remains unavailable, record that explicitly and keep th
 ## Current conclusion
 
 Outcome 4.7 has an implemented data-minimization boundary with passing automated regression tests and CI. **End-to-end runtime verification has not yet been performed.** No claim is made that a real PDF was scanned in a running ZeroDeck application or that runtime storage/network/diagnostic behaviour has been observed. The next work item is to execute the runtime verification plan above and preserve its evidence.
+
+## Addendum — 2026-12-07
+
+Runtime verification was performed after this handoff. The shipped Web and Android flows were
+observed with the real test PDF, and the test-engine buffer lifecycle was observed on both
+platforms. The shipped flow showed no unintended scan-content persistence, transmission or
+content-bearing app diagnostics. Outcome 4.7 remains **Partial** because no production engine is
+wired and the Android SAF picker/extension-only support path has an open defect (the real PDF is
+classified `not_evaluated`, and the app displays the SAF document ID instead of the filename).
+The production-engine completion gate item therefore remains open. See the
+[runtime verification report](2026-12-07-outcome-4-7-runtime-verification-report.md) and
+[evidence index](../evidence/2026-12-07-4-7-runtime/README.md).

@@ -135,3 +135,13 @@ Create locally, hash it, and upload to the codespace (base64 over SSH):
 - No production engine: all engine behaviour is a labelled test engine.
 - Typed-array zero-fill is best-effort in a managed runtime; not forensic erasure.
 - Harness is test-only and untracked; it proves plumbing, not product-engine data handling.
+
+## 8. Result — 2026-12-07
+
+Runtime verification was executed. The shipped Web and Android flows were observed with the real
+PDF; the test-engine lifecycle was observed on both platforms. Outcome 4.7 remains **Partial**:
+there is no production engine, and the Android SAF picker/extension-only support path has an open
+defect. The report is
+[`2026-12-07-outcome-4-7-runtime-verification-report.md`](../reports/2026-12-07-outcome-4-7-runtime-verification-report.md);
+the evidence index is
+[`2026-12-07-4-7-runtime/README.md`](../evidence/2026-12-07-4-7-runtime/README.md).

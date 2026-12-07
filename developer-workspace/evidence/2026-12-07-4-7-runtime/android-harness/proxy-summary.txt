@@ -1,0 +1,3 @@
+Proxy: tinyproxy 0.0.0.0:8888
+HTTP request lines observed: 0
+Only startup/shutdown notices are present.

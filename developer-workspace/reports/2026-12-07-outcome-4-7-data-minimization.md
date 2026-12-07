@@ -4,7 +4,7 @@
 **Repository:** `REMAREMA6/zero-deck`  
 **Branch:** `main`  
 **Final implementation revision:** `796ae2111e6853380a9da88675f5041cf90246b8`  
-**Status:** Done, with the limits below retained explicitly
+**Implementation status:** Done, with the limits below retained explicitly. **Outcome status:** Partial — runtime verification was performed on 2026-12-07; no production engine is wired and an Android SAF filename/support defect remains open. See [runtime verification report](2026-12-07-outcome-4-7-runtime-verification-report.md).
 
 ## Acceptance coverage
 
@@ -48,3 +48,16 @@
 ## Conclusion
 
 Outcome 4.7 is implemented and passes the current Core CI suite for the scoped local-analysis boundary. The analysis-owned byte buffers are cleared after use, local orchestration does not persist or fetch scan data, and engine exception details are not exposed through the result or ordinary console diagnostics. The limits above remain explicit and must be revisited when a production engine, telemetry integration or retained-result feature is introduced.
+
+## Runtime addendum — 2026-12-07
+
+Runtime verification was performed after this implementation report. Web and Android shipped-flow
+observations showed no scan-content persistence, upload or content-bearing diagnostics; the
+test-engine lifecycle showed the 6,487-byte orchestrator buffer zeroed after success, forced
+failure and cancellation on both platforms. On Android the real PDF was classified
+`not_evaluated` because the SAF picker returned the document ID `msf:1000000018` and the support
+matrix checks the extension only; the lifecycle harness therefore used a test-only
+`supportStatus: 'supported'` wrapper. No production engine is wired. This addendum does not change
+the implementation evidence or limits above; Outcome 4.7 remains **Partial**. See the
+[runtime verification report](2026-12-07-outcome-4-7-runtime-verification-report.md) and
+[evidence index](../evidence/2026-12-07-4-7-runtime/README.md).

@@ -1,0 +1,13 @@
+NOTICE    Dec 07 11:02:36.599 [27909]: Initializing tinyproxy ...
+NOTICE    Dec 07 11:02:36.600 [27909]: Reloading config file
+INFO      Dec 07 11:02:36.600 [27909]: Added address [0.0.0.0] to listen addresses.
+NOTICE    Dec 07 11:02:36.601 [27909]: Reloading config file finished
+INFO      Dec 07 11:02:36.601 [27909]: listen_sock called with addr = '0.0.0.0'
+INFO      Dec 07 11:02:36.601 [27909]: trying to listen on host[0.0.0.0], family[2], socktype[1], proto[6]
+INFO      Dec 07 11:02:36.602 [27909]: listening on fd [0]
+INFO      Dec 07 11:02:36.602 [27909]: Now running as group "root".
+INFO      Dec 07 11:02:36.602 [27909]: Now running as user "root".
+INFO      Dec 07 11:02:36.603 [27909]: Setting the various signals.
+INFO      Dec 07 11:02:36.603 [27909]: Starting main loop. Accepting connections.
+NOTICE    Dec 07 11:03:23.292 [27909]: Shutting down.
+INFO      Dec 07 11:03:23.295 [27909]: trying to bring down 0 threads...
