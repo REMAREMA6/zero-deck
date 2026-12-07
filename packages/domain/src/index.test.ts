@@ -159,8 +159,26 @@ describe('local analysis engine boundary', () => {
 
     expect(readBytes).toHaveBeenCalledOnce();
     expect(engine.analyze).toHaveBeenCalledWith({ bytes: new Uint8Array([0, 0, 0]) });
-    expect(bytes).toEqual(new Uint8Array([4, 5, 6]));
+    expect(bytes).toEqual(new Uint8Array([0, 0, 0]));
     expect(result.outcome).toBe('suspicious');
+  });
+
+  it('clears adapter-owned bytes when analysis fails', async () => {
+    const bytes = new Uint8Array([7, 8, 9]);
+    const engine = {
+      analyze: vi.fn(async () => {
+        throw new Error('private parser detail');
+      }),
+    };
+
+    const result = await runLocalFileAnalysis(
+      engine,
+      { supportStatus: 'supported', readBytes: async () => bytes },
+      clock,
+    );
+
+    expect(result).toEqual(createAnalysisFailureResult());
+    expect(bytes).toEqual(new Uint8Array([0, 0, 0]));
   });
 
   it('does not start an analysis when cancellation was requested before start', async () => {
