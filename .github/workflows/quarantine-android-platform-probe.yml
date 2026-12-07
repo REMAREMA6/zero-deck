@@ -70,7 +70,17 @@ jobs:
           cd apps/android/android
           if ! ./gradlew :app:assembleDebug --no-daemon --stacktrace; then
             echo 'Initial Gradle build failed; retrying once with refreshed dependency metadata.'
-            ./gradlew :app:assembleDebug --refresh-dependencies --no-daemon --stacktrace
+            if ./gradlew :app:assembleDebug --refresh-dependencies --no-daemon --stacktrace; then
+              echo 'Gradle build succeeded after refreshing dependency metadata.'
+            else
+              echo 'Gradle cannot resolve the Foojay settings plugin although the marker POM is reachable by curl.'
+              echo 'CI already has the required JDK 17; bypass only the optional toolchain auto-provisioner in this disposable test checkout.'
+              rn_settings="$(find ../../../../node_modules/.pnpm -path '*/@react-native/gradle-plugin/settings.gradle.kts' -print -quit)"
+              test -n "$rn_settings"
+              grep -n 'foojay-resolver-convention' "$rn_settings"
+              sed -i '/org.gradle.toolchains.foojay-resolver-convention/d' "$rn_settings"
+              ./gradlew :app:assembleDebug --no-daemon --stacktrace
+            fi
           fi
           find app/build/intermediates -type f -name AndroidManifest.xml | grep -E 'merged_manifest|processDebugMainManifest' | head -10 > ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt
           merged="$(head -n 1 ../e2e/quarantine-platform-artifacts/merged-manifest-paths.txt)"
