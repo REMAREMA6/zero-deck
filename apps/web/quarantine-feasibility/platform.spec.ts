@@ -61,12 +61,13 @@ async function runProbe(page: import('@playwright/test').Page) {
     };
     const dbName = 'zd-quarantine-feasibility';
     const value = 'indexeddb-probe-value';
-    const openDb = () => new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(dbName, 1);
-      request.onupgradeneeded = () => request.result.createObjectStore('probe');
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    const openDb = () =>
+      new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open(dbName, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('probe');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
     if (result.indexedDb.supported) {
       try {
         const db = await openDb();
@@ -163,7 +164,7 @@ test('records browser storage and file-system capabilities across reload and bro
     ? { channel: project.channel, headless: true }
     : { headless: true };
   let context = await project.type.launchPersistentContext(profileDir, contextOptions);
-  let page = context.pages()[0] ?? await context.newPage();
+  let page = context.pages()[0] ?? (await context.newPage());
   await page.goto('http://127.0.0.1:4177/');
   const initial = await runProbe(page);
   await page.reload();
@@ -173,19 +174,18 @@ test('records browser storage and file-system capabilities across reload and bro
   await context.close();
 
   context = await project.type.launchPersistentContext(profileDir, contextOptions);
-  page = context.pages()[0] ?? await context.newPage();
+  page = context.pages()[0] ?? (await context.newPage());
   await page.goto('http://127.0.0.1:4177/');
   const afterRestart = await runProbe(page);
   initial.indexedDb.survivesReload =
     initial.indexedDb.survivesReload && afterRestart.indexedDb.existingValueFound;
-  initial.opfs.survivesReload =
-    initial.opfs.survivesReload && afterRestart.opfs.existingValueFound;
+  initial.opfs.survivesReload = initial.opfs.survivesReload && afterRestart.opfs.existingValueFound;
 
   const privateContext = await project.type.launchPersistentContext(
     testInfo.outputPath('ephemeral-profile'),
     contextOptions,
   );
-  const privatePage = privateContext.pages()[0] ?? await privateContext.newPage();
+  const privatePage = privateContext.pages()[0] ?? (await privateContext.newPage());
   await privatePage.goto('http://127.0.0.1:4177/');
   const ephemeral = await runProbe(privatePage);
   initial.isolatedProfile.storageWorks = ephemeral.indexedDb.writeRead;
