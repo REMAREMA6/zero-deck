@@ -1,7 +1,7 @@
 # Outcome-Level Implementation Plans
 
 > **Plan type:** Architect-authored, outcome-level implementation plans. These are goals and acceptance contracts, not Developer execution breakdowns or step-by-step coding tasks.
-> **Execution status (reconciled 2026-12-04):** The plan contains 53 outcomes. The Developer tracker reports 18 Done, 13 Partial, 4 Blocked and 18 Not Started. The completed outcomes are 1.6, 2.2, 2.4, 2.7, 3.1–3.9, 4.1–4.4 and 4.6. Outcome 2.7 was closed on 2026-12-04 on the basis of the Owner's manual verification of the installed E2E APK across SCR-02–SCR-09 (see `engineering-system/facts/findings.md`, F1). Automated Android Maestro/SAF-picker verification remains flaky and is not claimed as passed. The checkbox state below reflects the Developer tracker; partial or blocked work remains open.
+> **Execution status (reconciled 2026-12-04):** The plan contains 53 outcomes. The Developer tracker reports 19 Done, 13 Partial, 4 Blocked and 17 Not Started. The completed outcomes are 1.6, 2.2, 2.4, 2.7, 3.1–3.9, 4.1–4.4 and 4.6–4.7. Outcome 2.7 was closed on 2026-12-04 on the basis of the Owner's manual verification of the installed E2E APK across SCR-02–SCR-09 (see `engineering-system/facts/findings.md`, F1). Automated Android Maestro/SAF-picker verification remains flaky and is not claimed as passed. The checkbox state below reflects the Developer tracker; partial or blocked work remains open.
 > **Decomposition ownership:** For each authorized plan, the Developer Agent—not the Architect—uses its planning-and-task-breakdown skill, inspects the repository, and creates its own small executable tasks, dependency graph, sequence and checkpoints. The Developer chooses the implementation method within the approved architecture.
 >
 > **Developer rule:** The Developer owns detailed task decomposition, engineering execution planning, implementation and continuous testing. Every delivered outcome must have verification evidence; there is no separate routine testing agent or final catch-all testing phase.
@@ -47,7 +47,7 @@
 - [x] 4.4 Implement local analysis orchestration and connect the existing SCR-04 Scan Progress and SCR-05 File Result screens to real lifecycle/result state; progress must reflect actual engine work, with cancellation, retry and interrupted/inconclusive states represented truthfully. Verify selected file bytes never cross the backend/network boundary and failure never becomes a clean verdict.
 - [ ] 4.5 Implement safe parsing/resource isolation and bounded processing only after supported formats and budgets are established; verify malformed inputs, archive/resource exhaustion and engine failure cannot execute the selected file or corrupt unrelated data.
 - [ ] 4.6 Add platform-specific unit/integration tests and a documented support matrix for the selected file types, sizes, browser/OS versions and engine/data freshness; verify every published capability is supported by reproducible test evidence.
-- [ ] 4.7 Verify scan-result and diagnostic data minimization; verify file content is not retained after active analysis by default and diagnostics contain no file content or secrets.
+- [x] 4.7 Verify scan-result and diagnostic data minimization; verify file content is not retained after active analysis by default and diagnostics contain no file content or secrets. Developer evidence: `developer-workspace/reports/2026-12-07-outcome-4-7-data-minimization.md`; source-derived rules `ZD-SRC-FILE-001..003`; Core CI run [47760081934](https://github.com/REMAREMA6/zero-deck/actions/runs/47760081934).
 
 ## 5. MVP-02 — quarantine and file disposition
 
@@ -102,16 +102,16 @@ The checkbox state above is reconciled against the Developer-owned [implementati
 
 | Developer-reported status | Count | Architect plan treatment |
 |---|---:|---|
-| Done | 18 | Checked above: 1.6, 2.2, 2.4, 2.7, 3.1–3.9, 4.1–4.4, 4.6 |
+| Done | 19 | Checked above: 1.6, 2.2, 2.4, 2.7, 3.1–3.9, 4.1–4.4, 4.6–4.7 |
 | Partial | 13 | Remain unchecked; acceptance criteria still have material gaps |
 | Blocked | 4 | Remain unchecked; dependent on unresolved owner/security/platform/provider decisions |
-| Not started | 18 | Remain unchecked |
+| Not started | 17 | Remain unchecked |
 
 **Partial outcomes:** 1.1, 1.2, 1.3, 2.1, 2.3, 2.5, 2.6, 6.1, 6.2, 6.3, 6.7, 6.8, 6.9.
 
 **Blocked outcomes:** 4.5, 5.2, 6.5, 6.6. Their blockers and release gates remain in the Developer tracker and architecture open-decision register.
 
-**Not-started outcomes:** 1.4, 1.5, 4.7, 5.1, 5.3–5.8, 6.4, 7.1–7.7.
+**Not-started outcomes:** 1.4, 1.5, 5.1, 5.3–5.8, 6.4, 7.1–7.7.
 
 This reconciliation does not mean that all completed outcomes are independently approved as production-ready. Completion means the Developer's recorded acceptance evidence supports the scoped outcome. Production engine/provider selection, platform capability proof, legal review, numeric limits and release gates remain separate where stated.
 

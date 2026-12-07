@@ -14,7 +14,7 @@ Keep these categories separate:
 1. **Reverse Engineering Agent — reference-software rules and evidence.** Extracted from identified third-party/reference software source code or runtime, and from official platform/provider documentation. They describe the investigated target only.
 2. **Product Manager Agent — inferred/planned product material.** Research, synthesis, inference, product decisions and proposed workflows intended to guide what should be built. These are not extracted software rules and are not automatically owner-approved.
 3. **Product Owner decisions.** Explicit owner-declared scope and policy. These have their own authority and are not agent inference or software observations.
-4. **ZeroDeck's own rules — future capture.** Once ZeroDeck is implemented, capture its actual runtime rules and its own source-code rules separately, with first-party build/revision evidence.
+4. **ZeroDeck's own rules.** First-party source-derived ZPSR records are now captured for the MVP-01 analysis boundary. Runtime rules still require scenario executions and observations of the actual product build.
 
 See [Origin, Ownership and Target Register](ORIGIN-AND-OWNERSHIP.md) before interpreting any record.
 
@@ -63,9 +63,9 @@ The scenario and property inventories are investigation/planning structures. The
 
 ## Existing capture status
 
-The current machine-readable capture has 7 investigation scenarios, 0 executions, 0 observations, 0 ZeroDeck runtime rules, 0 ZeroDeck source rules, 3 declared contracts, 14 evidence records and 15 facet coverage records.
+The current machine-readable capture has 7 investigation scenarios, 0 executions, 0 observations, 0 ZeroDeck runtime rules, 3 ZeroDeck source-derived rules, 3 declared contracts, 16 evidence records and 15 facet coverage records.
 
-This does not mean the repository contains no reverse-engineering work. Reference source rules and reference runtime/build/test evidence are catalogued in the RE workspace and indexed in [ORIGIN-AND-OWNERSHIP.md](ORIGIN-AND-OWNERSHIP.md). Product Manager material and Product Owner decisions are also recorded separately. The machine capture's empty ZeroDeck runtime/source rule collections must remain honest until ZeroDeck itself can be inspected.
+This does not mean the repository contains no reverse-engineering work. Reference source rules and reference runtime/build/test evidence are catalogued in the RE workspace and indexed in [ORIGIN-AND-OWNERSHIP.md](ORIGIN-AND-OWNERSHIP.md). Product Manager material and Product Owner decisions are also recorded separately. The machine capture's ZeroDeck runtime-rule collection remains empty until scenario-level runtime observations are made. Its three source-derived rules describe only the inspected MVP-01 implementation paths and must not be mistaken for deployed-runtime guarantees.
 
 ## Governing Software Rules model
 

@@ -81,16 +81,16 @@ These are owner decisions, not rules extracted by either agent.
 
 These owner rules are intentionally separate from the Product Manager Agent's 27 product-material statements and from reference-software evidence.
 
-## 7. ZeroDeck Product Software Rules (ZPSR) — implemented product rules / future capture
+## 7. ZeroDeck Product Software Rules (ZPSR) — implemented product rules
 
-The following categories are reserved for evidence about the actual `REMAREMA6/zero-deck` product:
+The following categories describe the actual `REMAREMA6/zero-deck` product and retain separate evidence classes:
 
 | Category | Producer | Required target/evidence | Current state |
 |---|---|---|---|
-| ZeroDeck Runtime Rules | Reverse Engineering Agent | Actual ZeroDeck build/version, environment, scenario, execution, observation and supporting evidence. | No ZeroDeck runtime rules captured in the current machine capture. |
-| ZeroDeck Source Code Rules | Reverse Engineering Agent | ZeroDeck repository revision, source file, code location and supporting evidence. | No ZeroDeck source rules captured in the current machine capture. |
+| ZeroDeck Runtime Rules | Reverse Engineering Agent | Actual ZeroDeck build/version, environment, scenario, execution, observation and supporting evidence. | No ZeroDeck runtime rules captured; CI unit tests are not scenario-level product runtime observations. |
+| ZeroDeck Source Code Rules | Developer Agent for implementation-source capture; Reverse Engineering Agent for independent source/runtime investigation | ZeroDeck repository revision, source file, code location and supporting evidence. | Three source-derived ZPSR records, `ZD-SRC-FILE-001..003`, captured for MVP-01 Outcome 4.7 at commit `796ae2111e6853380a9da88675f5041cf90246b8`; see `EVD-SRC-ZD-001`. |
 
-These implemented-product categories must not be populated with Hypatia, HypatiaDatabases, ClamAV, the UI reference fork or platform/provider documentation. PM proposals and Owner declarations belong to the intended/declared ZPSR group above, not to implemented rules. After implementation, the Reverse Engineering Agent can inspect ZeroDeck itself and create Runtime or Source Code ZPSR records with first-party provenance.
+The three source-derived rules cover the local analysis working-buffer lifecycle, generic failure diagnostics, and the absence of browser-storage writes/network fetch within `runLocalFileAnalysis`. They describe inspected source paths and their test coverage, not every application module or a deployed runtime. These implemented-product records must not be populated with Hypatia, HypatiaDatabases, ClamAV, the UI reference fork or platform/provider documentation. PM proposals and Owner declarations remain in the intended/declared ZPSR group above.
 
 ## 8. Machine-readable capture boundary
 
@@ -99,12 +99,12 @@ The current `software-rules/capture.json` has:
 - 0 executions;
 - 0 observations;
 - 0 `runtimeRules`;
-- 0 `sourceRules`;
+- 3 `sourceRules`;
 - 3 declared contracts;
-- 14 evidence records;
+- 16 evidence records;
 - 15 facet coverage records.
 
-The empty runtime/source rule collections mean no rules about ZeroDeck's own runtime or source have been captured in that machine capture. They do **not** mean that no reference-software investigation, source extraction, Product Manager planning, or owner decisions exist elsewhere in the repository.
+The empty runtime-rule collection means no scenario-level rules about ZeroDeck's own runtime have been captured. The three sourceRules are first-party implementation-source findings for Outcome 4.7; they do **not** establish deployment or whole-product runtime behaviour.
 
 The current machine capture must not be populated by relabelling reference-project or Product Manager material as ZeroDeck rules. Preserve its governing schema and the evidence distinctions it already models.
 

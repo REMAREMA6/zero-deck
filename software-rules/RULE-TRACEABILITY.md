@@ -73,7 +73,7 @@ All rows below derive from the pinned working-draft document EVD-SRC-PRODUCT-001
 
 ## 4. Evidence not available
 
-- No ZeroDeck runtime observation, execution, API trace, persisted record, background job, authentication event, authorization decision, security-control test or performance measurement exists.
+- No deployed-product, scenario-level ZeroDeck runtime observation, API trace, persisted-record observation, background-job observation, authentication/authorization runtime observation or performance measurement has been captured. CI unit tests are supporting test evidence, not product runtime observations. Three first-party source-derived rules for Outcome 4.7 are now recorded separately.
 - The product mockup/source repository does not establish runtime screen equivalence.
 - Actual ZeroDeck build, target environment and deployed system boundary remain unidentified.
 - Owner decisions establish intended scope/policy, not runtime enforcement. The pinned scanner product document is a Working draft; proposed retention and open design choices remain provisional.
@@ -98,3 +98,16 @@ The Phase 7 evidence does not change the adopted owner-declared or product-mater
 | EVD-RT-REF-002 | `re/zerodek-product-re/2026-11-27/PHASE-7-RENEWED-ACTIONS-RESULTS.md`; detailed observations in `PHASE-7-RUNTIME-OBSERVATION-MAP.md` | Investigation-initiated runtime/build/test evidence from pinned reference projects | Contextual only. Hypatia build/lint/APK, HypatiaDatabases deterministic fixture generator, and ClamAV CTest/Python test results remain attributed to their originating projects. No ZeroDeck product rule is traced to this evidence. |
 
 The additional evidence does not change owner-declared/product-material rule rows, does not populate `capture.json`, and does not create ZeroDeck runtime observations. In particular, ClamAV quarantine-related tests are not evidence that ZeroDeck has implemented or selected the same quarantine behaviour.
+
+
+## 8. ZeroDeck implementation source-derived rules — MVP-01 Outcome 4.7
+
+These are ZeroDeck Product Software Rules (ZPSR) with source-derived evidence, not runtime rules. Source revision and blob identities are in `EVD-SRC-ZD-001`; automated test/build support is in `EVD-TEST-ZD-001`.
+
+| Rule ID | Facet | Evidence | Traceable statement | Limit |
+|---|---|---|---|---|
+| ZD-SRC-FILE-001 | Data | EVD-SRC-ZD-001; EVD-TEST-ZD-001 | The domain orchestrator owns a disposable adapter buffer or a private copy of caller bytes and zero-fills its working buffer in `finally` after success, failure, cancellation or interruption. Web/Android adapters return fresh byte arrays. | Best-effort managed-runtime clearing; caller-owned bytes remain unchanged; engine copies are outside the orchestrator's control. |
+| ZD-SRC-FILE-002 | Errors and recovery | EVD-SRC-ZD-001; EVD-TEST-ZD-001 | Engine exceptions are converted to a fixed generic inconclusive result; exception text is not propagated to the result or ordinary console diagnostics. | Tests cover the domain boundary and console methods, not every possible telemetry/crash-reporting integration. Successful engine explanations remain engine-supplied user-facing data and must be safe. |
+| ZD-SRC-FILE-003 | Persistence | EVD-SRC-ZD-001; EVD-TEST-ZD-001 | `runLocalFileAnalysis` does not write scan input/results to localStorage, sessionStorage or IndexedDB and does not call fetch. | Scoped to the domain orchestrator and tested browser APIs; does not prove every other app module or future engine/integration has no persistence/network path. |
+
+The three rules support the Owner-approved minimization and diagnostic-boundary requirements ZD-FILE-020 and ZD-FILE-021. No scan-history persistence is implemented; conditional retention policy ZD-FILE-022 remains applicable only if results are later retained beyond the active interaction. These records remain source-derived until separate scenario-level runtime observations are captured.

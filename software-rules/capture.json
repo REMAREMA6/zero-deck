@@ -237,7 +237,78 @@
   "executions": [],
   "observations": [],
   "runtimeRules": [],
-  "sourceRules": [],
+  "sourceRules": [
+    {
+      "ruleId": "ZD-SRC-FILE-001",
+      "facet": "data",
+      "subject": "MVP-FILE-001 local file-analysis working bytes",
+      "proposition": "runLocalFileAnalysis creates and clears a private copy when given caller-owned Uint8Array input. When given a LocalFileByteSource, it takes ownership of the fresh disposable Uint8Array returned by readBytes. The working buffer is zero-filled in finally after successful completion, engine failure, cancellation or interruption.",
+      "reasoning": "The domain source copies direct Uint8Array input, accepts the adapter-returned buffer under the documented ownership-transfer contract, and calls bytes.fill(0) in a finally block. The Web and Android adapters each construct a new Uint8Array from the selected file's ArrayBuffer. Tests assert caller-owned input remains unchanged, adapter-owned buffers are cleared after success and failure, and the engine's working buffer is zeroed after completion.",
+      "sourceEvidenceRefs": [
+        "EVD-SRC-ZD-001"
+      ],
+      "assumptions": [
+        "LocalFileByteSource implementations return a fresh disposable Uint8Array for each read and transfer ownership to the analysis orchestrator.",
+        "The engine does not retain independent copies or references beyond analysis."
+      ],
+      "reachability": "established",
+      "buildInclusion": "established",
+      "deployment": "unknown",
+      "execution": "established",
+      "verificationState": "unverified",
+      "linkedRuntimeRuleIds": [],
+      "limitations": [
+        "JavaScript managed-runtime zero-filling is best-effort and is not forensic erasure.",
+        "Caller-owned Uint8Array input remains unchanged; only the orchestrator's private copy is cleared.",
+        "Independent copies retained by a future analysis engine are outside this orchestrator's control.",
+        "No production analysis engine or deployed product runtime was selected or observed."
+      ]
+    },
+    {
+      "ruleId": "ZD-SRC-FILE-002",
+      "facet": "errors-recovery",
+      "subject": "MVP-FILE-002 local analysis failure diagnostics",
+      "proposition": "Engine exceptions are converted to a generic could-not-decide failure result; the exception message is not propagated into the result and runLocalFileAnalysis does not write exception details to ordinary console diagnostics.",
+      "reasoning": "The engine catch branch discards the caught exception and returns createAnalysisFailureResult, whose explanation is fixed and generic. A regression test injects an error containing private file content, an API token and a local path, then asserts the result excludes the sensitive details and console.log, console.warn and console.error are not called.",
+      "sourceEvidenceRefs": [
+        "EVD-SRC-ZD-001"
+      ],
+      "assumptions": [],
+      "reachability": "established",
+      "buildInclusion": "established",
+      "deployment": "unknown",
+      "execution": "established",
+      "verificationState": "unverified",
+      "linkedRuntimeRuleIds": [],
+      "limitations": [
+        "The test covers the domain orchestrator and ordinary console methods, not every possible analytics, crash-reporting or telemetry integration elsewhere in the application.",
+        "Successful engine result explanations are passed through for user-facing findings; a future engine must keep those explanations free of file content, secrets and sensitive metadata.",
+        "No production engine or deployed product runtime was selected or observed."
+      ]
+    },
+    {
+      "ruleId": "ZD-SRC-FILE-003",
+      "facet": "persistence",
+      "subject": "MVP-FILE-001 local analysis result and input handling",
+      "proposition": "The runLocalFileAnalysis domain orchestrator does not persist file input or scan results to browser storage and does not initiate a fetch network request.",
+      "reasoning": "The orchestrator contains no browser-storage or fetch operation. Regression tests stub localStorage, sessionStorage, indexedDB and fetch, execute local analysis, and assert no storage writes, IndexedDB open or fetch call occurs.",
+      "sourceEvidenceRefs": [
+        "EVD-SRC-ZD-001"
+      ],
+      "assumptions": [],
+      "reachability": "established",
+      "buildInclusion": "established",
+      "deployment": "unknown",
+      "execution": "established",
+      "verificationState": "unverified",
+      "linkedRuntimeRuleIds": [],
+      "limitations": [
+        "This rule is scoped to runLocalFileAnalysis; it does not establish the absence of persistence or transmission in every other application module, future engine implementation or future integration.",
+        "The current workflow does not implement retained scan history; any future persistence requires a separate purpose, retention and deletion policy.",
+        "No production analysis engine or deployed product runtime was selected or observed."
+      ]
+    }
+  ],
   "declaredContracts": [
     {
       "contractId": "ZD-SCOPE-001",
@@ -680,6 +751,48 @@
         "The runs did not execute ZeroDeck or any of its seven MVP scenarios.",
         "Hypatia and HypatiaDatabases contain no test source suites at their pinned revisions; fixture assertions were investigation-owned harness tests.",
         "Contextual evidence only; no automatic product requirement, dependency approval, or ZeroDeck runtime observation."
+      ]
+    },
+    {
+      "evidenceId": "EVD-SRC-ZD-001",
+      "evidenceClass": "source-artifact",
+      "evidenceType": "first-party-zero-deck-implementation-source",
+      "mediaType": "text/plain",
+      "origin": {
+        "sourceUri": "https://github.com/REMAREMA6/zero-deck",
+        "sourceRevision": "796ae2111e6853380a9da88675f5041cf90246b8",
+        "location": "packages/domain/src/index.ts (blob 2d7c49d616c0fd22c59aa31684b18c99925140d5; LocalFileByteSource and runLocalFileAnalysis); packages/domain/src/index.test.ts (blob ab016e64ead80c0cc3f4d774842d0edc9452984e; buffer lifecycle, diagnostic, storage and network tests); apps/web/lib/file-selection.ts (blob 12ae05df459b7a7b9cca64f600a4aef2842c36a7); apps/android/src/file-selection.ts (blob a5d62cf8c7bdefd9971e87da5935dd39d64e508f)"
+      },
+      "capturedAt": "2026-12-07T05:57:26Z",
+      "locator": "https://github.com/REMAREMA6/zero-deck/tree/796ae2111e6853380a9da88675f5041cf90246b8",
+      "retention": {
+        "status": "external",
+        "access": "First-party source at immutable Git commit."
+      },
+      "limitations": [
+        "Source-derived implementation facts only; no deployed ZeroDeck runtime observation.",
+        "Memory clearing is best-effort and does not prove forensic erasure or engine-internal copy disposal."
+      ]
+    },
+    {
+      "evidenceId": "EVD-TEST-ZD-001",
+      "evidenceClass": "supporting-context",
+      "evidenceType": "github-actions-core-ci-test-and-build-run",
+      "mediaType": "text/plain",
+      "origin": {
+        "sourceUri": "https://github.com/REMAREMA6/zero-deck/actions/runs/47760081934",
+        "sourceRevision": "796ae2111e6853380a9da88675f5041cf90246b8",
+        "location": "quality job 146432316541; formatting, type check, unit tests, PostgreSQL integration tests, all-client/backend build and uploaded evidence artifact 16033494946"
+      },
+      "capturedAt": "2026-12-07T05:59:31Z",
+      "locator": "https://github.com/REMAREMA6/zero-deck/actions/runs/47760081934",
+      "retention": {
+        "status": "external",
+        "access": "GitHub Actions run and artifact retained by GitHub."
+      },
+      "limitations": [
+        "Automated unit-test and build evidence only; not a scenario-level observation of a deployed ZeroDeck runtime.",
+        "Domain package reported 46 passing tests; no production analysis engine was selected."
       ]
     }
   ],

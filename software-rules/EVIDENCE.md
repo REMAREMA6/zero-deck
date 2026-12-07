@@ -70,6 +70,15 @@ The Phase 7 investigation did not execute ZeroDeck or transfer reference-project
 The renewed runs do not change the ZeroDeck runtime-observation count. Hypatia and HypatiaDatabases build/test outcomes and ClamAV's own test suite remain attributed to their pinned source projects. The follow-up HypatiaDatabases invalid-hash and exclusion branches were verified from the run's job log; the artifact currently retains the primary valid-fixture outputs.
 
 
+
+## ZeroDeck implementation source and verification evidence — Outcome 4.7
+
+| Evidence ID | Artifact | Immutable revision / blob | Use |
+|---|---|---|---|
+| EVD-SRC-ZD-001 | First-party ZeroDeck implementation source: `packages/domain/src/index.ts`, `packages/domain/src/index.test.ts`, `apps/web/lib/file-selection.ts`, `apps/android/src/file-selection.ts` | Commit `796ae2111e6853380a9da88675f5041cf90246b8`; source blob SHAs and exact locations are recorded in `capture.json`. | Source-derived ZPSR facts for local working-buffer ownership/clearing, generic engine-failure diagnostics, and the domain orchestrator's lack of browser-storage writes/network fetch. Not runtime evidence. |
+| EVD-TEST-ZD-001 | [ZeroDeck Core CI run 47760081934](https://github.com/REMAREMA6/zero-deck/actions/runs/47760081934), artifact [16033494946](https://github.com/REMAREMA6/zero-deck/actions/runs/47760081934/artifacts/16033494946) | Head commit `796ae2111e6853380a9da88675f5041cf90246b8`; quality job `146432316541`. | Formatting, typecheck, unit-test, PostgreSQL integration-test and all-client/backend build evidence. Domain package: 46 tests passed. Supporting CI evidence only; not a deployed-product runtime observation. |
+
+
 ## Origin and ownership interpretation (2026-11-29)
 
 The evidence register contains material produced for different purposes. Apply the following ownership classification when reading the records:
@@ -77,7 +86,7 @@ The evidence register contains material produced for different purposes. Apply t
 - **Reverse Engineering Agent:** Phase 4 source-code rules about the pinned Hypatia, HypatiaDatabases and `lordwhitefire/Zerodek` UI source; Phase 7 runtime/build/test evidence about pinned reference projects; and DOC-01..03 official documentation-derived constraints. None of these are ZeroDeck runtime observations.
 - **Product Manager Agent:** `EVD-SRC-PRODUCT-001` points to a working-draft product-decision document used as product research/inference/planning input. It is not software source code and does not prove runtime behaviour. The 27 PM-FILE/PM-QUAR/PM-LINK entries retain their provisional/draft status.
 - **Product Owner:** `EVD-ZD-SCOPE-001` and `EVD-ZD-PRO-001` support explicit owner decisions. They are not agent inference or software observations.
-- **ZeroDeck implementation:** the current machine capture has no ZeroDeck runtime observations or source-derived rules. Those records must be captured from the actual ZeroDeck build/source after implementation.
+- **ZeroDeck implementation:** first-party source-derived records `ZD-SRC-FILE-001..003` were captured by the Developer Agent for Outcome 4.7 from the immutable source revision in `EVD-SRC-ZD-001`. CI test/build evidence is separately recorded as `EVD-TEST-ZD-001`; it is not a deployed-product runtime observation. ZeroDeck runtime rules remain uncaptured.
 
 See [Origin, Ownership and Target Register](ORIGIN-AND-OWNERSHIP.md) and the [decision record](../developer-workspace/decisions/2026-11-29-software-rules-provenance-and-agent-ownership.md).
 
