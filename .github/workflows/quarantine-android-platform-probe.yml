@@ -153,18 +153,12 @@ jobs:
             echo 'force-stop/process-death persistence: PASS' | tee apps/android/e2e/quarantine-platform-artifacts/lifecycle-results.txt
             echo 'Clearing app storage'
             timeout 30s adb shell pm clear com.zerodeck.app
-            if timeout 30s adb shell run-as com.zerodeck.app test -f /data/user/0/com.zerodeck.app/files/quarantine-feasibility/lifecycle.txt; then
-              echo 'Clear storage unexpectedly retained app-private probe file' >&2
-              exit 1
-            fi
+            if timeout 30s adb shell run-as com.zerodeck.app test -f /data/user/0/com.zerodeck.app/files/quarantine-feasibility/lifecycle.txt; then echo 'Clear storage unexpectedly retained app-private probe file' >&2; exit 1; fi
             echo 'Clear storage removes app-private file: PASS' | tee -a apps/android/e2e/quarantine-platform-artifacts/lifecycle-results.txt
             echo 'Uninstalling and reinstalling app'
             timeout 30s adb uninstall com.zerodeck.app
             timeout 60s adb install /tmp/zerodeck-debug.apk
-            if timeout 30s adb shell run-as com.zerodeck.app test -f /data/user/0/com.zerodeck.app/files/quarantine-feasibility/lifecycle.txt; then
-              echo 'Uninstall/reinstall unexpectedly retained app-private probe file' >&2
-              exit 1
-            fi
+            if timeout 30s adb shell run-as com.zerodeck.app test -f /data/user/0/com.zerodeck.app/files/quarantine-feasibility/lifecycle.txt; then echo 'Uninstall/reinstall unexpectedly retained app-private probe file' >&2; exit 1; fi
             echo 'Uninstall/reinstall removes app-private file: PASS' | tee -a apps/android/e2e/quarantine-platform-artifacts/lifecycle-results.txt
             adb shell getprop ro.build.version.release > apps/android/e2e/quarantine-platform-artifacts/android-release.txt
             adb shell getprop ro.build.version.sdk >> apps/android/e2e/quarantine-platform-artifacts/android-release.txt
