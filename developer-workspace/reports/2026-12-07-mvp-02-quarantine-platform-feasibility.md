@@ -184,15 +184,18 @@ These are feasibility consequences, not a new product policy or implementation p
 
 The existing screens currently show quarantine as unavailable; this report does not claim that a complete capability-driven disabled-state implementation has been tested.
 
-## 7. Outstanding experiments and unknowns
+## 7. Remaining experiments and unknowns
 
-The following are still needed to close 5.1:
+The Owner-approved matrix is recorded in 7A. The browser runtime probes are now complete for the approved browser targets, and the unsupported-state checks already exist in the Web and Android test suites. The remaining evidence gaps are:
 
-- Owner-confirmed supported Web browser/version matrix and Android API/device matrix. The repository currently does not declare a supported browser matrix or Android minimum/target API baseline.
-- Web runtime checks for OPFS/IndexedDB write-read across reload/browser restart, quota failure, persistence grant/denial, private browsing, clear-site-data, Save File Picker support, download fallback, and permission re-prompt behaviour.
-- Android runtime checks for app-private file persistence across process death/restart, low-storage/write failure, Clear storage, uninstall/reinstall, SAF permission persistence/revocation, local and cloud provider restore destinations, duplicate names and provider capability/failure handling.
-- Inspect generated Android manifest and backup-rule XML to confirm actual SecureStore exclusions and determine which future quarantine paths would be included by default.
-- Verify that unsupported capability states remain disabled in the shipped Web and Android UI. No quarantine implementation or real platform lifecycle test was performed in this task.
+- Web: actual private/incognito-mode behavior, clear-site-data behavior, quota-exhaustion failure, real Save File Picker interaction/download fallback, file-handle permission re-prompt, and Safari browser-process restart.
+- Android: app-private storage lifecycle tests have not yet produced a completed emulator result. The isolated test APK builds, but the GitHub-hosted emulator action remains in progress without returning boot or lifecycle evidence.
+- Android: SAF persistable-permission retention/revocation, local/cloud restore destinations, duplicate-name handling and provider-specific errors have not been runtime-tested. Cloud-provider testing requires the chosen provider app and a signed-in test account.
+- Android: the Expo prebuild output contains a manifest referencing SecureStore backup-rule XML resources, but the generated resource search found no matching XML files. The actual backup exclusions and merged manifest therefore remain unverified.
+- Android: the ZeroDeck Gradle build has not produced an APK in this investigation. The attempted build failed during React Native Foojay plugin resolution; the separate minimal APK used for the OS sandbox experiment is explicitly not the ZeroDeck application.
+- Android: the app's effective min/target/compile SDK values remain unestablished because the ZeroDeck Gradle build did not complete.
+
+Task 5.1 remains **Partial**. No quarantine adapter, product UI, cryptographic/key policy, retention policy, restore implementation or source-file disposition behavior was changed.
 
 ## 7A. Owner-confirmed runtime test matrix (2026-12-07)
 
@@ -230,6 +233,50 @@ The approved experiment setup was inspected against the committed Android and We
 - Android API 36 (Android 16) is the latest stable Android platform identified in the current Android Developers platform documentation; Android 17 remains a preview in the current release information. The approved "latest stable" slot should therefore use API 36 for this experiment, alongside API 29, 31 and 34. Sources: https://developer.android.com/latest-updates/ and https://developer.android.com/guide/topics/manifest/uses-sdk-element.html
 
 **Evidence boundary:** this is source/configuration inspection only. No emulator lifecycle test or browser storage probe has been run yet. It establishes the concrete gaps the next isolated test harness must cover; it does not change the product configuration or claim a runtime result.
+
+## 7C. Runtime probes and follow-up evidence (2026-12-07)
+
+### Web browser runtime results
+
+The isolated Playwright browser probe passed on the approved browser matrix. GitHub Actions run [47883390008](https://github.com/REMAREMA6/zero-deck/actions/runs/47883390008) completed successfully for Chrome, Edge, Firefox, Chromium and Playwright WebKit. Actual branded Safari was tested separately through Apple's Safari WebDriver on macOS; run [47883390199](https://github.com/REMAREMA6/zero-deck/actions/runs/47883390199) completed successfully.
+
+Observed results:
+
+- IndexedDB and OPFS were available and passed write/read checks in the tested browser engines.
+- Chrome, Edge, Firefox and the Playwright browser profiles retained the test values after page reload and closing/reopening the persistent browser profile.
+- Actual Apple Safari 27.2 retained IndexedDB and OPFS values after page reload. Safari process/browser restart was not tested.
+- `navigator.storage.persist()` was available but returned `false` in the automated runs. This is an observed CI result, not a claim that all user requests are denied.
+- `navigator.storage.estimate()` returned estimates, but the values are runner/environment-specific and do not establish a reserved or guaranteed quota.
+- Save File Picker API detection was positive in Chrome and Edge and negative in Firefox and actual Safari. This was API capability detection only; an end-to-end user save interaction was not performed.
+- A separate isolated browser profile successfully stored data. This is not an actual private/incognito-mode test.
+- Playwright WebKit is recorded as WebKit only; it is not counted as branded Safari.
+
+### Android generated configuration and runtime status
+
+The Expo prebuild experiment generated a ZeroDeck source manifest with `android:allowBackup="true"` and references to `@xml/secure_store_backup_rules` and `@xml/secure_store_data_extraction_rules`. The captured `backup-rule-files.txt` was empty: no matching XML resource was found under the generated Android resource tree. The app config still sets `configureAndroidBackup: true`. This is an unresolved discrepancy; the backup exclusions must not be claimed as effective.
+
+The ZeroDeck APK build attempt failed before a merged manifest/APK could be produced because Gradle could not resolve `org.gradle.toolchains.foojay-resolver-convention:1.0.0` from its plugin repositories. A direct HTTP fetch of the plugin marker POM succeeded, but Gradle resolution and a refreshed-dependency retry did not. This is a build-toolchain blocker, not evidence of an Android storage-platform failure. The app's effective SDK values remain unknown.
+
+To avoid letting that build blocker prevent a platform-only experiment, the Android workflow now builds a minimal debuggable APK with package ID `com.zerodeck.app`, min SDK 24 and target SDK 36. It is clearly labelled `minimal-sandbox-probe-not-zerodeck-apk`; it contains no ZeroDeck application code and cannot establish ZeroDeck integration or SDK metadata. The approved emulator matrix (API 29, 31, 34, 36) is currently running against this package, but the emulator action has not yet returned completed lifecycle evidence. No Android lifecycle pass is claimed at this point.
+
+### Existing disabled-state verification
+
+Unsupported quarantine behavior is already represented in the product tests:
+
+- `apps/web/e2e/security-workspace.spec.ts` verifies the unavailable quarantine list state and unavailable details state, including the statement that no files are stored or isolated in this build.
+- `apps/android/e2e/maestro/security-workspace.yaml` verifies the unavailable list/details state on Android.
+
+These tests verify that the unsupported feature is not presented as active. They do not verify a storage adapter or platform lifecycle.
+
+### Remaining boundaries
+
+No Android SAF restore destination/provider test has run. In particular, persistable URI permission survival/revocation, local versus cloud providers, duplicate names and provider-specific failures remain unproven. The Android emulator experiment also does not test cloud-provider behavior. Web private browsing, clear-site-data, quota exhaustion, download fallback and real Save File Picker interactions remain untested.
+
+Relevant Actions evidence:
+- Browser matrix: [run 47883390008](https://github.com/REMAREMA6/zero-deck/actions/runs/47883390008)
+- Branded Apple Safari: [run 47883390199](https://github.com/REMAREMA6/zero-deck/actions/runs/47883390199)
+- Core CI: [run 47883390126](https://github.com/REMAREMA6/zero-deck/actions/runs/47883390126)
+- Android emulator attempt: [run 47884533005](https://github.com/REMAREMA6/zero-deck/actions/runs/47884533005)
 
 ## 8. Explicit exclusions
 
