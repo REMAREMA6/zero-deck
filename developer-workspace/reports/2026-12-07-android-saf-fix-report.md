@@ -3,6 +3,7 @@
 **Date:** 2026-12-07  
 **Repository:** `REMAREMA6/zero-deck`  
 **Base:** `main` at `dd4ac22b0ae28bbafa9dc701b2f1b2031719eb74`  
+**Fix commit:** `43798d84fde46a7af8c25af3a765122c2f7f3a3d`  
 **Trigger:** Owner approved fixing D1/D2 from the
 [Outcome 4.7 runtime verification report](2026-12-07-outcome-4-7-runtime-verification-report.md)
 and re-running the Android flow.  

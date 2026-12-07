@@ -11,6 +11,8 @@ verification:
 
 The fix is **not** a production analysis engine. Outcome 4.7 remains **Partial**.
 
+**Published commit:** `43798d84fde46a7af8c25af3a765122c2f7f3a3d`.
+
 ## What changed
 
 - `apps/android/App.tsx` now uses `expo-document-picker` 58.0.5

@@ -2,7 +2,7 @@
 
 **Started:** 2026-12-07
 **Plan:** `developer-workspace/plans/2026-12-07-android-saf-fix-plan.md`
-**Status:** Verified; push pending
+**Status:** Verified and pushed
 
 ## Tasks
 
@@ -23,7 +23,7 @@
 | F4.5 | Restore App.tsx; confirm harness not committed | Done | product `App.tsx` restored to `89bff24a…`; no harness source in repo |
 | F5.1 | Write honest fix report and evidence index | Done | fix report + `evidence/2026-12-07-android-saf-fix/` + `checks.json` |
 | F5.2 | Update implementation tracker, 4.7 runtime tracker, 4.6 note | Done | implementation tracker 4.1/4.6/4.7, runtime tracker Phase 6/F6/F7/B3, 4.6 runtime note; 4.7 stays Partial |
-| F5.3 | Push source fix, tests, docs and evidence | In progress | commit/push source fix, tests, docs and evidence |
+| F5.3 | Push source fix, tests, docs and evidence | Done | pushed in `43798d8` |
 
 ## Findings
 

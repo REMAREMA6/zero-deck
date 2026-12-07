@@ -86,7 +86,7 @@ Verified. The Android picker now uses the provider display name and MIME metadat
 a known MIME type is reported and keeps explicit unknown extensions fail-closed. Tests: domain 62,
 Android 25, Web 25, UI 11; root typecheck clean. Shipped APK `6e2965cb…`; harness APK `6236ab3f…`.
 The harness used the real product `productSupportStatus: supported` and left the 6,487-byte buffer
-zeroed across success, forced failure and cancellation. Outcome 4.7 remains Partial because no
+zeroed across success, forced failure and cancellation. Published in commit `43798d8`. Outcome 4.7 remains Partial because no
 production engine is wired; the screen mapping remains metadata-only. See the
 [fix report](../reports/2026-12-07-android-saf-fix-report.md) and
 [evidence](../evidence/2026-12-07-android-saf-fix/README.md).

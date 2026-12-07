@@ -2,7 +2,7 @@
   "task": "Android SAF filename/support defect fix (Outcome 4.7 follow-up)",
   "date": "2026-12-07",
   "base_commit": "dd4ac22b0ae28bbafa9dc701b2f1b2031719eb74",
-  "fix_commit": null,
+  "fix_commit": "43798d84fde46a7af8c25af3a765122c2f7f3a3d",
   "result": "D1 and D2 fixed at source, unit, and Android runtime level; Outcome 4.7 remains Partial because no production engine is wired",
   "defects": {
     "D1": {

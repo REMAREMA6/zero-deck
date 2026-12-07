@@ -85,7 +85,7 @@ These are the first six of the 53 Architect-defined outcomes. The Architect's so
 > extension-only classification were fixed and re-verified. The app now displays the provider
 > display name; a valid PDF is `supported`, with a MIME fallback for extensionless names. The
 > production-engine integration and metadata-only screen mapping remain open under 4.7. 4.6 remains
-> Done. See [Android SAF fix report](../reports/2026-12-07-android-saf-fix-report.md).
+> Done. Fix commit: `43798d8`. See [Android SAF fix report](../reports/2026-12-07-android-saf-fix-report.md).
 
 ## Section 5 — MVP-02 quarantine and file disposition
 
