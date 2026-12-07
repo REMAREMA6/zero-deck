@@ -82,7 +82,7 @@
 | R5.1 | Sanitized evidence package + index | Done | `developer-workspace/evidence/2026-12-07-4-7-runtime/README.md`, `checks.json` |
 | R5.2 | Honest report (passed / failed / unverified) | Done | `developer-workspace/reports/2026-12-07-outcome-4-7-runtime-verification-report.md` |
 | R5.3 | 4.7 status decision with production-engine blocker | Done | tracker 4.7 row set to Partial; production engine and Android SAF defect retained |
-| R5.4 | Push tracker, report, evidence index to `main` | In progress | this commit |
+| R5.4 | Push tracker, report, evidence index to `main` | Done | evidence/report commit `e747cd6e0e82511ba1f93e16868b9815cf281df9`; this tracker bookkeeping follows |
 
 ## Findings log
 
