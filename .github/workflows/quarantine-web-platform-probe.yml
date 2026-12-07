@@ -1,0 +1,55 @@
+name: ZeroDeck Quarantine Web Platform Probe
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'apps/web/quarantine-feasibility/**'
+      - '.github/workflows/quarantine-web-platform-probe.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/quarantine-feasibility/**'
+      - '.github/workflows/quarantine-web-platform-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quarantine-web-platform-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-storage:
+    name: Browser storage probe (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, chrome, edge, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install browser and OS dependencies
+        run: pnpm --filter @zerodeck/web exec playwright install --with-deps ${{ matrix.browser == 'chrome' && 'chrome' || matrix.browser == 'edge' && 'msedge' || matrix.browser }}
+      - name: Run isolated storage probe
+        env:
+          CI: 'true'
+        run: pnpm --filter @zerodeck/web exec playwright test -c quarantine-feasibility/playwright.config.ts --project=${{ matrix.browser }}
+      - name: Upload browser probe results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quarantine-web-probe-${{ matrix.browser }}
+          if-no-files-found: warn
+          path: apps/web/quarantine-feasibility-results/
