@@ -141,18 +141,21 @@ export async function runLocalFileAnalysis(
 
   let bytes: Uint8Array;
   if (input instanceof Uint8Array) {
-    bytes = input;
+    // Give the engine an owned working copy; never let it retain the caller's buffer.
+    bytes = new Uint8Array(input);
   } else {
     if (input.supportStatus !== 'supported') {
       notifyLifecycle(observer, 'failed');
       return createAnalysisFailureResult();
     }
     try {
-      bytes = await input.readBytes();
-      if (!(bytes instanceof Uint8Array)) {
+      const sourceBytes = await input.readBytes();
+      if (!(sourceBytes instanceof Uint8Array)) {
         notifyLifecycle(observer, 'failed');
         return createAnalysisFailureResult();
       }
+      // The adapter owns its returned buffer. Copy it before handing bytes to the engine.
+      bytes = new Uint8Array(sourceBytes);
     } catch {
       notifyLifecycle(observer, 'failed');
       return createAnalysisFailureResult();
@@ -224,6 +227,10 @@ export async function runLocalFileAnalysis(
     }
     notifyLifecycle(observer, 'failed');
     return createAnalysisFailureResult();
+  } finally {
+    // Clear the private working copy on success, failure, cancellation or interruption.
+    // This is best-effort in managed runtimes; engines must not keep independent copies.
+    bytes.fill(0);
   }
 }
 
