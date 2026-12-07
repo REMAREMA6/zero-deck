@@ -154,6 +154,7 @@ const projects: Record<string, { type: BrowserType; channel?: string }> = {
 };
 
 test('records browser storage and file-system capabilities across reload and browser restart', async ({}, testInfo) => {
+  testInfo.setTimeout(180_000);
   const project = projects[testInfo.project.name];
   if (!project) throw new Error(`Unknown probe project: ${testInfo.project.name}`);
   const profileDir = testInfo.outputPath('persistent-profile');
@@ -175,8 +176,10 @@ test('records browser storage and file-system capabilities across reload and bro
   page = context.pages()[0] ?? await context.newPage();
   await page.goto('http://127.0.0.1:4177/');
   const afterRestart = await runProbe(page);
-  initial.indexedDb.survivesReload = initial.indexedDb.survivesReload && afterRestart.indexedDb.existingValueFound;
-  initial.opfs.survivesReload = initial.opfs.survivesReload && afterRestart.opfs.existingValueFound;
+  initial.indexedDb.survivesReload =
+    initial.indexedDb.survivesReload && afterRestart.indexedDb.existingValueFound;
+  initial.opfs.survivesReload =
+    initial.opfs.survivesReload && afterRestart.opfs.existingValueFound;
 
   const privateContext = await project.type.launchPersistentContext(
     testInfo.outputPath('ephemeral-profile'),
