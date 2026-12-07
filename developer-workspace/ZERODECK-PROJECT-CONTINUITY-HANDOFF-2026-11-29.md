@@ -6,6 +6,8 @@
 **Purpose:** Give a fresh ChatGPT session enough project-specific context to resume responsibly without depending on the previous chat.  
 **Status:** Living handoff snapshot. The GitHub repository and its current records remain authoritative; re-check them before acting.
 
+> **Current-status addendum — 2026-12-04 (supersedes the historical active-work/status snapshots below):** The Developer tracker now records 18 Done, 13 Partial, 4 Blocked and 18 Not Started across 53 outcomes. Outcome 2.7 is **Done** on the basis of the Owner's manual verification of the installed E2E APK across SCR-02–SCR-09 (finding F1 in `engineering-system/facts/findings.md`). Automated Android Maestro/SAF-picker verification remains flaky and is not claimed as passed. Finding F2 (navigation back-stack/hardware-back UX gap) remains a separate open product decision, not a 2.7 acceptance failure. The 2026-11-29 snapshot sections below are historical context; use the current [Developer tracker](tasks/implementation-tracker.md), [task breakdown](tasks/todo.md), [Architect tasks](../openspec/changes/core-product-architecture/tasks.md), [OpenSpec registry](../openspec/tasks-registry.md) and [outcome 2.7 report](reports/2026-11-29-outcome-2-7-implementation-plan.md) for current status. The next eligible Developer outcome must be selected from remaining incomplete work after dependency review; do not resume 2.7.
+
 > **Important:** This is not a replacement for the project tracker, architecture, decisions, Software Rules, or test evidence. It is a map of those sources, a summary of durable context, and a precise handoff of the work that was active when this snapshot was written.
 
 ---
@@ -234,8 +236,8 @@ Round 001 execution record: [`ROUND-001-TEN-INDEPENDENT-CI-RUNS.md`](../re/zerod
 
 ## 11. Known discrepancies and unresolved gates — do not conceal
 
-1. **Developer outcome counts conflict.** `developer-workspace/tasks/implementation-tracker.md` summary says 17 Done, but the enumerated list/adjacent text and Architect records say 16. Reconcile using current code and evidence.
-2. **Outcome 2.7 status conflicts.** Developer tracker says UI integration is In Progress pending native verification; `openspec/tasks-registry.md` says it is the next eligible outcome and first source-integrity subtask is done; the Architect `tasks.md` table may still show it Not Started. Inspect the newest report and workflow state; reconcile Architect/Developer records rather than assuming.
+1. **Developer outcome counts — resolved 2026-12-04.** The current tracker has been recounted from all 53 outcome rows: 18 Done, 13 Partial, 4 Blocked and 18 Not Started. The earlier 17/16 discrepancy is historical and corrected.
+2. **Outcome 2.7 status — resolved 2026-12-04.** The tracker, task breakdown, implementation report, OpenSpec tasks/design/registry and Developer handoff now record 2.7 Done on Owner manual verification. Automated Android Maestro/SAF-picker execution remains unverified/flaky; it is not misrepresented as passed.
 3. **Owner review of architecture pending.** The registry says Product Owner review of the reconciled architecture is pending. Do not describe the architecture as Owner-approved unless an explicit review decision exists.
 4. **Core implementation is not core-stage complete.** Outcomes remain Partial, Blocked and Not Started. No production deployment or live provider integration is authorized by this handoff.
 5. **Software Rules capture remains incomplete/not replication-sufficient.** Open properties and Owner decisions remain in `software-rules/OPEN-PROPERTIES.md`. Do not call it complete.
