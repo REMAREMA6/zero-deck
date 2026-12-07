@@ -20,6 +20,7 @@ export interface AnalysisProgress {
 
 export interface LocalFileByteSource {
   supportStatus: 'supported' | 'not_evaluated' | 'unsupported';
+  /** Returns a fresh disposable buffer; ownership transfers to the analysis orchestrator. */
   readBytes(): Promise<Uint8Array>;
 }
 
@@ -154,8 +155,8 @@ export async function runLocalFileAnalysis(
         notifyLifecycle(observer, 'failed');
         return createAnalysisFailureResult();
       }
-      // Keep the adapter's returned buffer untouched; give the engine a private copy.
-      bytes = new Uint8Array(sourceBytes);
+      // The adapter transfers ownership of this disposable buffer to the orchestrator.
+      bytes = sourceBytes;
     } catch {
       notifyLifecycle(observer, 'failed');
       return createAnalysisFailureResult();
