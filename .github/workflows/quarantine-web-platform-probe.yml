@@ -53,5 +53,5 @@ jobs:
           name: quarantine-web-probe-${{ matrix.browser }}
           if-no-files-found: warn
           path: |
-            apps/web/quarantine-feasibility/quarantine-feasibility-results/
-            apps/web/quarantine-feasibility-results/
+            apps/web/quarantine-feasibility/quarantine-feasibility-results/*.json
+            apps/web/quarantine-feasibility-results/*.json
