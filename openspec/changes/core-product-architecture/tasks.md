@@ -1,7 +1,7 @@
 # Outcome-Level Implementation Plans
 
 > **Plan type:** Architect-authored, outcome-level implementation plans. These are goals and acceptance contracts, not Developer execution breakdowns or step-by-step coding tasks.
-> **Execution status (Architect reconciliation, 2026-11-29):** The plan contains 53 outcomes. The Developer tracker independently reports 16 Done, 13 Partial, 4 Blocked and 20 Not Started. The 16 completed outcomes are 1.6, 2.2, 2.4, 3.1–3.9 and 4.1–4.4. The next eligible Developer outcome remains 2.7 (integrate the preserved owner-supplied UI), subject to its Developer-owned decomposition and dependency review. The checkbox state below reflects only outcomes the Developer tracker marks Done; partial or blocked work remains open.
+> **Execution status (reconciled 2026-12-04):** The plan contains 53 outcomes. The Developer tracker reports 18 Done, 13 Partial, 4 Blocked and 18 Not Started. The completed outcomes are 1.6, 2.2, 2.4, 2.7, 3.1–3.9, 4.1–4.4 and 4.6. Outcome 2.7 was closed on 2026-12-04 on the basis of the Owner's manual verification of the installed E2E APK across SCR-02–SCR-09 (see `engineering-system/facts/findings.md`, F1). Automated Android Maestro/SAF-picker verification remains flaky and is not claimed as passed. The checkbox state below reflects the Developer tracker; partial or blocked work remains open.
 > **Decomposition ownership:** For each authorized plan, the Developer Agent—not the Architect—uses its planning-and-task-breakdown skill, inspects the repository, and creates its own small executable tasks, dependency graph, sequence and checkpoints. The Developer chooses the implementation method within the approved architecture.
 >
 > **Developer rule:** The Developer owns detailed task decomposition, engineering execution planning, implementation and continuous testing. Every delivered outcome must have verification evidence; there is no separate routine testing agent or final catch-all testing phase.
@@ -25,7 +25,7 @@
 - [x] 2.4 Configure GitHub Actions for repeatable package installation, lint/type/static checks and real PostgreSQL-backed integration tests; verify the workflow starts from a clean checkout and fails on a deliberately failing check.
 - [ ] 2.5 Add deterministic test adapters and test fixtures for external boundaries; verify core tests run without Neon, Vercel, email delivery, billing, malware feeds, URL reputation services or live credentials.
 - [ ] 2.6 Document module contracts, local development through the approved CI workflow, test commands and environment variables; verify another Developer can reproduce the core checks using the documentation without owner-side terminal work.
-- [ ] 2.7 Integrate the existing owner-supplied interface into the Web and Android clients; verify SCR-02–SCR-09 (Dashboard, File Selection, Scan Progress, File Result, Website/Link Input, Link Result, Quarantine List and Quarantine Details) reuse the preserved screen components and Next.js preview source rather than being rebuilt from scratch. Preserve layout, visual hierarchy, styling, assets and responsive interaction patterns; adapt navigation/platform bridges/callbacks only where required. Replace sample data, fake progress and demo actions with real domain/service state or truthful unavailable states. Keep SCR-01 Welcome as an optional entry reference unless separately approved; do not promote SCR-10 onward or admin/health/help/privacy-audit/real-time-protection screens into MVP scope merely because they exist.
+- [x] 2.7 Integrate the existing owner-supplied interface into the Web and Android clients; verify SCR-02–SCR-09 (Dashboard, File Selection, Scan Progress, File Result, Website/Link Input, Link Result, Quarantine List and Quarantine Details) reuse the preserved screen components and Next.js preview source rather than being rebuilt from scratch. Preserve layout, visual hierarchy, styling, assets and responsive interaction patterns; adapt navigation/platform bridges/callbacks only where required. Replace sample data, fake progress and demo actions with real domain/service state or truthful unavailable states. Keep SCR-01 Welcome as an optional entry reference unless separately approved; do not promote SCR-10 onward or admin/health/help/privacy-audit/real-time-protection screens into MVP scope merely because they exist.
 
 ## 3. Shared identity, authentication and authorization
 
@@ -111,7 +111,7 @@ The checkbox state above is reconciled against the Developer-owned [implementati
 
 **Blocked outcomes:** 4.5, 5.2, 6.5, 6.6. Their blockers and release gates remain in the Developer tracker and architecture open-decision register.
 
-**Not-started outcomes:** 1.4, 1.5, 2.7, 4.6, 4.7, 5.1, 5.3–5.8, 6.4, 7.1–7.7.
+**Not-started outcomes:** 1.4, 1.5, 4.7, 5.1, 5.3–5.8, 6.4, 7.1–7.7.
 
 This reconciliation does not mean that all completed outcomes are independently approved as production-ready. Completion means the Developer's recorded acceptance evidence supports the scoped outcome. Production engine/provider selection, platform capability proof, legal review, numeric limits and release gates remain separate where stated.
 
