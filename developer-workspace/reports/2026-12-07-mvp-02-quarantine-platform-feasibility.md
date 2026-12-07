@@ -218,6 +218,19 @@ Implementation/test caveats established from official documentation and reposito
 
 The matrix approval closes the Owner-input dependency. It does not close Task 5.1: lifecycle/provider experiments, generated Android backup-rule inspection and unsupported-state verification are still outstanding.
 
+
+## 7B. Follow-up repository inspection (2026-12-07)
+
+The approved experiment setup was inspected against the committed Android and Web projects.
+
+- `apps/android/android/app/build.gradle` does not hard-code the effective minimum or target SDK. It reads `rootProject.ext.minSdkVersion` and `rootProject.ext.targetSdkVersion`; the committed module file alone therefore does not establish the resolved values. The actual generated/merged manifest from a successful Gradle build is required.
+- The committed `apps/android/android/app/src/main/AndroidManifest.xml` sets `android:allowBackup="true"` and references `@xml/secure_store_backup_rules` and `@xml/secure_store_data_extraction_rules`. Those XML resources are not present in the committed `app/src/main/res/xml` tree. The existing Android E2E workflow runs Expo prebuild with `--clean` before building, so the generated XML must be captured from that build rather than inferred from the checked-in manifest.
+- The existing Android emulator workflow builds and runs on API 35 only. It does not currently execute the approved API 29, 31, 34 and latest-stable matrix, and its Maestro flows are UI smoke tests rather than quarantine-storage lifecycle tests.
+- The existing Playwright config has no browser project matrix. Its current E2E suite is not evidence of Chrome, Edge, Firefox or Safari storage behaviour. A Playwright WebKit result would still not count as branded Safari.
+- Android API 36 (Android 16) is the latest stable Android platform identified in the current Android Developers platform documentation; Android 17 remains a preview in the current release information. The approved "latest stable" slot should therefore use API 36 for this experiment, alongside API 29, 31 and 34. Sources: https://developer.android.com/latest-updates/ and https://developer.android.com/guide/topics/manifest/uses-sdk-element.html
+
+**Evidence boundary:** this is source/configuration inspection only. No emulator lifecycle test or browser storage probe has been run yet. It establishes the concrete gaps the next isolated test harness must cover; it does not change the product configuration or claim a runtime result.
+
 ## 8. Explicit exclusions
 
 - No encryption algorithm, cipher/mode, key hierarchy, key protection level, key rotation, recovery or key-loss decision.
