@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const root = resolve(process.cwd(), 'quarantine-feasibility');
+const root = resolve(process.cwd());
 const server = createServer(async (request, response) => {
   if (request.url !== '/' && request.url !== '/index.html') {
     response.writeHead(404).end('Not found');
