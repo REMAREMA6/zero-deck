@@ -55,3 +55,10 @@ Task breakdown: [Outcome 6.1 task breakdown](2026-12-08-outcome-6-1-task-breakdo
 | Android E2E [47991908995](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908995) | In progress | Re-runs native file selection and URL-check flow with the corrected picker interaction. |
 | Core CI [47991909036](https://github.com/REMAREMA6/zero-deck/actions/runs/47991909036) | In progress | Validates the latest Android test revision. |
 | Software Rules validation [47991908948](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908948) | Passed | Capture schema, completeness and cross-reference validation passed. |
+
+
+| Android E2E [47991908995](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908995) | Failed at offscreen action | DocumentsUI file selection succeeded and the analysis-status page appeared. “View quarantine” was below the fold, so the test needed to scroll the screen. |
+| Android Maestro scroll correction | Committed | Added `scrollUntilVisible` before “View quarantine” and “View quarantine details” in commit `07024aa5abbfaeaa850bbc98b8b70aa4770365ae`. |
+| Android E2E [47994568361](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568361) | In progress | Validates the corrected scroll behavior and remaining URL-check interaction. |
+| Core CI [47994568366](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568366) | In progress | Validates latest test changes. |
+| Software Rules validation [47994568370](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568370) | In progress | Revalidates capture records and references. |
