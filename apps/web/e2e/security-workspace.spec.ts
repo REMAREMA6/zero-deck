@@ -12,10 +12,23 @@ const runtimeCaptures = new WeakMap<Page, RuntimeCapture>();
 function safeUrl(raw: string) {
   try {
     const url = new URL(raw);
-    return `${url.origin}${url.pathname}`;
+    if (
+      url.hostname === '127.0.0.1' &&
+      url.port === '3100' &&
+      url.pathname.startsWith('/api/')
+    ) {
+      return `${url.origin}${url.pathname}`;
+    }
+    return '[redacted-url]';
   } catch {
     return '[unparseable-url]';
   }
+}
+
+function redactDiagnosticText(value: string) {
+  return value
+    .replace(/\bhttps?:\/\/[^\s"'<>]+/gi, '[redacted URL]')
+    .replace(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\b/gi, '[redacted host]');
 }
 
 test.beforeEach(async ({ page }) => {
@@ -46,13 +59,17 @@ test.beforeEach(async ({ page }) => {
   page.on('console', (message) =>
     capture.console.push({
       type: message.type(),
-      text: message.text().slice(0, 1200),
+      text: redactDiagnosticText(message.text()).slice(0, 1200),
     }),
   );
-  page.on('pageerror', (error) => capture.pageErrors.push(error.message));
+  page.on('pageerror', (error) => capture.pageErrors.push(redactDiagnosticText(error.message)));
 
   await page.addInitScript(() => {
     const trace: Array<Record<string, unknown>> = [];
+    const redactDiagnosticText = (value: string) =>
+      value
+        .replace(/\\bhttps?:\\/\\/[^\\s"'<>]+/gi, '[redacted URL]')
+        .replace(/\\b(?:[a-z0-9-]+\\.)+[a-z]{2,}(?::\\d+)?\\b/gi, '[redacted host]');
     (
       window as Window & { __zdRuntimeEvidence?: Array<Record<string, unknown>> }
     ).__zdRuntimeEvidence = trace;
@@ -64,10 +81,10 @@ test.beforeEach(async ({ page }) => {
         id: element.id || null,
         role: element.getAttribute('role'),
         ariaLabel: element.getAttribute('aria-label'),
-        text: (element.innerText || element.textContent || '').trim().slice(0, 240),
+        text: redactDiagnosticText((element.innerText || element.textContent || '').trim()).slice(0, 240),
         value:
           'value' in element
-            ? String((element as HTMLInputElement).value).slice(0, 240)
+            ? redactDiagnosticText(String((element as HTMLInputElement).value)).slice(0, 240)
             : undefined,
       };
     };
@@ -82,14 +99,14 @@ test.beforeEach(async ({ page }) => {
               document.querySelectorAll('[role="menu"], [role="menuitem"]'),
             ).map((element) => ({
               role: element.getAttribute('role'),
-              text: (element.textContent || '').trim().slice(0, 160),
+              text: redactDiagnosticText((element.textContent || '').trim()).slice(0, 160),
             }));
             trace.push({
               stage: 'after-event-dispatch',
               eventType,
               target,
               time: performance.now(),
-              bodyText: (document.body?.innerText || '').slice(0, 2400),
+              bodyText: redactDiagnosticText(document.body?.innerText || '').slice(0, 2400),
               menus,
             });
           }, 0);
@@ -143,7 +160,7 @@ test.afterEach(async ({ page }, testInfo) => {
           id: element.id || null,
           role: element.getAttribute('role'),
           ariaLabel: element.getAttribute('aria-label'),
-          text: (element.innerText || element.textContent || '').trim().slice(0, 240),
+          text: redactDiagnosticText((element.innerText || element.textContent || '').trim()).slice(0, 240),
           disabled:
             'disabled' in element ? Boolean((element as HTMLButtonElement).disabled) : false,
           bounds: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
@@ -200,7 +217,7 @@ test.afterEach(async ({ page }, testInfo) => {
             tag: element.tagName.toLowerCase(),
             id: element.id || null,
             className: typeof element.className === 'string' ? element.className.slice(0, 240) : '',
-            text: (element.innerText || element.textContent || '').trim().slice(0, 160),
+            text: redactDiagnosticText((element.innerText || element.textContent || '').trim()).slice(0, 160),
             bounds: {
               x: rect.x,
               y: rect.y,
@@ -232,8 +249,8 @@ test.afterEach(async ({ page }, testInfo) => {
           x: window.scrollX,
           y: window.scrollY,
         },
-        bodyText: (document.body?.innerText || '').slice(0, 12000),
-        domSnapshot: (document.body?.innerHTML || '').slice(0, 60000),
+        bodyText: redactDiagnosticText(document.body?.innerText || '').slice(0, 12000),
+        domSnapshot: redactDiagnosticText(document.body?.innerHTML || '').slice(0, 60000),
         interactiveElements: interactive,
         overflowCandidates,
         eventTrace:
@@ -260,7 +277,14 @@ test.afterEach(async ({ page }, testInfo) => {
   };
   await writeFile(testInfo.outputPath('runtime-evidence.json'), JSON.stringify(evidence, null, 2));
   await page
-    .screenshot({ path: testInfo.outputPath('final-screen.png'), fullPage: true })
+    .screenshot({
+      path: testInfo.outputPath('final-screen.png'),
+      fullPage: true,
+      mask: [
+        page.getByText(/https?:\\/\\//),
+        page.getByText(/\\b(?:[a-z0-9-]+\\.)+[a-z]{2,}\\b/i),
+      ],
+    })
     .catch(() => undefined);
 });
 
@@ -454,9 +478,12 @@ test('file selection reads metadata only and reports the unavailable analysis st
   );
 });
 
-test('website check requires explicit consent, resets consent after edits, and never fetches the destination', async ({
-  page,
-}) => {
+test.describe('website check consent privacy', () => {
+  test.use({ screenshot: 'off', trace: 'off', video: 'off' });
+
+  test('website check requires explicit consent, resets consent after edits, and never fetches the destination', async ({
+    page,
+  }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openDashboard(page);
   let destinationRequested = false;
@@ -548,8 +575,9 @@ test('website check requires explicit consent, resets consent after edits, and n
   });
   await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/No approved provider response was available/).first()).toBeVisible();
-  expect(urlCheckRequests).toBe(1);
-  expect(destinationRequested).toBe(false);
+    expect(urlCheckRequests).toBe(1);
+    expect(destinationRequested).toBe(false);
+  });
 });
 
 test('website result keeps denied and cancelled states distinct', async ({ page }) => {
