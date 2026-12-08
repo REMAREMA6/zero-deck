@@ -1,6 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
+test.use({ screenshot: 'off', trace: 'off', video: 'off' });
+
 type RuntimeCapture = {
   network: Array<Record<string, unknown>>;
   console: Array<Record<string, unknown>>;
@@ -53,7 +55,7 @@ test.beforeEach(async ({ page }) => {
       stage: 'request-failed',
       method: request.method(),
       url: safeUrl(request.url()),
-      failure: request.failure()?.errorText ?? 'unknown',
+      failure: redactDiagnosticText(request.failure()?.errorText ?? 'unknown'),
     }),
   );
   page.on('console', (message) =>
@@ -80,7 +82,7 @@ test.beforeEach(async ({ page }) => {
         tag: element.tagName.toLowerCase(),
         id: element.id || null,
         role: element.getAttribute('role'),
-        ariaLabel: element.getAttribute('aria-label'),
+        ariaLabel: redactDiagnosticText(element.getAttribute('aria-label') || '') || null,
         text: redactDiagnosticText((element.innerText || element.textContent || '').trim()).slice(0, 240),
         value:
           'value' in element
@@ -239,7 +241,7 @@ test.afterEach(async ({ page }, testInfo) => {
         )
         .slice(0, 60);
       return {
-        url: location.href,
+        url: `${location.origin}${location.pathname}`,
         title: document.title,
         readyState: document.readyState,
         viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -275,6 +277,12 @@ test.afterEach(async ({ page }, testInfo) => {
     instrumentationLimit:
       'Generic event/DOM/network capture does not prove a particular application handler function was invoked. Add a targeted spy or application trace marker when that distinction is necessary.',
   };
+  if (testInfo.title.startsWith('website check requires explicit consent')) {
+    const serializedEvidence = JSON.stringify(evidence);
+    for (const sensitiveValue of ['reputation.example', 'private=sentinel', 'clipboard-sentinel']) {
+      expect(serializedEvidence).not.toContain(sensitiveValue);
+    }
+  }
   await writeFile(testInfo.outputPath('runtime-evidence.json'), JSON.stringify(evidence, null, 2));
   await page
     .screenshot({
