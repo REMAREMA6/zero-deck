@@ -61,3 +61,8 @@ This is a Developer-owned execution breakdown. It does not rewrite the Architect
 ### Android flow follow-up
 
 The DocumentsUI selection fix was confirmed by Android run [47991908995](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908995): the selected filename and metadata displayed and the flow reached the analysis-status screen. The next failure was a test-only viewport issue: “View quarantine” and “View quarantine details” are below the fold in the screen's ScrollView. Added `scrollUntilVisible` before both actions in commit `07024aa5abbfaeaa850bbc98b8b70aa4770365ae`. Current rerun: Android [47994568361](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568361), Core CI [47994568366](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568366), Software Rules [47994568370](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568370).
+
+
+## Latest Android follow-up (2026-12-08)
+
+Android run [47994568361](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568361) passed both APK builds, emulator boot, DocumentsUI file selection, analysis-status navigation, quarantine list and quarantine details. It then reached the dashboard URL input but failed to locate the Check button while the keyboard was open / action was outside the visible viewport. The test now dismisses the keyboard with Maestro `pressKey: BACK`, scrolls the Check action into view, and allows 20 seconds for that scroll. Correction committed in `ab056070c4eba06534d6dc00a55366562f3673d2`. A new Android/Core CI/Software Rules run is pending or in progress; do not claim Android native verification until that rerun passes.
