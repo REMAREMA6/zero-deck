@@ -501,13 +501,34 @@ test('website check requires explicit consent, resets consent after edits, and n
   await expect(consent).not.toBeChecked();
   expect(urlCheckRequests).toBe(0);
 
-  await page.getByLabel('Website link').fill('https://reputation.example/path');
+  const websiteInput = page.getByLabel('Website link');
+  await websiteInput.fill('javascript:alert(1)');
+  await websiteInput.press('Enter');
+  await expect(page.getByText('Enter a valid HTTP or HTTPS URL', { exact: true })).toBeVisible();
+  await expect(checkButton).toBeDisabled();
+  expect(urlCheckRequests).toBe(0);
+
+  await websiteInput.fill('https://reputation.example/path');
   await expect(checkButton).toBeDisabled();
   expect(urlCheckRequests).toBe(0);
 
   await consent.click();
   await expect(checkButton).toBeEnabled();
-  await page.getByLabel('Website link').fill('https://reputation.example/changed?private=sentinel');
+  await websiteInput.fill('https://reputation.example/changed?private=sentinel');
+  await expect(consent).not.toBeChecked();
+  await expect(checkButton).toBeDisabled();
+  expect(urlCheckRequests).toBe(0);
+
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(async () => {
+    await navigator.clipboard.writeText(
+      'https://reputation.example/pasted?private=clipboard-sentinel',
+    );
+  });
+  await page.getByRole('button', { name: 'Paste', exact: true }).click();
+  await expect(websiteInput).toHaveValue(
+    'https://reputation.example/pasted?private=clipboard-sentinel',
+  );
   await expect(consent).not.toBeChecked();
   await expect(checkButton).toBeDisabled();
   expect(urlCheckRequests).toBe(0);
@@ -520,7 +541,7 @@ test('website check requires explicit consent, resets consent after edits, and n
   await checkButton.click();
   const request = await requestPromise;
   expect(JSON.parse(request.postData() ?? '{}')).toEqual({
-    url: 'https://reputation.example/changed?private=sentinel',
+    url: 'https://reputation.example/pasted?private=clipboard-sentinel',
     consent: true,
   });
   await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
