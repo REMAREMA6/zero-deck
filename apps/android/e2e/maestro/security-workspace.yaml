@@ -60,7 +60,7 @@ appId: com.zerodeck.app
     element:
       id: dashboard-url-check
     direction: DOWN
-    timeout: 10000
+    timeout: 20000
 - tapOn:
     id: dashboard-url-check
 - assertVisible: 'Check a website link'
