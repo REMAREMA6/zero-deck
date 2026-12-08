@@ -1,1 +1,0 @@
-ZeroDeck Android emulator file-picker fixture. This file contains no malware and is used only to verify metadata-only selection.

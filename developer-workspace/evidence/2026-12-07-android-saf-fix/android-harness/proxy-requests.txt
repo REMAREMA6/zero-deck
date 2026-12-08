@@ -1,3 +1,0 @@
-CONNECT   Dec 07 12:11:23.741 [51710]: Connect (file descriptor 2): 127.0.0.1
-CONNECT   Dec 07 12:11:23.742 [51710]: Request (file descriptor 2): CONNECT android.googleapis.com:443 HTTP/1.1
-CONNECT   Dec 07 12:11:23.754 [51710]: Established connection to host "android.googleapis.com" using file descriptor 3.

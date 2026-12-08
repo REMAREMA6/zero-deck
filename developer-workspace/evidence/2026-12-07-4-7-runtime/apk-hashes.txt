@@ -1,4 +1,0 @@
-shipped APK sha256
-bbee1f4b102609982ac01bce857190ad72722fad6b90a695a2ec704ba104c24f  /tmp/zd47-evidence/android/zerodeck-shipped.apk
-harness APK sha256
-920acdd880f82f0bfdf852e8d5382ec3ec70794d44140202b4b8f86fbfe4e8ea  /tmp/zd47-evidence/android/zerodeck-harness.apk

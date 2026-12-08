@@ -52,23 +52,20 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     const accountId = randomUUID();
     await createAccount(accountId);
     await grantWebsitePermission(accountId);
-    const lookup = vi.fn(async () => ({
-      verdict: 'no_match',
-      explanation: 'No known match was returned.',
-    }));
-    const service = createUrlCheckService(pool, { lookup });
+    const provider = new FakeUrlCheckProvider();
+    const service = createUrlCheckService(pool, provider);
 
     expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
       status: 'blocked',
       reason: 'eligibility_unknown',
     });
-    expect(lookup).not.toHaveBeenCalled();
+    expect(provider.calls).toHaveLength(0);
     await setUrlGates(accountId, false, true);
     expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
       status: 'blocked',
       reason: 'pro_required',
     });
-    expect(lookup).not.toHaveBeenCalled();
+    expect(provider.calls).toHaveLength(0);
     await pool.query('UPDATE account_entitlements SET pro_active = true WHERE account_id = $1', [
       accountId,
     ]);
@@ -79,7 +76,7 @@ describe('MVP-03 independent URL-check authorization gates', () => {
       status: 'blocked',
       reason: 'activation_disabled',
     });
-    expect(lookup).not.toHaveBeenCalled();
+    expect(provider.calls).toHaveLength(0);
   });
 
   it('calls the provider only after permission, both independent gates and consent pass', async () => {
@@ -88,21 +85,23 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     await createAccount(accountId);
     await grantWebsitePermission(accountId);
     await setUrlGates(accountId, true, true);
-    const lookup = vi.fn(async () => ({
-      verdict: 'no_match',
-      explanation: 'No known match was returned. This is not a safety guarantee.',
-    }));
-    const service = createUrlCheckService(pool, { lookup });
+    const provider = new FakeUrlCheckProvider({
+      response: {
+        verdict: 'no_match',
+        explanation: 'No known match was returned. This is not a safety guarantee.',
+      },
+    });
+    const service = createUrlCheckService(pool, provider);
 
     await expect(service.check(accountId, 'https://example.com/path', false)).rejects.toThrow();
-    expect(lookup).not.toHaveBeenCalled();
+    expect(provider.calls).toHaveLength(0);
     expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
       status: 'completed',
       verdict: 'no_match',
       explanation: 'No known match was returned. This is not a safety guarantee.',
     });
-    expect(lookup).toHaveBeenCalledTimes(1);
-    expect(lookup).toHaveBeenCalledWith({
+    expect(provider.calls).toHaveLength(1);
+    expect(provider.calls[0]).toMatchObject({
       url: 'https://example.com/path',
       signal: expect.any(AbortSignal),
     });
@@ -110,12 +109,12 @@ describe('MVP-03 independent URL-check authorization gates', () => {
 
   it('rejects unsupported schemes, malformed URLs and embedded credentials before dispatch', async () => {
     if (!pool) throw new Error('PostgreSQL is unavailable.');
-    const lookup = vi.fn();
-    const service = createUrlCheckService(pool, { lookup });
+    const provider = new FakeUrlCheckProvider();
+    const service = createUrlCheckService(pool, provider);
     for (const value of ['javascript:alert(1)', 'file:///etc/passwd', '***example.com']) {
       await expect(service.check(randomUUID(), value, true)).rejects.toThrow();
     }
-    expect(lookup).not.toHaveBeenCalled();
+    expect(provider.calls).toHaveLength(0);
   });
 
   it('does not make a provider call when no provider is configured', async () => {
