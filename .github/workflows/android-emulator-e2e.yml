@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: zerodeck-android-emulator-e2e-${{ github.ref }}
+  group: zerodeck-android-emulator-e2e-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -180,19 +180,19 @@ jobs:
           mkdir -p apps/android/e2e/artifacts
           {
             echo "=== ADB devices ==="
-            adb devices -l
+            timeout 15s adb devices -l || true
             echo "=== Foreground activity ==="
-            adb shell dumpsys activity activities
+            timeout 15s adb shell dumpsys activity activities || true
             echo "=== Window state ==="
-            adb shell dumpsys window windows
+            timeout 15s adb shell dumpsys window windows || true
             echo "=== Installed ZeroDeck package ==="
-            adb shell dumpsys package com.zerodeck.app
-            echo "=== Emulator logcat ==="
-            adb logcat -d -v threadtime
+            timeout 15s adb shell dumpsys package com.zerodeck.app || true
+            echo "=== Recent emulator logcat (bounded) ==="
+            timeout 20s adb logcat -d -t 3000 -v threadtime || true
             echo "=== Emulator processes ==="
-            ps -ef | grep -E '[e]mulator|[q]emu'
+            ps -ef | grep -E '[e]mulator|[q]emu' || true
             echo "=== AVD files ==="
-            find "$HOME/.android/avd" -maxdepth 3 -type f -print 2>/dev/null
+            find "$HOME/.android/avd" -maxdepth 3 -type f -print 2>/dev/null || true
             echo "=== Emulator crash/log files ==="
             find "$HOME/.android" /tmp -maxdepth 3 -type f -print 2>/dev/null | grep -Ei 'emulator.*\\.log|crash.*\\.log|emu.*\\.log' || true
           } 2>&1 | tee apps/android/e2e/artifacts/emulator-runner-diagnostics.log

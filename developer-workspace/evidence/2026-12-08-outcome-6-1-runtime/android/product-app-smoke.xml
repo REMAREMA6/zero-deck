@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="zd35" tests="1" failures="0" time="21.182" timestamp="2026-12-08T09:06:37">
+    <testcase id="product-app-smoke" name="product-app-smoke" classname="product-app-smoke" file="apps/android/e2e/maestro/product-app-smoke.yaml" time="21.158" timestamp="2026-12-08T09:06:37" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

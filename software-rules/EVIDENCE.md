@@ -91,3 +91,13 @@ The evidence register contains material produced for different purposes. Apply t
 See [Origin, Ownership and Target Register](ORIGIN-AND-OWNERSHIP.md) and the [decision record](../developer-workspace/decisions/2026-11-29-software-rules-provenance-and-agent-ownership.md).
 
 Provenance rule: retain source details already present in the originating records. If a source was not specified, mark it unspecified. Do not invent or research a source merely to fill a gap during this classification work.
+
+
+## ZeroDeck implementation source and verification evidence — Outcome 6.1
+
+| Evidence ID | Artifact | Immutable revision / run | Use |
+|---|---|---|---|
+| EVD-SRC-ZD-URL-001 | First-party ZeroDeck website-check implementation source: shared SCR-06 screen, API URL-check service/routes, Fastify app logging path, API redaction and persistence tests, Web consent E2E test. | Commit `e245530d7014c9e5a4c73e82b840ce7461073abc`; exact paths are recorded in `capture.json`. | Source-derived facts for consent state/reset and API consent gate, URL-check logging and protected-work persistence boundaries. Not deployed-runtime evidence. |
+| EVD-TEST-ZD-URL-001 | [ZeroDeck Core CI run 47983704312](https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312) | Head commit `e245530d7014c9e5a4c73e82b840ce7461073abc`; quality job `147198881516`. | Formatting, typecheck, unit tests, PostgreSQL integration tests, all-client/backend build and Web Playwright E2E passed. Supporting CI/browser test evidence only; not a deployed-product runtime observation. |
+
+Developer source-derived rules `ZD-SRC-LINK-001` and `ZD-SRC-LINK-002` reference these records and remain `unverified` in the capture. No ZeroDeck runtime rule is claimed. Native Android E2E remains a separate pending verification path.

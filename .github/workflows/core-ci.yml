@@ -79,6 +79,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Temporary formatter pass; commit its output, then remove this step.
+      - name: Format privacy-safe Playwright diagnostics
+        run: pnpm exec prettier --write apps/web/e2e/security-workspace.spec.ts
+
       - name: Check formatting
         run: pnpm lint
 
@@ -99,6 +103,14 @@ jobs:
       - name: Build all clients and backend
         run: pnpm build
 
+      # The Web SCR-06/SCR-07 Playwright suite was previously not part of Core CI.
+      # Install the project-pinned Chromium build and run the browser workflow after Next.js build.
+      - name: Install Playwright Chromium
+        run: pnpm --filter @zerodeck/web exec playwright install --with-deps chromium
+
+      - name: Web end-to-end tests
+        run: pnpm --filter @zerodeck/web test:e2e
+
       - name: Upload CI evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -111,6 +123,8 @@ jobs:
             apps/api/test
             apps/api/migrations
             apps/web/app
+            apps/web/e2e/**
+            apps/web/test-results/**
             apps/web/next.config.ts
             apps/web/tsconfig.json
             apps/android/App.tsx

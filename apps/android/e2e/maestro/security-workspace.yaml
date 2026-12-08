@@ -15,8 +15,12 @@ appId: com.zerodeck.app
     index: 0
     optional: false
 - waitForAnimationToEnd
-- tapOn: '.*zerodeck-native-e2e-fixture\.txt.*'
-- assertVisible: '.*zerodeck-native-e2e-fixture\.txt.*'
+# Select the DocumentsUI row itself; tapping the filename launches an external viewer.
+- tapOn:
+    id: com.google.android.documentsui:id/item_root
+    index: 0
+- assertVisible: '.*Selected:.*zerodeck-native-e2e-fixture\.txt.*'
+- assertVisible: '.*129 bytes.*text/plain.*'
 - takeScreenshot: 01-file-selection
 - tapOn: 'Continue to analysis status'
 - assertVisible: 'Analysis unavailable'
@@ -26,10 +30,20 @@ appId: com.zerodeck.app
 - assertVisible: 'Analysis status'
 - assertVisible: 'Not performed'
 - takeScreenshot: 03-file-result
+- scrollUntilVisible:
+    element:
+      text: 'View quarantine'
+    direction: DOWN
+    timeout: 20000
 - tapOn: 'View quarantine'
 - assertVisible: 'Quarantined files'
 - assertVisible: 'No quarantined files'
 - takeScreenshot: 04-quarantine-list
+- scrollUntilVisible:
+    element:
+      text: 'View quarantine details'
+    direction: DOWN
+    timeout: 10000
 - tapOn: 'View quarantine details'
 - assertVisible: 'Quarantine details unavailable'
 - takeScreenshot: 05-quarantine-details
@@ -41,6 +55,12 @@ appId: com.zerodeck.app
 - tapOn:
     id: dashboard-url-input
 - inputText: 'https://example.invalid'
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      id: dashboard-url-check
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: dashboard-url-check
 - assertVisible: 'Check a website link'
@@ -51,7 +71,7 @@ appId: com.zerodeck.app
     id: check-link
 - assertVisible: 'Link scan result'
 - assertVisible: 'Check unavailable'
-- assertVisible: 'No production website reputation provider is configured'
+- assertVisible: '.*No production website reputation provider is configured in this test build.*'
 - takeScreenshot: 07-link-result
 - tapOn: 'Back to Home'
 - assertVisible: 'Your security'

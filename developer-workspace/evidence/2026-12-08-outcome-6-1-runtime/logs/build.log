@@ -1,0 +1,76 @@
+$ pnpm --filter @zerodeck/contracts build && pnpm --filter @zerodeck/domain build && pnpm --filter @zerodeck/api build && pnpm --filter @zerodeck/web build && pnpm --filter @zerodeck/android export
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.build.json
+$ tsc -p tsconfig.json
+$ node ../../scripts/copy-ui-icon-fonts.mjs
+$ next build
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 2.5s
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 12.6s
+  Running TypeScript ...
+  Finished TypeScript in 3.6s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/16) ...
+  Generating static pages using 3 workers (4/16) 
+  Generating static pages using 3 workers (8/16) 
+  Generating static pages using 3 workers (12/16) 
+✓ Generating static pages using 3 workers (16/16) in 292ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /account
+├ ƒ /api/account/deletion
+├ ƒ /api/accounts
+├ ƒ /api/session
+├ ƒ /api/sessions
+├ ƒ /api/sessions/current
+├ ƒ /api/sessions/current/rotate
+├ ƒ /api/sessions/logout-all
+├ ƒ /api/url-checks
+├ ○ /file-analysis
+├ ○ /login
+├ ○ /register
+└ ○ /security
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+$ expo export --platform android
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android Bundled 39367ms apps/android/index.ts (2991 modules)
+
+› Assets (19):
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/AntDesign.ttf (130KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Entypo.ttf (66KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/EvilIcons.ttf (13KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ttf (56KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome.ttf (166KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome5_Brands.ttf (134KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome5_Regular.ttf (34KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome5_Solid.ttf (203KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome6_Brands.ttf (209KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome6_Regular.ttf (68KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome6_Solid.ttf (424KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Fontisto.ttf (314KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Foundation.ttf (57KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.ttf (390KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf (1.3MB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialIcons.ttf (357KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Octicons.ttf (69KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/SimpleLineIcons.ttf (54KB)
+../../node_modules/.pnpm/@expo+vector-icons@15.1.1_expo-font@58.0.12_expo@58.0.26_react-native@0.88.0_@babel+cor_8c6c7bf3ae8ff9754655a8067bcc18ca/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Zocial.ttf (26KB)
+
+› android bundles (1):
+_expo/static/js/android/index-ca3043b33c43194d9808390b14d21e69.hbc (4.9MB)
+
+› Files (1):
+metadata.json (1.3KB)
+
+Exported: dist

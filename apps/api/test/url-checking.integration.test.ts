@@ -87,24 +87,36 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     await createAccount(accountId);
     await grantWebsitePermission(accountId);
     await setUrlGates(accountId, true, true);
+    const submittedUrl =
+      'https://example.com/private-path-sentinel?access_token=query-secret-sentinel';
     const lookup = vi.fn(async () => ({
       verdict: 'no_match',
       explanation: 'No known match was returned. This is not a safety guarantee.',
     }));
     const service = createUrlCheckService(pool, { lookup });
 
-    await expect(service.check(accountId, 'https://example.com/path', false)).rejects.toThrow();
+    await expect(service.check(accountId, submittedUrl, false)).rejects.toThrow();
     expect(lookup).not.toHaveBeenCalled();
-    expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
+    expect(await service.check(accountId, submittedUrl, true)).toEqual({
       status: 'completed',
       verdict: 'no_match',
       explanation: 'No known match was returned. This is not a safety guarantee.',
     });
     expect(lookup).toHaveBeenCalledTimes(1);
     expect(lookup).toHaveBeenCalledWith({
-      url: 'https://example.com/path',
+      url: submittedUrl,
       signal: expect.any(AbortSignal),
     });
+
+    const persistedWork = await pool.query<{ record: string }>(
+      'SELECT to_jsonb(work_item)::text AS record FROM protected_work_items AS work_item WHERE account_id = $1',
+      [accountId],
+    );
+    expect(persistedWork.rows).toHaveLength(1);
+    const persistedRecords = persistedWork.rows.map((row) => row.record).join('');
+    expect(persistedRecords).not.toContain('private-path-sentinel');
+    expect(persistedRecords).not.toContain('access_token');
+    expect(persistedRecords).not.toContain('query-secret-sentinel');
   });
 
   it('rejects unsupported schemes, malformed URLs and embedded credentials before dispatch', async () => {

@@ -215,14 +215,17 @@ export default function WebsiteLinkScreen({
                 <Switch
                   value={consent}
                   onValueChange={setConsent}
-                  accessibilityLabel="Consent to sharing this URL with the approved reputation provider"
+                  accessibilityLabel="Consent to sending this URL to ZeroDeck and its selected reputation provider"
                   testID="url-sharing-consent"
                   trackColor={{ false: '#C8D4E5', true: '#8DBBFA' }}
                   thumbColor={consent ? C.blue : '#FFFFFF'}
                 />
                 <Text style={s.consentText}>
-                  I agree to send this URL to the approved reputation provider for this check. Do
-                  not submit links containing private tokens or sensitive information.
+                  The complete URL you submit—including its path, query parameters and any
+                  fragment—will be sent to ZeroDeck&apos;s website-check service and, when
+                  configured, its selected reputation provider to check for known threats. Do not
+                  submit private links or URLs containing passwords, access tokens, or personal
+                  information.
                 </Text>
               </View>
 

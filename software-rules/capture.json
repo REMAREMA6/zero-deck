@@ -307,6 +307,53 @@
         "The current workflow does not implement retained scan history; any future persistence requires a separate purpose, retention and deletion policy.",
         "No production analysis engine or deployed product runtime was selected or observed."
       ]
+    },
+    {
+      "ruleId": "ZD-SRC-LINK-001",
+      "facet": "authorization-permissions",
+      "subject": "MVP-LINK-001 explicit URL-sharing consent",
+      "proposition": "The shared SCR-06 website-link screen initializes consent as false, clears consent when the URL is edited or pasted, and invokes its check callback only after the submitted value passes HTTP/HTTPS URL validation and explicit consent is true. The API URL-check service also rejects a request without consent before provider lookup.",
+      "reasoning": "The shared WebsiteLinkScreen source initializes the consent state to false, resets it in the input-change and paste handlers, validates the trimmed value, checks consent, and only then invokes onCheckLink. The API service checks the consent argument before URL parsing and provider lookup. The Web Playwright test verifies the unchecked initial state, no API request before consent, invalid-scheme rejection, reset after editing and clipboard paste, and one request after consent.",
+      "sourceEvidenceRefs": [
+        "EVD-SRC-ZD-URL-001",
+        "EVD-TEST-ZD-URL-001"
+      ],
+      "assumptions": [],
+      "reachability": "established",
+      "buildInclusion": "established",
+      "deployment": "unknown",
+      "execution": "established",
+      "verificationState": "unverified",
+      "linkedRuntimeRuleIds": [],
+      "limitations": [
+        "Source-derived rule; no runtime rule is asserted by this record.",
+        "The Web Playwright test does not prove native Android runtime behavior; the Android Emulator E2E workflow remains pending.",
+        "A provider-specific disclosure cannot name the production provider because no provider is selected or configured.",
+        "The Owner's exact URL normalization policy ZD-Q-WEB-003 remains unresolved."
+      ]
+    },
+    {
+      "ruleId": "ZD-SRC-LINK-002",
+      "facet": "persistence",
+      "subject": "MVP-LINK-001 submitted URL diagnostics and protected-work persistence",
+      "proposition": "The URL-check service does not persist the submitted URL as part of the protected-work record. The tested Fastify request-log path does not emit submitted URL path, query, fragment, embedded credential, or session-token sentinels.",
+      "reasoning": "The PostgreSQL-backed URL-check integration test inspects the serialized protected-work record after a successful lookup and asserts that submitted path and query sentinels are absent. A Fastify custom-stream test captures request logs for both a valid sensitive URL and a credential-bearing URL rejected before database/provider access, then asserts that sensitive URL components and the bearer token are absent.",
+      "sourceEvidenceRefs": [
+        "EVD-SRC-ZD-URL-001",
+        "EVD-TEST-ZD-URL-001"
+      ],
+      "assumptions": [],
+      "reachability": "established",
+      "buildInclusion": "established",
+      "deployment": "unknown",
+      "execution": "established",
+      "verificationState": "unverified",
+      "linkedRuntimeRuleIds": [],
+      "limitations": [
+        "The log test covers the configured Fastify request-log path only; it does not establish the behavior of future analytics, crash reporting, reverse proxies, infrastructure logs, or provider-side retention.",
+        "The database assertion covers the protected-work record inspected by the URL-check integration test, not every future persistence subsystem.",
+        "No deployed production runtime or provider has been observed."
+      ]
     }
   ],
   "declaredContracts": [
@@ -793,6 +840,49 @@
       "limitations": [
         "Automated unit-test and build evidence only; not a scenario-level observation of a deployed ZeroDeck runtime.",
         "Domain package reported 46 passing tests; no production analysis engine was selected."
+      ]
+    },
+    {
+      "evidenceId": "EVD-SRC-ZD-URL-001",
+      "evidenceClass": "source-artifact",
+      "evidenceType": "first-party-zero-deck-website-check-implementation-source",
+      "mediaType": "text/plain",
+      "origin": {
+        "sourceUri": "https://github.com/REMAREMA6/zero-deck",
+        "sourceRevision": "e245530d7014c9e5a4c73e82b840ce7461073abc",
+        "location": "packages/ui-screens/src/WebsiteLinkScreen.tsx; apps/api/src/modules/website/url-checking.ts; apps/api/src/modules/website/url-check-routes.ts; apps/api/src/app.ts; apps/api/test/url-check-redaction.test.ts; apps/api/test/url-checking.integration.test.ts; apps/web/e2e/security-workspace.spec.ts"
+      },
+      "capturedAt": "2026-12-08T04:04:36Z",
+      "locator": "https://github.com/REMAREMA6/zero-deck/tree/e245530d7014c9e5a4c73e82b840ce7461073abc",
+      "retention": {
+        "status": "external",
+        "access": "First-party source at immutable Git commit."
+      },
+      "limitations": [
+        "Source-derived implementation facts only; CI execution is supporting automated-test evidence, not proof of every deployed runtime or native Android interaction.",
+        "No production reputation provider is selected or configured.",
+        "The Owner's URL normalization decision ZD-Q-WEB-003 remains unresolved."
+      ]
+    },
+    {
+      "evidenceId": "EVD-TEST-ZD-URL-001",
+      "evidenceClass": "supporting-context",
+      "evidenceType": "github-actions-core-ci-url-consent-redaction-and-web-e2e",
+      "mediaType": "text/plain",
+      "origin": {
+        "sourceUri": "https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312",
+        "sourceRevision": "e245530d7014c9e5a4c73e82b840ce7461073abc",
+        "location": "quality job 147198881516; formatting, type check, unit tests, PostgreSQL integration tests, all-client/backend build, Web Playwright E2E and uploaded CI evidence"
+      },
+      "capturedAt": "2026-12-08T04:04:36Z",
+      "locator": "https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312",
+      "retention": {
+        "status": "external",
+        "access": "GitHub Actions run and uploaded evidence artifact retained by GitHub."
+      },
+      "limitations": [
+        "Automated CI evidence only; the Web Playwright run is a browser test against the CI-built application, not a deployed production observation.",
+        "Does not verify native Android interaction; the Android Emulator E2E workflow is tracked separately."
       ]
     }
   ],
