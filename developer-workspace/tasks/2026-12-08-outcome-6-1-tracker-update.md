@@ -62,3 +62,8 @@ Task breakdown: [Outcome 6.1 task breakdown](2026-12-08-outcome-6-1-task-breakdo
 | Android E2E [47994568361](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568361) | In progress | Validates the corrected scroll behavior and remaining URL-check interaction. |
 | Core CI [47994568366](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568366) | In progress | Validates latest test changes. |
 | Software Rules validation [47994568370](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568370) | In progress | Revalidates capture records and references. |
+
+
+## Latest Android follow-up (2026-12-08)
+
+Android run [47994568361](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568361) passed both APK builds, emulator boot, DocumentsUI file selection, analysis-status navigation, quarantine list and quarantine details. It then reached the dashboard URL input but failed to locate the Check button while the keyboard was open / action was outside the visible viewport. The test now dismisses the keyboard with Maestro `pressKey: BACK`, scrolls the Check action into view, and allows 20 seconds for that scroll. Correction committed in `ab056070c4eba06534d6dc00a55366562f3673d2`. A new Android/Core CI/Software Rules run is pending or in progress; do not claim Android native verification until that rerun passes.
