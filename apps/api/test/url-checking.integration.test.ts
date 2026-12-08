@@ -371,5 +371,4 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     });
     expect(provider.calls).toHaveLength(1);
   });
-
 });
