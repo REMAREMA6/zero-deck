@@ -79,11 +79,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Temporary CI-only formatter pass for the Outcome 6.1 patch; formatted output is
-      # captured as an artifact and committed back to the branch before this step is removed.
-      - name: Format Outcome 6.1 touched files for inspection
-        run: pnpm exec prettier --write apps/api/test/url-check-redaction.test.ts apps/web/e2e/security-workspace.spec.ts packages/ui-screens/src/WebsiteLinkScreen.tsx
-
       - name: Check formatting
         run: pnpm lint
 
@@ -124,11 +119,9 @@ jobs:
             apps/api/test
             apps/api/migrations
             apps/web/app
-            apps/web/e2e/**
             apps/web/test-results/**
             apps/web/next.config.ts
             apps/web/tsconfig.json
             apps/android/App.tsx
             packages/contracts/src
             packages/domain/src
-            packages/ui-screens/src/WebsiteLinkScreen.tsx
