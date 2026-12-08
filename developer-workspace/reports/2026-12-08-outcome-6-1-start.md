@@ -5,7 +5,7 @@
 **Branch:** `task-6-1-website-consent-url-handling`  
 **Base commit:** `31b0acad7215c073dd30e0af6af5f9cc8a524973`  
 **Outcome:** 6.1 — HTTP/HTTPS validation and explicit disclosure/consent  
-**Status:** Implementation and Web/Core CI verified; native Android runtime verification pending. Owner direction recorded: keep exact URL normalization deferred until a production provider is selected.
+**Status:** Implementation complete; latest Core CI exposed and prompted a Playwright test-harness correction. Current-revision Core CI and native Android runtime verification are pending. Owner direction recorded: keep exact URL normalization deferred until a production provider is selected.
 
 ## 1. Scope
 
@@ -73,7 +73,7 @@ These are implementation/test changes only; the ZeroDeck normalization policy is
 
 Draft PR: https://github.com/REMAREMA6/zero-deck/pull/8
 
-**Core CI passed** on commit `e245530d7014c9e5a4c73e82b840ce7461073abc`, run [47983704312](https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312). The authoritative quality job completed successfully through formatting, type checking, unit tests, PostgreSQL integration tests, all-client/backend build, Chromium installation, and the Web Playwright E2E suite. The run uploaded CI evidence.
+**Core CI passed** on commit `e245530d7014c9e5a4c73e82b840ce7461073abc`, run [47983704312](https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312). A subsequent Core CI run [47984314408](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314408) also passed after the Software Rules/report updates. On the latest documentation revision, Core CI [47985402512](https://github.com/REMAREMA6/zero-deck/actions/runs/47985402512) passed formatting, type checking, unit tests, PostgreSQL integration tests and all builds, but Web Playwright stopped before running tests because `test.use({ screenshot, trace, video })` was placed inside a `test.describe` group. This was a test-harness configuration error, not an application assertion failure. The invalid nested `test.use` call was removed in commit `81b3e79c9bc824cc93e2dd4418e0e2a642638cbd`; rerun against that correction is required.
 
 The Android Emulator E2E workflow [47984314426](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314426) was cancelled during standalone APK compilation. The native UI automation and emulator never started; the job log records GitHub cancellation, not an application/build failure. A retry is required before Android runtime verification can be claimed. Core CI and Software Rules validation after the capture update passed (runs [47984314408](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314408) and [47984314427](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314427)).
 
@@ -84,7 +84,7 @@ The earlier Core CI attempt [47983450815](https://github.com/REMAREMA6/zero-deck
 1. Characterize and extend Web/Android shared-screen consent tests: unchecked by default, no request before consent, consent invalidated after URL edits/paste, invalid schemes rejected, and disclosure visible before consent.
 2. Clarify the disclosure copy so it identifies the submitted URL components, purpose and provider recipient category without claiming a production provider is configured.
 3. Capture Fastify logs for requests containing unique sensitive URL sentinels; verify the full URL, credentials and sensitive query values do not appear. Verify no submitted URL is persisted in URL-check work records.
-4. Record current WHATWG parser/serializer behaviour as source-derived evidence only. Do not freeze a ZeroDeck normalization policy until the Owner resolves `ZD-Q-WEB-003`.
+4. Record current WHATWG parser/serializer behaviour as source-derived evidence only. Keep `ZD-Q-WEB-003` deferred until a provider is selected, as directed by the Owner.
 5. Add/update the ZeroDeck Software Rules source-derived evidence and Developer tracker; run Core CI and inspect its results. The source-derived rules are recorded as unverified pending runtime observation.
 
 ## 8. Acceptance and stop conditions
