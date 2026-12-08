@@ -49,3 +49,10 @@ This is a Developer-owned execution breakdown. It does not rewrite the Architect
 - Software Rules validation [47986115572](https://github.com/REMAREMA6/zero-deck/actions/runs/47986115572): passed.
 - Android E2E [47986115472](https://github.com/REMAREMA6/zero-deck/actions/runs/47986115472): both APK builds and emulator prerequisites passed; native emulator/app exercise failed. Diagnostic step did not finish within the observation window, so failure cause is unknown.
 - Android diagnostics are now bounded in commit `da0ea359d567d5410d776cb69b76ff9f0736e1d0`; rerun [47988863865](https://github.com/REMAREMA6/zero-deck/actions/runs/47988863865) is queued. Do not claim Android runtime verification until the emulator tests pass.
+
+
+## Android run 96 finding and fix
+
+- Android [47989317049](https://github.com/REMAREMA6/zero-deck/actions/runs/47989317049): APK builds, emulator boot, product smoke, and fixture transfer passed. Security flow failed because tapping the filename launched Android's “Open with” chooser instead of selecting the file.
+- Corrected the test to tap `com.google.android.documentsui:id/item_root` (the proven DocumentsUI selection row) and assert the selected file summary. Commit: `2f48de90fb8c3ee040a8f7d56cf70de0e8307078`.
+- Current reruns: Android [47991908995](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908995), Core CI [47991909036](https://github.com/REMAREMA6/zero-deck/actions/runs/47991909036), Software Rules [47991908948](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908948). Native Android remains unverified until the security flow passes.
