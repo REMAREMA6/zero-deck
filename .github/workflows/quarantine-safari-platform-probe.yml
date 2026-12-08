@@ -1,0 +1,50 @@
+name: ZeroDeck Quarantine Safari Platform Probe
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'apps/web/quarantine-feasibility/**'
+      - '.github/workflows/quarantine-safari-platform-probe.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/quarantine-feasibility/**'
+      - '.github/workflows/quarantine-safari-platform-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  safari-storage:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable Safari WebDriver
+        run: |
+          sudo safaridriver --enable
+          safaridriver --version
+      - name: Start isolated probe page and Safari WebDriver
+        run: |
+          node apps/web/quarantine-feasibility/server.mjs > /tmp/zd-probe-server.log 2>&1 &
+          safaridriver -p 4444 > /tmp/zd-safaridriver.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4444/status > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4444/status
+      - name: Run real Apple Safari storage probe
+        run: node apps/web/quarantine-feasibility/safari-webdriver-probe.mjs | tee apps/web/quarantine-feasibility-results-safari.log
+      - name: Upload Safari probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quarantine-safari-probe
+          if-no-files-found: warn
+          path: |
+            apps/web/quarantine-feasibility-results/
+            apps/web/quarantine-feasibility-results-safari.log
+            /tmp/zd-probe-server.log
+            /tmp/zd-safaridriver.log
