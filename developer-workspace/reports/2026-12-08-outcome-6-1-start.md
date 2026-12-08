@@ -5,7 +5,7 @@
 **Branch:** `task-6-1-website-consent-url-handling`  
 **Base commit:** `31b0acad7215c073dd30e0af6af5f9cc8a524973`  
 **Outcome:** 6.1 — HTTP/HTTPS validation and explicit disclosure/consent  
-**Status:** Implementation complete; latest Core CI exposed and prompted a Playwright test-harness correction. Current-revision Core CI and native Android runtime verification are pending. Owner direction recorded: keep exact URL normalization deferred until a production provider is selected.
+**Status:** Web/Core verification and Software Rules validation pass on commit `d52d44cba1a2dc9f902ba806a985946654de67e2`. Android production/E2E APKs compile, but the native emulator test step failed. A diagnostic-step timeout fix is committed in `da0ea359d567d5410d776cb69b76ff9f0736e1d0`; rerun is pending. Owner direction recorded: keep exact URL normalization deferred until a production provider is selected.
 
 ## 1. Scope
 
@@ -94,3 +94,11 @@ Outcome 6.1 can be reported complete only when the HTTP/HTTPS rejection, explici
 The exact ZeroDeck URL-normalization policy is intentionally deferred per Owner direction `ZD-Q-WEB-003` until a production provider is selected and its contract reviewed. Current code has a client/server whitespace mismatch: the UI trims input while the API rejects leading/trailing whitespace. No behavior change will be made to resolve that mismatch until the Owner selects the intended policy.
 
 The production provider identity is still unselected, so no production-provider name, terms, or live disclosure/dispatch behaviour can be claimed or tested in this outcome.
+
+
+## Latest verification update (2026-12-08)
+
+- Corrected Core CI [47986115505](https://github.com/REMAREMA6/zero-deck/actions/runs/47986115505) passed formatting, typecheck, unit tests, PostgreSQL integration tests, all client/backend builds, Chromium installation and the Web Playwright E2E suite.
+- Software Rules validation [47986115572](https://github.com/REMAREMA6/zero-deck/actions/runs/47986115572) passed.
+- Android run [47986115472](https://github.com/REMAREMA6/zero-deck/actions/runs/47986115472) successfully compiled both the production and native E2E APKs, installed Maestro and passed KVM/emulator preflight. The actual emulator/app exercise step failed. The following diagnostic step is still running and has not yet produced downloadable logs/artifacts, so the specific native failure cause is not established.
+- The diagnostics step was unbounded and may be hanging while collecting ADB/dumpsys/logcat output. Its commands are now individually time-bounded and logcat is capped to the latest 3,000 lines in commit `da0ea359d567d5410d776cb69b76ff9f0736e1d0`. A fresh Android run [47988863865](https://github.com/REMAREMA6/zero-deck/actions/runs/47988863865) is queued; Core CI [47988863882](https://github.com/REMAREMA6/zero-deck/actions/runs/47988863882) is running against this workflow adjustment; Software Rules validation [47988863860](https://github.com/REMAREMA6/zero-deck/actions/runs/47988863860) passed.
