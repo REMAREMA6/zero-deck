@@ -496,7 +496,7 @@ test('website check requires explicit consent, resets consent after edits, and n
   const consent = page.getByLabel(
     'Consent to sending this URL to ZeroDeck and its selected reputation provider',
   );
-  await expect(page.getByText(/including its path and query parameters/)).toBeVisible();
+  await expect(page.getByText(/including its path, query parameters and any fragment/)).toBeVisible();
   await expect(checkButton).toBeDisabled();
   await expect(consent).not.toBeChecked();
   expect(urlCheckRequests).toBe(0);
