@@ -59,7 +59,23 @@ References:
 - Node.js URL API: https://nodejs.org/api/url.html
 - Fastify v5 Logging: https://fastify.dev/docs/v5.0.x/Reference/Logging/
 
-## 5. Work breakdown
+## 5. Changes made on the task branch
+
+- `packages/ui-screens/src/WebsiteLinkScreen.tsx`: disclosure now states that the submitted URL includes its path and query parameters, identifies the ZeroDeck website-check service and selected reputation-provider recipient category, and warns against private links, passwords, access tokens and personal information.
+- `apps/web/e2e/security-workspace.spec.ts`: expanded the existing browser test to check the consent default-deny state, no API request before consent, unsupported-scheme rejection, consent reset after edits and clipboard paste, and one consented request. The existing test also verifies that the browser does not fetch the submitted destination.
+- `apps/api/test/url-check-redaction.test.ts`: added Fastify v5 custom-stream tests proving that valid sensitive path/query/fragment values, embedded credentials and the session token are absent from request logs. The credential-bearing URL case uses the actual URL-check parser and proves it is rejected before database access/provider lookup.
+- `apps/api/test/url-checking.integration.test.ts`: extended the PostgreSQL-backed success case to verify the protected-work record does not contain the submitted URL path or sensitive query value.
+- `.github/workflows/core-ci.yml`: added the existing Web Playwright E2E suite to Core CI after the production Web build, with the test-results directory included in CI evidence artifacts. This ensures the new browser assertions are actually executed in CI.
+
+These are implementation/test changes only; the ZeroDeck normalization policy is still not selected.
+
+## 6. CI status
+
+Draft PR: https://github.com/REMAREMA6/zero-deck/pull/8
+
+The Core CI and Android Emulator E2E workflows were triggered by the pull request. Their latest results are pending; no test has been reported as passing or failing yet.
+
+## 7. Work breakdown
 
 1. Characterize and extend Web/Android shared-screen consent tests: unchecked by default, no request before consent, consent invalidated after URL edits/paste, invalid schemes rejected, and disclosure visible before consent.
 2. Clarify the disclosure copy so it identifies the submitted URL components, purpose and provider recipient category without claiming a production provider is configured.
