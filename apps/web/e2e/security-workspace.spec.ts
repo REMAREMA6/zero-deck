@@ -139,6 +139,10 @@ test.afterEach(async ({ page }, testInfo) => {
   const capture = runtimeCaptures.get(page) ?? { network: [], console: [], pageErrors: [] };
   const pageState = await page
     .evaluate(() => {
+      const redactDiagnosticText = (value: string) =>
+        value
+          .replace(/\bhttps?:\/\/[^\s"'<>]+/gi, '[redacted URL]')
+          .replace(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\b/gi, '[redacted host]');
       const interactive = Array.from(
         document.querySelectorAll(
           'button, a, input, select, textarea, [role="button"], [role="menu"], [role="menuitem"], [role="dialog"], [role="alert"]',
@@ -278,6 +282,7 @@ test.afterEach(async ({ page }, testInfo) => {
       'Generic event/DOM/network capture does not prove a particular application handler function was invoked. Add a targeted spy or application trace marker when that distinction is necessary.',
   };
   if (testInfo.title.startsWith('website check requires explicit consent')) {
+    expect(pageState).not.toHaveProperty('captureError');
     const serializedEvidence = JSON.stringify(evidence);
     for (const sensitiveValue of ['reputation.example', 'private=sentinel', 'clipboard-sentinel']) {
       expect(serializedEvidence).not.toContain(sensitiveValue);
