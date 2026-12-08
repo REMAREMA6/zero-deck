@@ -30,10 +30,20 @@ appId: com.zerodeck.app
 - assertVisible: 'Analysis status'
 - assertVisible: 'Not performed'
 - takeScreenshot: 03-file-result
+- scrollUntilVisible:
+    element:
+      text: 'View quarantine'
+    direction: DOWN
+    timeout: 10000
 - tapOn: 'View quarantine'
 - assertVisible: 'Quarantined files'
 - assertVisible: 'No quarantined files'
 - takeScreenshot: 04-quarantine-list
+- scrollUntilVisible:
+    element:
+      text: 'View quarantine details'
+    direction: DOWN
+    timeout: 10000
 - tapOn: 'View quarantine details'
 - assertVisible: 'Quarantine details unavailable'
 - takeScreenshot: 05-quarantine-details
