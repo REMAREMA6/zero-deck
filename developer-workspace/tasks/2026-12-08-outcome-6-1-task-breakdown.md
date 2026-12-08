@@ -3,7 +3,7 @@
 **Outcome:** Architect outcome 6.1 in `openspec/changes/core-product-architecture/tasks.md`  
 **Branch:** `task-6-1-website-consent-url-handling`  
 **Base:** `31b0acad7215c073dd30e0af6af5f9cc8a524973`  
-**Status:** Core tests/builds pass on latest revision; Web E2E rerun is pending after a Playwright configuration correction. Native Android runtime evidence is pending. Owner direction is recorded: normalization stays deferred until provider selection.
+**Status:** Core CI and Web Playwright E2E passed on commit `d52d44cba1a2dc9f902ba806a985946654de67e2`; Software Rules validation passed. Android APK builds passed, but native emulator/app exercise failed. Diagnostics were bounded in commit `da0ea359d567d5410d776cb69b76ff9f0736e1d0`; fresh Android run is queued. Owner direction is recorded: normalization stays deferred until provider selection.
 
 This is a Developer-owned execution breakdown. It does not rewrite the Architect's outcome or expand MVP-03 scope.
 
@@ -16,7 +16,7 @@ This is a Developer-owned execution breakdown. It does not rewrite the Architect
 | 6.1-C | Update disclosure copy to state which URL components are submitted, why, and the provider recipient category | [x] Implemented — CI pending | SCR-06 now names the submitted path/query, purpose, ZeroDeck service and selected-provider recipient category. Provider identity remains unresolved. |
 | 6.1-D | Add a Fastify log-capture regression proving URL path/query/credential sentinels are not emitted; verify URL-check work records do not persist submitted URL data | [x] Implemented — CI pending | Added Fastify request-log sentinel test and PostgreSQL assertion that work records omit URL path/query values. |
 | 6.1-E | Record WHATWG parser/serializer observations as source-derived evidence; keep ZD-Q-WEB-003 deferred until provider selection | [x] Owner direction recorded; technical policy deferred | Owner explicitly directed on 2026-12-08 that provider-independent normalization must not be invented. Review the selected provider contract first. Decision: `../notes/2026-12-08-url-normalization-owner-direction.md`. Existing browser/API whitespace difference remains unchanged and documented. |
-| 6.1-F | Update applicable ZeroDeck Software Rules evidence and implementation tracker; run Core CI and inspect results | [~] In progress | Added `ZD-SRC-LINK-001` and `ZD-SRC-LINK-002` as unverified source-derived rules with source/test evidence refs. Core CI runs [47983704312](https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312) and [47984314408](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314408) passed, including Web Playwright E2E. Latest run [47985402512](https://github.com/REMAREMA6/zero-deck/actions/runs/47985402512) passed formatting, typecheck, unit/integration tests and builds, but Playwright stopped at configuration because `test.use()` was nested inside `test.describe`; no browser test executed in that run. The invalid nested call was removed in commit `81b3e79c9bc824cc93e2dd4418e0e2a642638cbd`; a rerun is required. Software Rules validation [47985402436](https://github.com/REMAREMA6/zero-deck/actions/runs/47985402436) passed. Android run [47985402517](https://github.com/REMAREMA6/zero-deck/actions/runs/47985402517) was superseded/cancelled during branch update; a fresh run for the corrected revision is required. |
+| 6.1-F | Update applicable ZeroDeck Software Rules evidence and implementation tracker; run Core CI and inspect results | [~] Web/Core and Software Rules verified; Android native rerun pending | Added `ZD-SRC-LINK-001` and `ZD-SRC-LINK-002` as unverified source-derived rules with source/test evidence refs. Core CI runs [47983704312](https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312) and [47984314408](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314408) passed, including Web Playwright E2E. Latest run [47985402512](https://github.com/REMAREMA6/zero-deck/actions/runs/47985402512) passed formatting, typecheck, unit/integration tests and builds, but Playwright stopped at configuration because `test.use()` was nested inside `test.describe`; no browser test executed in that run. The invalid nested call was removed in commit `81b3e79c9bc824cc93e2dd4418e0e2a642638cbd`; a rerun is required. Software Rules validation [47985402436](https://github.com/REMAREMA6/zero-deck/actions/runs/47985402436) passed. Android run [47985402517](https://github.com/REMAREMA6/zero-deck/actions/runs/47985402517) was superseded/cancelled during branch update; a fresh run for the corrected revision is required. |
 
 ## Dependencies and constraints
 
@@ -41,3 +41,11 @@ This is a Developer-owned execution breakdown. It does not rewrite the Architect
 - Resolving provider-specific URL equivalence, request-size, timeout, quota, caching or spend values without the required evidence/Owner decisions.
 - Destination fetching, crawling, arbitrary redirects, SSRF probing or other reconnaissance.
 - Implementing Outcomes 6.2–6.9 beyond tests strictly needed to verify 6.1's consent/redaction boundary.
+
+
+## Latest CI result
+
+- Core CI [47986115505](https://github.com/REMAREMA6/zero-deck/actions/runs/47986115505): passed, including Web Playwright E2E.
+- Software Rules validation [47986115572](https://github.com/REMAREMA6/zero-deck/actions/runs/47986115572): passed.
+- Android E2E [47986115472](https://github.com/REMAREMA6/zero-deck/actions/runs/47986115472): both APK builds and emulator prerequisites passed; native emulator/app exercise failed. Diagnostic step did not finish within the observation window, so failure cause is unknown.
+- Android diagnostics are now bounded in commit `da0ea359d567d5410d776cb69b76ff9f0736e1d0`; rerun [47988863865](https://github.com/REMAREMA6/zero-deck/actions/runs/47988863865) is queued. Do not claim Android runtime verification until the emulator tests pass.
