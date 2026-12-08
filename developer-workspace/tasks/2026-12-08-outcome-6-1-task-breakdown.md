@@ -12,10 +12,10 @@ This is a Developer-owned execution breakdown. It does not rewrite the Architect
 | ID | Task | Status | Verification / notes |
 |---|---|---|---|
 | 6.1-A | Characterize current parser, consent state, Web/Android shared UI wiring, API dispatch boundary and logging/persistence paths | [x] Complete | Source inspection recorded in `reports/2026-12-08-outcome-6-1-start.md`; existing Playwright and API integration coverage inspected. |
-| 6.1-B | Add consent UI regression tests for default-denied state, no request before consent, invalid URL rejection, and consent reset after URL changes/paste | [ ] Not started | Use existing Playwright suite and preserved SCR-06 component; no new screen or design. |
-| 6.1-C | Update disclosure copy to state which URL components are submitted, why, and the provider recipient category | [ ] Not started | Keep provider identity explicitly unresolved; no production provider is configured. |
-| 6.1-D | Add a Fastify log-capture regression proving URL path/query/credential sentinels are not emitted; verify URL-check work records do not persist submitted URL data | [ ] Not started | Use Fastify v5 documented custom logger stream. Do not invent audit fields or retention. |
-| 6.1-E | Record WHATWG parser/serializer observations as source-derived evidence and request Owner resolution of ZD-Q-WEB-003 | [~] In progress | Current browser/API whitespace handling differs. Do not silently choose URL equivalence semantics. |
+| 6.1-B | Add consent UI regression tests for default-denied state, no request before consent, invalid URL rejection, and consent reset after URL changes/paste | [x] Implemented — CI pending | Extended the existing Playwright flow; no new screen or design. |
+| 6.1-C | Update disclosure copy to state which URL components are submitted, why, and the provider recipient category | [x] Implemented — CI pending | SCR-06 now names the submitted path/query, purpose, ZeroDeck service and selected-provider recipient category. Provider identity remains unresolved. |
+| 6.1-D | Add a Fastify log-capture regression proving URL path/query/credential sentinels are not emitted; verify URL-check work records do not persist submitted URL data | [x] Implemented — CI pending | Added Fastify request-log sentinel test and PostgreSQL assertion that work records omit URL path/query values. |
+| 6.1-E | Record WHATWG parser/serializer observations as source-derived evidence and request Owner resolution of ZD-Q-WEB-003 | [!] Blocked on Owner | Current browser/API whitespace handling differs. Do not freeze ZeroDeck normalization policy until the Owner resolves `ZD-Q-WEB-003`. |
 | 6.1-F | Update applicable ZeroDeck Software Rules evidence and implementation tracker; run Core CI and inspect results | [ ] Not started | Only mark source-derived facts supported by inspected code/tests; no runtime rule without runtime observations. |
 
 ## Dependencies and constraints
