@@ -60,6 +60,7 @@ describe('website URL diagnostic redaction', () => {
       expect(logs).not.toContain(sensitiveValue);
     }
   });
+
   it('rejects credential-bearing URLs without logging credentials or sensitive components', async () => {
     const logChunks: string[] = [];
     const stream = new Writable({
@@ -75,9 +76,10 @@ describe('website URL diagnostic redaction', () => {
     } as unknown as SessionService;
     const database = { connect: vi.fn() };
     const lookup = vi.fn();
-    const service = createUrlCheckService(database as unknown as Pick<Pool, 'connect'>, {
-      lookup,
-    });
+    const service = createUrlCheckService(
+      database as unknown as Pick<Pool, 'connect'>,
+      { lookup },
+    );
 
     registerUrlCheckRoutes(app, sessions, service);
 
@@ -109,5 +111,4 @@ describe('website URL diagnostic redaction', () => {
       expect(logs).not.toContain(sensitiveValue);
     }
   });
-
 });
