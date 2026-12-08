@@ -525,7 +525,7 @@ test('website check requires explicit consent, resets consent after edits, and n
       'https://reputation.example/pasted?private=clipboard-sentinel',
     );
   });
-  await page.getByRole('button', { name: 'Paste', exact: true }).click();
+  await page.getByText('Paste', { exact: true }).click();
   await expect(websiteInput).toHaveValue(
     'https://reputation.example/pasted?private=clipboard-sentinel',
   );
