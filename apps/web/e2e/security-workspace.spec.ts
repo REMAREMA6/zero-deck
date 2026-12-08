@@ -14,11 +14,7 @@ const runtimeCaptures = new WeakMap<Page, RuntimeCapture>();
 function safeUrl(raw: string) {
   try {
     const url = new URL(raw);
-    if (
-      url.hostname === '127.0.0.1' &&
-      url.port === '3100' &&
-      url.pathname.startsWith('/api/')
-    ) {
+    if (url.hostname === '127.0.0.1' && url.port === '3100' && url.pathname.startsWith('/api/')) {
       return `${url.origin}${url.pathname}`;
     }
     return '[redacted-url]';
@@ -83,7 +79,10 @@ test.beforeEach(async ({ page }) => {
         id: element.id || null,
         role: element.getAttribute('role'),
         ariaLabel: redactDiagnosticText(element.getAttribute('aria-label') || '') || null,
-        text: redactDiagnosticText((element.innerText || element.textContent || '').trim()).slice(0, 240),
+        text: redactDiagnosticText((element.innerText || element.textContent || '').trim()).slice(
+          0,
+          240,
+        ),
         value:
           'value' in element
             ? redactDiagnosticText(String((element as HTMLInputElement).value)).slice(0, 240)
@@ -166,7 +165,10 @@ test.afterEach(async ({ page }, testInfo) => {
           id: element.id || null,
           role: element.getAttribute('role'),
           ariaLabel: element.getAttribute('aria-label'),
-          text: redactDiagnosticText((element.innerText || element.textContent || '').trim()).slice(0, 240),
+          text: redactDiagnosticText((element.innerText || element.textContent || '').trim()).slice(
+            0,
+            240,
+          ),
           disabled:
             'disabled' in element ? Boolean((element as HTMLButtonElement).disabled) : false,
           bounds: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
@@ -223,7 +225,9 @@ test.afterEach(async ({ page }, testInfo) => {
             tag: element.tagName.toLowerCase(),
             id: element.id || null,
             className: typeof element.className === 'string' ? element.className.slice(0, 240) : '',
-            text: redactDiagnosticText((element.innerText || element.textContent || '').trim()).slice(0, 160),
+            text: redactDiagnosticText(
+              (element.innerText || element.textContent || '').trim(),
+            ).slice(0, 160),
             bounds: {
               x: rect.x,
               y: rect.y,
@@ -293,10 +297,7 @@ test.afterEach(async ({ page }, testInfo) => {
     .screenshot({
       path: testInfo.outputPath('final-screen.png'),
       fullPage: true,
-      mask: [
-        page.getByText(/https?:\/\//),
-        page.getByText(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i),
-      ],
+      mask: [page.getByText(/https?:\/\//), page.getByText(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i)],
     })
     .catch(() => undefined);
 });
@@ -496,97 +497,99 @@ test.describe('website check consent privacy', () => {
   test('website check requires explicit consent, resets consent after edits, and never fetches the destination', async ({
     page,
   }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await openDashboard(page);
-  let destinationRequested = false;
-  let urlCheckRequests = 0;
-  page.on('request', (request) => {
-    if (new URL(request.url()).hostname === 'reputation.example') destinationRequested = true;
-    if (request.url().endsWith('/api/url-checks') && request.method() === 'POST') {
-      urlCheckRequests += 1;
-    }
-  });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openDashboard(page);
+    let destinationRequested = false;
+    let urlCheckRequests = 0;
+    page.on('request', (request) => {
+      if (new URL(request.url()).hostname === 'reputation.example') destinationRequested = true;
+      if (request.url().endsWith('/api/url-checks') && request.method() === 'POST') {
+        urlCheckRequests += 1;
+      }
+    });
 
-  await page.route('**/api/url-checks', (route) =>
-    route.fulfill({
-      status: 503,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        error: {
-          code: 'URL_PROVIDER_UNAVAILABLE',
-          message: 'No approved website reputation provider is configured.',
-        },
+    await page.route('**/api/url-checks', (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: {
+            code: 'URL_PROVIDER_UNAVAILABLE',
+            message: 'No approved website reputation provider is configured.',
+          },
+        }),
       }),
-    }),
-  );
+    );
 
-  await page.getByLabel('Website URL to check').fill('https://reputation.example/path');
-  await page.getByRole('button', { name: 'Check', exact: true }).click();
-  await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Account', exact: true }).click();
-  await expect(page).toHaveURL(/\/account$/);
-  await page.getByRole('button', { name: 'Open security workspace' }).click();
-  await expect(page.getByText('Your security', { exact: true })).toBeVisible();
-  await page.getByLabel('Website URL to check').fill('https://reputation.example/path');
-  await page.getByRole('button', { name: 'Check', exact: true }).click();
-  await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
+    await page.getByLabel('Website URL to check').fill('https://reputation.example/path');
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Account', exact: true }).click();
+    await expect(page).toHaveURL(/\/account$/);
+    await page.getByRole('button', { name: 'Open security workspace' }).click();
+    await expect(page.getByText('Your security', { exact: true })).toBeVisible();
+    await page.getByLabel('Website URL to check').fill('https://reputation.example/path');
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
 
-  const checkButton = page.getByRole('button', { name: 'Check link', exact: true });
-  const consent = page.getByLabel(
-    'Consent to sending this URL to ZeroDeck and its selected reputation provider',
-  );
-  await expect(
-    page.getByText(/including its path, query parameters and any fragment/),
-  ).toBeVisible();
-  await expect(checkButton).toBeDisabled();
-  await expect(consent).not.toBeChecked();
-  expect(urlCheckRequests).toBe(0);
+    const checkButton = page.getByRole('button', { name: 'Check link', exact: true });
+    const consent = page.getByLabel(
+      'Consent to sending this URL to ZeroDeck and its selected reputation provider',
+    );
+    await expect(
+      page.getByText(/including its path, query parameters and any fragment/),
+    ).toBeVisible();
+    await expect(checkButton).toBeDisabled();
+    await expect(consent).not.toBeChecked();
+    expect(urlCheckRequests).toBe(0);
 
-  const websiteInput = page.getByLabel('Website link');
-  await websiteInput.fill('javascript:alert(1)');
-  await websiteInput.press('Enter');
-  await expect(page.getByText('Enter a valid HTTP or HTTPS URL', { exact: true })).toBeVisible();
-  await expect(checkButton).toBeDisabled();
-  expect(urlCheckRequests).toBe(0);
+    const websiteInput = page.getByLabel('Website link');
+    await websiteInput.fill('javascript:alert(1)');
+    await websiteInput.press('Enter');
+    await expect(page.getByText('Enter a valid HTTP or HTTPS URL', { exact: true })).toBeVisible();
+    await expect(checkButton).toBeDisabled();
+    expect(urlCheckRequests).toBe(0);
 
-  await websiteInput.fill('https://reputation.example/path');
-  await expect(checkButton).toBeDisabled();
-  expect(urlCheckRequests).toBe(0);
+    await websiteInput.fill('https://reputation.example/path');
+    await expect(checkButton).toBeDisabled();
+    expect(urlCheckRequests).toBe(0);
 
-  await consent.click();
-  await expect(checkButton).toBeEnabled();
-  await websiteInput.fill('https://reputation.example/changed?private=sentinel');
-  await expect(consent).not.toBeChecked();
-  await expect(checkButton).toBeDisabled();
-  expect(urlCheckRequests).toBe(0);
+    await consent.click();
+    await expect(checkButton).toBeEnabled();
+    await websiteInput.fill('https://reputation.example/changed?private=sentinel');
+    await expect(consent).not.toBeChecked();
+    await expect(checkButton).toBeDisabled();
+    expect(urlCheckRequests).toBe(0);
 
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.evaluate(async () => {
-    await navigator.clipboard.writeText(
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.evaluate(async () => {
+      await navigator.clipboard.writeText(
+        'https://reputation.example/pasted?private=clipboard-sentinel',
+      );
+    });
+    await page.getByText('Paste', { exact: true }).click();
+    await expect(websiteInput).toHaveValue(
       'https://reputation.example/pasted?private=clipboard-sentinel',
     );
-  });
-  await page.getByText('Paste', { exact: true }).click();
-  await expect(websiteInput).toHaveValue(
-    'https://reputation.example/pasted?private=clipboard-sentinel',
-  );
-  await expect(consent).not.toBeChecked();
-  await expect(checkButton).toBeDisabled();
-  expect(urlCheckRequests).toBe(0);
+    await expect(consent).not.toBeChecked();
+    await expect(checkButton).toBeDisabled();
+    expect(urlCheckRequests).toBe(0);
 
-  await consent.click();
-  await expect(checkButton).toBeEnabled();
-  const requestPromise = page.waitForRequest(
-    (request) => request.url().endsWith('/api/url-checks') && request.method() === 'POST',
-  );
-  await checkButton.click();
-  const request = await requestPromise;
-  expect(JSON.parse(request.postData() ?? '{}')).toEqual({
-    url: 'https://reputation.example/pasted?private=clipboard-sentinel',
-    consent: true,
-  });
-  await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/No approved provider response was available/).first()).toBeVisible();
+    await consent.click();
+    await expect(checkButton).toBeEnabled();
+    const requestPromise = page.waitForRequest(
+      (request) => request.url().endsWith('/api/url-checks') && request.method() === 'POST',
+    );
+    await checkButton.click();
+    const request = await requestPromise;
+    expect(JSON.parse(request.postData() ?? '{}')).toEqual({
+      url: 'https://reputation.example/pasted?private=clipboard-sentinel',
+      consent: true,
+    });
+    await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByText(/No approved provider response was available/).first(),
+    ).toBeVisible();
     expect(urlCheckRequests).toBe(1);
     expect(destinationRequested).toBe(false);
   });
