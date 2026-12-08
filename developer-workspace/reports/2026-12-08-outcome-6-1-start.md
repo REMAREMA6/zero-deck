@@ -69,11 +69,15 @@ References:
 
 These are implementation/test changes only; the ZeroDeck normalization policy is still not selected.
 
-## 6. CI status
+## 6. Verification and CI status
 
 Draft PR: https://github.com/REMAREMA6/zero-deck/pull/8
 
-The Core CI and Android Emulator E2E workflows were triggered by the pull request. Their latest results are pending; no test has been reported as passing or failing yet.
+**Core CI passed** on commit `e245530d7014c9e5a4c73e82b840ce7461073abc`, run [47983704312](https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312). The authoritative quality job completed successfully through formatting, type checking, unit tests, PostgreSQL integration tests, all-client/backend build, Chromium installation, and the Web Playwright E2E suite. The run uploaded CI evidence.
+
+The Android Emulator E2E workflow is still running. It has completed dependency setup and is compiling the standalone production APK; native UI automation and emulator execution have not yet completed. A new Core CI run was triggered after the Software Rules capture update and the task/report reconciliation; that rerun must also pass before the current revision is called verified.
+
+The earlier Core CI attempt [47983450815](https://github.com/REMAREMA6/zero-deck/actions/runs/47983450815) failed only at Prettier formatting for three touched files. The subsequent authoritative Core CI run [47983704312](https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312) passed the formatting check and all later steps.
 
 ## 7. Work breakdown
 
@@ -81,7 +85,7 @@ The Core CI and Android Emulator E2E workflows were triggered by the pull reques
 2. Clarify the disclosure copy so it identifies the submitted URL components, purpose and provider recipient category without claiming a production provider is configured.
 3. Capture Fastify logs for requests containing unique sensitive URL sentinels; verify the full URL, credentials and sensitive query values do not appear. Verify no submitted URL is persisted in URL-check work records.
 4. Record current WHATWG parser/serializer behaviour as source-derived evidence only. Do not freeze a ZeroDeck normalization policy until the Owner resolves `ZD-Q-WEB-003`.
-5. Add/update the ZeroDeck Software Rules source-derived evidence and Developer tracker; run Core CI and inspect its results.
+5. Add/update the ZeroDeck Software Rules source-derived evidence and Developer tracker; run Core CI and inspect its results. The source-derived rules are recorded as unverified pending runtime observation.
 
 ## 8. Acceptance and stop conditions
 
