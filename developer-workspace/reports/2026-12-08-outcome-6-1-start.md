@@ -83,7 +83,7 @@ The Core CI and Android Emulator E2E workflows were triggered by the pull reques
 4. Record current WHATWG parser/serializer behaviour as source-derived evidence only. Do not freeze a ZeroDeck normalization policy until the Owner resolves `ZD-Q-WEB-003`.
 5. Add/update the ZeroDeck Software Rules source-derived evidence and Developer tracker; run Core CI and inspect its results.
 
-## 6. Acceptance and stop conditions
+## 8. Acceptance and stop conditions
 
 Outcome 6.1 can be reported complete only when the HTTP/HTTPS rejection, explicit-consent no-call boundary, approved disclosure requirements, and redaction evidence are covered by tests and recorded in the Software Rules/tracker.
 
