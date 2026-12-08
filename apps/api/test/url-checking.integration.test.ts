@@ -279,6 +279,11 @@ describe('MVP-03 independent URL-check authorization gates', () => {
     expect(provider.calls).toHaveLength(0);
 
     await createAccount(accountId);
+    expect((await service.check(accountId, 'https://example.com/path', true)).status).toBe(
+      'blocked',
+    );
+    expect(provider.calls).toHaveLength(0);
+
     await grantWebsitePermission(accountId);
     await setUrlGates(accountId, false, true);
     expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
