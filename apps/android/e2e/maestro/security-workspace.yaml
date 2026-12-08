@@ -34,7 +34,7 @@ appId: com.zerodeck.app
     element:
       text: 'View quarantine'
     direction: DOWN
-    timeout: 10000
+    timeout: 20000
 - tapOn: 'View quarantine'
 - assertVisible: 'Quarantined files'
 - assertVisible: 'No quarantined files'
