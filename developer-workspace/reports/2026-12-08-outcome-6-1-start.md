@@ -1,0 +1,76 @@
+# Outcome 6.1 — Website-check consent and URL handling: start report
+
+**Date:** 2026-12-08  
+**Repository:** `REMAREMA6/zero-deck`  
+**Branch:** `task-6-1-website-consent-url-handling`  
+**Base commit:** `31b0acad7215c073dd30e0af6af5f9cc8a524973`  
+**Outcome:** 6.1 — HTTP/HTTPS validation and explicit disclosure/consent  
+**Status:** In progress; URL-normalization policy requires Owner input.
+
+## 1. Scope
+
+Implement and verify the existing Architect outcome: HTTP/HTTPS-only URL input validation and the approved disclosure/explicit-consent interaction using the preserved SCR-06 Website/Link Input screen. Do not select or activate a production reputation provider, change the architecture, or implement other MVP-03 outcomes under this task.
+
+## 2. Current implementation inspected
+
+### API
+
+- `apps/api/src/modules/website/url-checking.ts` parses an absolute URL with the platform WHATWG `URL` implementation.
+- It accepts only `http:` and `https:`, requires a hostname, rejects username/password components, and rejects input whose leading/trailing whitespace differs from the submitted string.
+- The service checks `consent` before parsing and before any provider work.
+- A successful parse is serialized with `URL.toString()` and passed to the provider port.
+- A missing provider returns unavailable without creating provider work.
+- No submitted URL or provider result is written by this service to PostgreSQL.
+
+### Web/Android shared UI
+
+- `packages/ui-screens/src/WebsiteLinkScreen.tsx` is the preserved shared SCR-06 screen.
+- It performs local HTTP/HTTPS syntax checks, rejects credentials, starts with consent unchecked, disables the Check link button until consent is selected, and resets consent when the URL changes or a clipboard value is pasted.
+- The current disclosure says the URL is sent to the approved reputation provider and warns against private tokens/sensitive information. It does not explicitly state that the submitted path and query are included.
+- `SecurityScannerFlow` forwards the consent value to the URL-check callback; the Web page also refuses to call its API proxy when consent is false.
+- Existing Playwright coverage checks the disabled consent state, a consented request, and that the browser does not fetch the submitted destination. It does not yet fully characterize consent reset/invalid-input cases or capture API logs for sensitive URL values.
+
+### Logging and persistence
+
+- `apps/api/src/app.ts` logs a fixed `UNHANDLED_REQUEST_ERROR` marker rather than request body or URL data.
+- The URL-check route/service currently contain no URL logging path.
+- The URL-check service does not persist the submitted URL, full provider response, or check result. Existing work-item records carry authorization/work metadata rather than the URL.
+- There is not yet a test that captures Fastify's enabled request/error logs using a URL containing unique path/query sentinels and proves those values are absent.
+
+## 3. Governing decisions and unresolved policy
+
+- Owner decision `ZD-Q-WEB-001`: accept HTTP and HTTPS only; reject other schemes and non-URL input forms.
+- Owner decision `ZD-Q-WEB-002`: use provider URL lookup only; ZeroDeck must not fetch destinations, crawl, or probe arbitrary hosts.
+- Owner decision `ZD-Q-WEB-004`: do not follow arbitrary destination redirects.
+- Owner decision `ZD-Q-WEB-013`: do not persist submitted URLs, full provider responses, or check results by default beyond the requested operation.
+- Owner decision `ZD-Q-WEB-014`: before provider disclosure, explain what URL-related information is sent, the purpose and recipient/processor, and obtain explicit consent.
+- `ZD-Q-WEB-003` remains deferred: exact scheme/host/IDN/port/path/query/fragment parsing and canonicalization must be settled against the selected provider contract. The provider is not selected. This is a material policy decision and will not be invented by implementation.
+- `ZD-Q-WEB-015` remains deferred for exact audit fields/access/retention; the current task will test the already-required exclusion of full URLs, credentials and sensitive query components from diagnostics/logs without inventing an audit schema.
+- No production provider is configured or authorized. Core tests use a deterministic fake only.
+
+## 4. Standards checked
+
+- The WHATWG URL Standard defines interoperable URL parsing and serialization; it does not decide ZeroDeck's provider-specific equivalence policy.
+- Node.js documents its WHATWG `URL` API as browser-compatible and documents serialization/canonicalization via `URL.toString()`.
+- Fastify v5 documents its Pino logger, custom log streams, request serializers and log-redaction facilities. The implementation will test the actual configured logger path rather than assume request bodies are logged or safe.
+
+References:
+- WHATWG URL Standard: https://url.spec.whatwg.org/
+- Node.js URL API: https://nodejs.org/api/url.html
+- Fastify v5 Logging: https://fastify.dev/docs/v5.0.x/Reference/Logging/
+
+## 5. Work breakdown
+
+1. Characterize and extend Web/Android shared-screen consent tests: unchecked by default, no request before consent, consent invalidated after URL edits/paste, invalid schemes rejected, and disclosure visible before consent.
+2. Clarify the disclosure copy so it identifies the submitted URL components, purpose and provider recipient category without claiming a production provider is configured.
+3. Capture Fastify logs for requests containing unique sensitive URL sentinels; verify the full URL, credentials and sensitive query values do not appear. Verify no submitted URL is persisted in URL-check work records.
+4. Record current WHATWG parser/serializer behaviour as source-derived evidence only. Do not freeze a ZeroDeck normalization policy until the Owner resolves `ZD-Q-WEB-003`.
+5. Add/update the ZeroDeck Software Rules source-derived evidence and Developer tracker; run Core CI and inspect its results.
+
+## 6. Acceptance and stop conditions
+
+Outcome 6.1 can be reported complete only when the HTTP/HTTPS rejection, explicit-consent no-call boundary, approved disclosure requirements, and redaction evidence are covered by tests and recorded in the Software Rules/tracker.
+
+The exact ZeroDeck URL-normalization policy is blocked on Owner decision `ZD-Q-WEB-003`. Current code has a client/server whitespace mismatch: the UI trims input while the API rejects leading/trailing whitespace. No behavior change will be made to resolve that mismatch until the Owner selects the intended policy.
+
+The production provider identity is still unselected, so no production-provider name, terms, or live disclosure/dispatch behaviour can be claimed or tested in this outcome.
