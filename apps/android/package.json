@@ -1,0 +1,33 @@
+{
+  "name": "@zerodeck/android",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "export": "expo export --platform android",
+    "typecheck": "tsc --noEmit",
+    "build": "expo export --platform android",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@zerodeck/contracts": "workspace:*",
+    "expo": "~58.0.6",
+    "expo-secure-store": "~58.0.3",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "expo-file-system": "~58.0.11",
+    "@expo/vector-icons": "^15.0.2",
+    "expo-clipboard": "~58.0.4",
+    "expo-document-picker": "~58.0.5",
+    "lucide-react-native": "^1.66.0",
+    "react-native-safe-area-context": "~5.10.1",
+    "react-native-svg": "~15.16.0",
+    "@zerodeck/ui-screens": "workspace:*",
+    "@zerodeck/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

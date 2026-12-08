@@ -1,0 +1,38 @@
+Performing Streamed Install
+Success
+Success
+  bash arg: -p
+  bash arg: com.zerodeck.app
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.zerodeck.app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.zerodeck.app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.zerodeck.app"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=237ms (0ms mobile, 0ms wifi, 237ms not connected)
+Running on zd_e2e
+ > Flow 4-7-android-selection
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/home/codespace/.maestro/lib/protobuf-java-3.21.9.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+Launch app "com.zerodeck.app"... COMPLETED
+Assert that "Your security" is visible... COMPLETED
+Tap on "Scan file"... COMPLETED
+Assert that "Choose a file to review" is visible... COMPLETED
+Tap on "Browse device"... COMPLETED
+Wait for animation to end... COMPLETED
+Assert that "^zd-4\.7-runtime-2026-12-07\.pdf$" is visible... COMPLETED
+Tap on id: com.google.android.documentsui:id/item_root, Index: 0... COMPLETED
+Assert that ".*Selected: zd-4\.7-runtime-2026-12-07\.pdf.*" is visible... COMPLETED
+Assert that ".*6487 bytes.*application/pdf.*" is visible... COMPLETED
+Take screenshot 06-selection-proof... COMPLETED
+maestro_selection_rc=0
+UI hierchary dumped to: /sdcard/ui-selection.xml
+/sdcard/ui-selection.xml: 1 file pulled, 0 skipped. 14.7 MB/s (18278 bytes in 0.001s)

@@ -1,0 +1,71 @@
+== install ==
+Performing Streamed Install
+Success
+/workspaces/zero-deck/runtime-verification/zd-4.7-runtime-2026-12-07.pdf: 1 file pushed, 0 skipped. 54.2 MB/s (6487 bytes in 0.000s)
+total 12
+-rw-rw---- 1 u0_a196 media_rw 6487 2026-12-07 12:03 zd-4.7-runtime-2026-12-07.pdf
+== root ==
+adbd is already running as root
+== proxy ==
+10.0.2.2:8888
+== clean launch ==
+Success
+  bash arg: -p
+  bash arg: com.zerodeck.app
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.zerodeck.app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.zerodeck.app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.zerodeck.app"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=9ms (0ms mobile, 0ms wifi, 9ms not connected)
+    topResumedActivity=ActivityRecord{e0049df u0 com.zerodeck.app/.MainActivity t32}
+== baseline ==
+app uid=10209
+== logcat clear ==
+== maestro flow ==
+Running on zd_e2e
+ > Flow 4-7-android
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/home/codespace/.maestro/lib/protobuf-java-3.21.9.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+Launch app "com.zerodeck.app"... COMPLETED
+Assert that "Your security" is visible... COMPLETED
+Take screenshot 00-dashboard... COMPLETED
+Tap on "Scan file"... COMPLETED
+Assert that "Choose a file to review" is visible... COMPLETED
+Take screenshot 01-file-selection... COMPLETED
+Tap on "Browse device"... COMPLETED
+Wait for animation to end... COMPLETED
+Assert that "^zd-4\.7-runtime-2026-12-07\.pdf$" is visible... COMPLETED
+Tap on id: com.google.android.documentsui:id/item_root, Index: 0... COMPLETED
+Assert that ".*Selected: zd-4\.7-runtime-2026-12-07\.pdf.*" is visible... COMPLETED
+Assert that ".*6487 bytes.*application/pdf.*" is visible... COMPLETED
+Take screenshot 02-pdf-selected... COMPLETED
+Tap on "Continue to analysis status"... COMPLETED
+Assert that "Analysis unavailable" is visible... COMPLETED
+Assert that ".*no scan was started.*" is visible... COMPLETED
+Take screenshot 03-analysis-unavailable... COMPLETED
+Tap on "View analysis status"... COMPLETED
+Assert that "Analysis status" is visible... COMPLETED
+Assert that "Not performed" is visible... COMPLETED
+Take screenshot 04-result... COMPLETED
+maestro_rc=0
+== teardown ==
+== leak search ==
+content_hits=0
+filename_hits=0
+== data diff ==
+0 /tmp/zd47-fix-evidence/android-shipped/data-diff.txt
+== proxy summary ==
+22 /tmp/zd47-fix-evidence/android-shipped/tinyproxy.log
+CONNECT   Dec 07 12:05:42.923 [49239]: Connect (file descriptor 2): 127.0.0.1
+CONNECT   Dec 07 12:05:42.952 [49239]: Request (file descriptor 2): CONNECT rcs-acs-tmo-us.jibe.google.com:443 HTTP/1.1
+CONNECT   Dec 07 12:05:42.968 [49239]: Established connection to host "rcs-acs-tmo-us.jibe.google.com" using file descriptor 3.

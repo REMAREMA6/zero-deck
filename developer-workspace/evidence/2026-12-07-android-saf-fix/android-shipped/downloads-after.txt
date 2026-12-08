@@ -1,0 +1,2 @@
+total 12
+-rw-rw---- 1 u0_a196 media_rw 6487 2026-12-07 12:03 zd-4.7-runtime-2026-12-07.pdf

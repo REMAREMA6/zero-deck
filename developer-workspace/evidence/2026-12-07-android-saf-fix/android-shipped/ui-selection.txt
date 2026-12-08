@@ -1,0 +1,27 @@
+&#128737; Security Scanner
+
+Account
+
+
+Back to Home
+&#989850;
+Choose a file to review
+Select a file from your device. You choose which file to share&#10;with the scanner. Files stay on your phone by default.
+
+Selected zd-4.7-runtime-2026-12-07.pdf. No file contents have been read.
+
+
+Recent files
+
+Documents
+
+Images
+No recent device files are listed. Browse to select a file explicitly.
+
+Selected: zd-4.7-runtime-2026-12-07.pdf
+6487 bytes · application/pdf
+Continue to analysis status
+
+
+Browse device
+Cancel

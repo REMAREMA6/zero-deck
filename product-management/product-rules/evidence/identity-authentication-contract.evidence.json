@@ -1,0 +1,16 @@
+{
+  "evidenceId": "ZD-EV-CONTRACT-AUTH-001",
+  "evidenceClass": "declared-contract",
+  "evidenceType": "product-requirements-contract",
+  "origin": {
+    "sourceUri": "https://github.com/REMAREMA6/zero-deck/blob/d334ddfdbb6210ffbbeda926197990714d28a5d7/product-management/product-rules/contracts/IDENTITY-AUTHENTICATION.md",
+    "sourceRevision": "d334ddfdbb6210ffbbeda926197990714d28a5d7",
+    "location": "product-management/product-rules/contracts/IDENTITY-AUTHENTICATION.md"
+  },
+  "capturedAt": "2026-11-28T00:00:00Z",
+  "locator": "product-management/product-rules/contracts/IDENTITY-AUTHENTICATION.md",
+  "retention": {
+    "status": "retained",
+    "access": "Version-controlled ZeroDeck repository; access follows repository permissions."
+  }
+}

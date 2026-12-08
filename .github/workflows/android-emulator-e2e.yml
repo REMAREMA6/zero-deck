@@ -1,0 +1,208 @@
+name: ZeroDeck Android Emulator E2E
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/android/**'
+      - 'packages/ui-screens/**'
+      - 'packages/domain/**'
+      - 'packages/contracts/**'
+      - 'pnpm-lock.yaml'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/android-emulator-e2e.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/android/**'
+      - 'packages/ui-screens/**'
+      - 'packages/domain/**'
+      - 'packages/contracts/**'
+      - 'pnpm-lock.yaml'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/android-emulator-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zerodeck-android-emulator-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-native-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.0.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify preserved owner-supplied interface source
+        run: node scripts/verify-reference-interface.mjs
+
+      - name: Build shared workspace packages for Metro resolution
+        run: |
+          pnpm --filter @zerodeck/contracts build
+          pnpm --filter @zerodeck/domain build
+          test -f packages/contracts/dist/index.js
+          test -f packages/domain/dist/index.js
+
+      - name: Prebuild and compile the standalone production Android APK
+        run: |
+          pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
+          cd apps/android/android
+          build_succeeded=false
+          for attempt in 1 2 3; do
+            if ./gradlew assembleRelease --no-daemon --refresh-dependencies --stacktrace; then
+              build_succeeded=true
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Gradle release build failed after 3 attempts." >&2
+              exit 1
+            fi
+            echo "Gradle dependency/build attempt $attempt failed; retrying after 20 seconds." >&2
+            sleep 20
+          done
+          test "$build_succeeded" = true
+          cp app/build/outputs/apk/release/app-release.apk /tmp/zerodeck-product-release.apk
+          mkdir -p ../e2e/artifacts
+          cp /tmp/zerodeck-product-release.apk ../e2e/artifacts/zerodeck-product-release.apk
+
+      - name: Prebuild and compile the standalone native E2E APK
+        env:
+          EXPO_PUBLIC_ZD_ANDROID_E2E: '1'
+        run: |
+          pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
+          cd apps/android/android
+          mkdir -p ../e2e/artifacts
+          ./gradlew assembleRelease --no-daemon --refresh-dependencies --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk /tmp/zerodeck-ui-e2e-release.apk
+          cp /tmp/zerodeck-ui-e2e-release.apk ../e2e/artifacts/zerodeck-native-e2e-release.apk
+
+      - name: Install Maestro UI automation
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          "$HOME/.maestro/bin/maestro" --version
+
+      - name: Enable KVM access for the hosted runner
+        run: |
+          set -euo pipefail
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm
+            test -r /dev/kvm
+            test -w /dev/kvm
+            ls -l /dev/kvm
+          else
+            echo '/dev/kvm is not present on this hosted runner.' >&2
+            exit 1
+          fi
+
+      - name: Capture Android runner emulator prerequisites
+        run: |
+          set +e
+          mkdir -p apps/android/e2e/artifacts
+          {
+            echo "=== KVM device ==="
+            ls -l /dev/kvm
+            echo "=== Runner identity and groups ==="
+            id
+            echo "=== CPU virtualization flags ==="
+            grep -m1 -Eo 'vmx|svm' /proc/cpuinfo
+            echo "=== Android emulator ==="
+            command -v emulator
+            emulator -version
+            echo "=== ADB ==="
+            adb version
+          } 2>&1 | tee apps/android/e2e/artifacts/emulator-runner-preflight.log
+
+      - name: Boot Android emulator and exercise native app/screens
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # The runner has been granted temporary access to /dev/kvm above.
+          # Keep Maestro's extended startup window for cold Android driver initialization.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: '240000'
+          MAESTRO_CLI_LOG_PATTERN_CONSOLE: '%d{HH:mm:ss.SSS} [%5level] %logger.%method: %msg%n'
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          disable-animations: true
+          disable-linux-hw-accel: false
+          emulator-boot-timeout: 600
+          script: |
+            # The emulator-runner action executes this script with /usr/bin/sh.
+            set -eu
+            mkdir -p apps/android/e2e/artifacts
+
+            adb install /tmp/zerodeck-product-release.apk
+            maestro test --format junit --output apps/android/e2e/artifacts/product-app-smoke.xml --test-output-dir=apps/android/e2e/artifacts/product-maestro --debug-output=apps/android/e2e/artifacts/product-maestro apps/android/e2e/maestro/product-app-smoke.yaml
+            adb shell screencap -p /sdcard/zerodeck-product-smoke.png
+            adb pull /sdcard/zerodeck-product-smoke.png apps/android/e2e/artifacts/zerodeck-product-smoke.png
+            adb uninstall com.zerodeck.app
+
+            adb shell mkdir -p /sdcard/Download
+            adb push apps/android/e2e/fixtures/zerodeck-native-e2e-fixture.txt /sdcard/Download/zerodeck-native-e2e-fixture.txt
+            adb install /tmp/zerodeck-ui-e2e-release.apk
+            maestro test --format junit --output apps/android/e2e/artifacts/security-workspace.xml --test-output-dir=apps/android/e2e/artifacts/security-maestro --debug-output=apps/android/e2e/artifacts/security-maestro apps/android/e2e/maestro/security-workspace.yaml
+            adb shell screencap -p /sdcard/zerodeck-security-workspace.png
+            adb pull /sdcard/zerodeck-security-workspace.png apps/android/e2e/artifacts/zerodeck-security-workspace.png
+
+      - name: Capture Android emulator diagnostics
+        if: always()
+        run: |
+          set +e
+          mkdir -p apps/android/e2e/artifacts
+          {
+            echo "=== ADB devices ==="
+            adb devices -l
+            echo "=== Foreground activity ==="
+            adb shell dumpsys activity activities
+            echo "=== Window state ==="
+            adb shell dumpsys window windows
+            echo "=== Installed ZeroDeck package ==="
+            adb shell dumpsys package com.zerodeck.app
+            echo "=== Emulator logcat ==="
+            adb logcat -d -v threadtime
+            echo "=== Emulator processes ==="
+            ps -ef | grep -E '[e]mulator|[q]emu'
+            echo "=== AVD files ==="
+            find "$HOME/.android/avd" -maxdepth 3 -type f -print 2>/dev/null
+            echo "=== Emulator crash/log files ==="
+            find "$HOME/.android" /tmp -maxdepth 3 -type f -print 2>/dev/null | grep -Ei 'emulator.*\\.log|crash.*\\.log|emu.*\\.log' || true
+          } 2>&1 | tee apps/android/e2e/artifacts/emulator-runner-diagnostics.log
+
+      - name: Upload native Android verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerodeck-android-emulator-e2e
+          if-no-files-found: warn
+          path: |
+            apps/android/e2e/artifacts/**
+            apps/android/android/app/build/outputs/apk/release/app-release.apk

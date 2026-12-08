@@ -1,0 +1,147 @@
+{
+  "task": "Android SAF filename/support defect fix (Outcome 4.7 follow-up)",
+  "date": "2026-12-07",
+  "base_commit": "dd4ac22b0ae28bbafa9dc701b2f1b2031719eb74",
+  "fix_commit": "43798d84fde46a7af8c25af3a765122c2f7f3a3d",
+  "result": "D1 and D2 fixed at source, unit, and Android runtime level; Outcome 4.7 remains Partial because no production engine is wired",
+  "defects": {
+    "D1": {
+      "description": "Android displayed the SAF document ID instead of the selected filename",
+      "status": "fixed",
+      "evidence": [
+        "android-shipped/ui-selection.txt",
+        "android-shipped/screenshots/02-pdf-selected.png",
+        "android-shipped/run.txt"
+      ],
+      "observed": "Selected: zd-4.7-runtime-2026-12-07.pdf"
+    },
+    "D2": {
+      "description": "Valid PDF classified not_evaluated because the support matrix was extension-only",
+      "status": "fixed",
+      "evidence": [
+        "tests/domain-test.log",
+        "tests/android-test.log",
+        "android-harness/harness-records.txt"
+      ],
+      "observed": "productSupportStatus supported for the real PDF; extensionless PDF MIME fallback covered by tests"
+    }
+  },
+  "build": {
+    "shipped_apk_sha256": "6e2965cb14a41516877de2a950c1d7a965b8034a34f4084c142a024b32586d50",
+    "harness_apk_sha256": "6236ab3f58d06dd1a296d9bfa8e5081b0da03a17f82aef8e1af0279836b5ed83",
+    "shipped_env": "EXPO_PUBLIC_ZD_ANDROID_E2E=1",
+    "harness_env": "EXPO_PUBLIC_ZD_ANDROID_E2E=1 EXPO_PUBLIC_ZD_47_HARNESS=1",
+    "device": "emulator-5554 (zd_e2e), API 35, x86_64",
+    "app_uid": 10209,
+    "pdf_sha256": "838a3c4abf8549ec314a34542b3167d5675c3156db49167397a5539bb92cf24b",
+    "pdf_bytes": 6487,
+    "expo_document_picker": "58.0.5",
+    "expo": "58.0.26",
+    "react_native": "0.88.0"
+  },
+  "tests": {
+    "domain": {
+      "passed": 62,
+      "support_matrix": 34,
+      "log": "tests/domain-test.log"
+    },
+    "android": {
+      "passed": 25,
+      "log": "tests/android-test.log"
+    },
+    "web": {
+      "passed": 25,
+      "log": "tests/web-test.log"
+    },
+    "ui_screens": {
+      "passed": 11,
+      "log": "tests/ui-screens-test.log"
+    },
+    "root_typecheck": {
+      "result": "clean",
+      "log": "tests/root-typecheck.log"
+    }
+  },
+  "shipped_runtime": {
+    "maestro_rc": 0,
+    "display_name_asserted": true,
+    "display_name_in_ui_hierarchy": "zd-4.7-runtime-2026-12-07.pdf",
+    "size_and_mime": "6487 bytes application/pdf",
+    "analysis_result": "Analysis unavailable / no scan was started",
+    "app_data_diff_lines": 0,
+    "app_filename_log_hits": 0,
+    "app_content_marker_log_hits": 0,
+    "app_originated_proxy_requests": 0,
+    "system_proxy_connect_observed": "rcs-acs-tmo-us.jibe.google.com:443",
+    "screenshots": [
+      "android-shipped/screenshots/00-dashboard.png",
+      "android-shipped/screenshots/02-pdf-selected.png",
+      "android-shipped/screenshots/03-analysis-unavailable.png",
+      "android-shipped/screenshots/04-result.png",
+      "android-shipped/screenshots/06-selection-proof.png"
+    ]
+  },
+  "harness_runtime": {
+    "product_support_status": "supported",
+    "direct_read_ok": true,
+    "direct_read_length": 6487,
+    "modes": {
+      "success": {
+        "lifecycle": "completed",
+        "outcome": "no_known_threat_found",
+        "buffer_length": 6487,
+        "zeroed": true
+      },
+      "forced_failure": {
+        "lifecycle": "failed",
+        "outcome": "could_not_decide",
+        "buffer_length": 6487,
+        "zeroed": true
+      },
+      "cancellation": {
+        "lifecycle": "cancelled",
+        "outcome": "could_not_decide",
+        "buffer_length": 6487,
+        "zeroed": true
+      }
+    },
+    "engine_id": "zd47-test-engine",
+    "app_data_diff_lines": 0,
+    "mediaprovider_open_lines": 4,
+    "mediaprovider_uid": 10095,
+    "app_filename_log_hits": 0,
+    "app_originated_proxy_requests": 0,
+    "system_proxy_connect_observed": "android.googleapis.com:443",
+    "note": "test-only env-gated harness; not committed; removed before source restore"
+  },
+  "limits": [
+    "No production analysis engine; shipped UI never invokes runLocalFileAnalysis.",
+    "Outcome 4.7 remains Partial.",
+    "The harness is test-only and was not committed.",
+    "The shipped UI still does not surface supportStatus; no engine wiring was added.",
+    "Only Android runtime was re-run; Web runtime was not re-run, though domain and Web unit tests/typecheck pass.",
+    "copyToCacheDirectory=false depends on expo-file-system reading the content URI; verified on this device/provider only.",
+    "The shipped flow's UI hierarchy and screenshots are from the product APK; the harness APK is separately identified.",
+    "After the APK build, package.json dependency ordering and docs wording were normalized for the commit; the dependency set and expo-document-picker version are unchanged, and the App/support/file-selection code hashes are build-time.",
+    "CI Android Emulator E2E is not green: run 47821531993 was cancelled after the 60-minute job limit; step 14 failed, the diagnostics step hung, and no logs or artifacts were produced. The workflow has no successful run in its listed history, so the failure cause is unobservable. Local emulator evidence remains the runtime verification."
+  ],
+  "ci": {
+    "evidence": "build/ci-runs.txt",
+    "core_ci": {
+      "run_id": 47821532208,
+      "conclusion": "success"
+    },
+    "refresh_ui_dependency_lockfile": {
+      "run_id": 47821532068,
+      "conclusion": "success"
+    },
+    "android_emulator_e2e": {
+      "run_id": 47821531993,
+      "conclusion": "cancelled",
+      "reason": "job exceeded its 60-minute limit after step 14 (Boot Android emulator and exercise native app/screens) failed; the unconditional diagnostics step hung",
+      "logs_available": false,
+      "artifacts_available": false
+    },
+    "android_emulator_e2e_history": "No successful run in the listed history (2026-12-01 to 2026-12-07); the workflow has never been a green gate. The cause of this run's step-14 failure is unobservable because the diagnostics step hung and produced no logs or artifacts; it is not used as verification."
+  }
+}

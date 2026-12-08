@@ -1,0 +1,4 @@
+12-07 12:11:14.468  1450  1471 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/zd-4.7-runtime-2026-12-07.pdf. Uid: 10095
+12-07 12:11:14.611  1450  1471 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/zd-4.7-runtime-2026-12-07.pdf. Uid: 10095
+12-07 12:11:14.633  1450  1471 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/zd-4.7-runtime-2026-12-07.pdf. Uid: 10095
+12-07 12:11:14.720  1450  1471 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/zd-4.7-runtime-2026-12-07.pdf. Uid: 10095
