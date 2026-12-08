@@ -221,7 +221,7 @@ export default function WebsiteLinkScreen({
                   thumbColor={consent ? C.blue : '#FFFFFF'}
                 />
                 <Text style={s.consentText}>
-                  The URL you submit—including its path and query parameters—will be sent to
+                  The complete URL you submit—including its path, query parameters and any fragment—will be sent to
                   ZeroDeck&apos;s website-check service and its selected reputation provider to
                   check for known threats. Do not submit private links or URLs containing
                   passwords, access tokens, or personal information.
