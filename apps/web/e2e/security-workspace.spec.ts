@@ -491,6 +491,7 @@ test('file selection reads metadata only and reports the unavailable analysis st
   );
 });
 
+// Playwright does not allow worker-changing test.use() fixture overrides inside a describe group.
 test.describe('website check consent privacy', () => {
   test('website check requires explicit consent, resets consent after edits, and never fetches the destination', async ({
     page,
