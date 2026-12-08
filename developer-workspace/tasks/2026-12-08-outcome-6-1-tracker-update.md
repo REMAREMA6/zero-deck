@@ -2,7 +2,7 @@
 
 **Branch:** `task-6-1-website-consent-url-handling`  
 **Draft PR:** https://github.com/REMAREMA6/zero-deck/pull/8  
-**Current state:** Partially verified; Web/Core CI and Software Rules capture are verified. Native Android runtime verification is pending.
+**Current state:** Partially verified. Earlier Core CI and Software Rules validation passed. Latest Core CI found a Playwright configuration error; the fix is committed and rerun is pending. Native Android runtime verification remains pending.
 
 ## Owner direction recorded
 
@@ -21,16 +21,18 @@ Consequences:
 | Evidence | Result | Meaning |
 |---|---|---|
 | Core CI [47984314408](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314408) | Passed | Formatting, typecheck, unit tests, PostgreSQL integration tests, all builds and Web Playwright E2E passed after the capture update. |
+| Core CI [47985402512](https://github.com/REMAREMA6/zero-deck/actions/runs/47985402512) | Failed at Playwright configuration | All prior checks and builds passed. Playwright refused `test.use()` inside a `describe` group before browser tests started. Removed the nested call in commit `81b3e79c9bc824cc93e2dd4418e0e2a642638cbd`; rerun required. |
+| Software Rules validation [47985402436](https://github.com/REMAREMA6/zero-deck/actions/runs/47985402436) | Passed | Capture schema, completeness and cross-reference validation passed on the latest pre-fix documentation revision. |
 | Software Rules validation [47984314427](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314427) | Passed | Capture schema, completeness and cross-reference validation passed. |
 | Android E2E [47984314426](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314426) | Cancelled during APK compilation | The hosted run was cancelled before native UI automation/emulator execution. This is not a passing Android runtime test and no app failure was established. |
-| Android E2E retry [47985365952](https://github.com/REMAREMA6/zero-deck/actions/runs/47985365952) | Pending at this update | Retry requested; inspect completion before claiming Android runtime verification. |
-| Core CI [47985366049](https://github.com/REMAREMA6/zero-deck/actions/runs/47985366049) | Pending at this update | Revalidates the current documentation revision. |
-| Software Rules validation [47985366065](https://github.com/REMAREMA6/zero-deck/actions/runs/47985366065) | In progress at this update | Revalidates the current capture revision. |
+| Android E2E retry [47985365952](https://github.com/REMAREMA6/zero-deck/actions/runs/47985365952) | Cancelled | A newer branch revision superseded this attempt before setup completed; no runtime evidence. |
+| Core CI [47985366049](https://github.com/REMAREMA6/zero-deck/actions/runs/47985366049) | Superseded | A newer revision triggered the current validation. |
+| Software Rules validation [47985366065](https://github.com/REMAREMA6/zero-deck/actions/runs/47985366065) | Passed | Revalidated the capture on the preceding documentation revision. |
 
 ## Remaining work
 
-1. Inspect all three current workflow runs and fix any genuine regression.
-2. If Android compilation succeeds, confirm the emulator actually boots and the native UI test executes; a successful APK build alone is not runtime verification.
+1. Inspect the Core CI rerun for commit `81b3e79c9bc824cc93e2dd4418e0e2a642638cbd`; confirm Web Playwright actually executes and passes.
+2. Inspect Android E2E for the corrected revision; confirm APK compilation, emulator boot and native UI execution.
 3. Reconcile the main implementation tracker and PR summary with final run results.
 4. Keep PR #8 open and draft. Do not merge without explicit Owner authorization.
 
