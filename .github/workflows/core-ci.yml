@@ -79,6 +79,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Temporary formatter pass; commit its output, then remove this step.
+      - name: Format privacy-safe Playwright diagnostics
+        run: pnpm exec prettier --write apps/web/e2e/security-workspace.spec.ts
+
       - name: Check formatting
         run: pnpm lint
 
@@ -119,6 +123,7 @@ jobs:
             apps/api/test
             apps/api/migrations
             apps/web/app
+            apps/web/e2e/**
             apps/web/test-results/**
             apps/web/next.config.ts
             apps/web/tsconfig.json

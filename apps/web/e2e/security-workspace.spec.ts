@@ -68,8 +68,8 @@ test.beforeEach(async ({ page }) => {
     const trace: Array<Record<string, unknown>> = [];
     const redactDiagnosticText = (value: string) =>
       value
-        .replace(/\\bhttps?:\\/\\/[^\\s"'<>]+/gi, '[redacted URL]')
-        .replace(/\\b(?:[a-z0-9-]+\\.)+[a-z]{2,}(?::\\d+)?\\b/gi, '[redacted host]');
+        .replace(/\bhttps?:\/\/[^\s"'<>]+/gi, '[redacted URL]')
+        .replace(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\b/gi, '[redacted host]');
     (
       window as Window & { __zdRuntimeEvidence?: Array<Record<string, unknown>> }
     ).__zdRuntimeEvidence = trace;
@@ -281,8 +281,8 @@ test.afterEach(async ({ page }, testInfo) => {
       path: testInfo.outputPath('final-screen.png'),
       fullPage: true,
       mask: [
-        page.getByText(/https?:\\/\\//),
-        page.getByText(/\\b(?:[a-z0-9-]+\\.)+[a-z]{2,}\\b/i),
+        page.getByText(/https?:\/\//),
+        page.getByText(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i),
       ],
     })
     .catch(() => undefined);
