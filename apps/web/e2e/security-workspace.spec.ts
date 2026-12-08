@@ -454,14 +454,18 @@ test('file selection reads metadata only and reports the unavailable analysis st
   );
 });
 
-test('website check requires consent and never fetches the destination in the browser', async ({
+test('website check requires explicit consent, resets consent after edits, and never fetches the destination', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openDashboard(page);
   let destinationRequested = false;
+  let urlCheckRequests = 0;
   page.on('request', (request) => {
     if (new URL(request.url()).hostname === 'reputation.example') destinationRequested = true;
+    if (request.url().endsWith('/api/url-checks') && request.method() === 'POST') {
+      urlCheckRequests += 1;
+    }
   });
 
   await page.route('**/api/url-checks', (route) =>
@@ -487,25 +491,41 @@ test('website check requires consent and never fetches the destination in the br
   await page.getByLabel('Website URL to check').fill('https://reputation.example/path');
   await page.getByRole('button', { name: 'Check', exact: true }).click();
   await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
-  const checkButton = page.getByRole('button', { name: 'Check link', exact: true });
-  await expect(checkButton).toBeDisabled();
-  await page.getByLabel('Website link').fill('https://reputation.example/path');
-  await page
-    .getByLabel('Consent to sharing this URL with the approved reputation provider')
-    .click();
-  await expect(checkButton).toBeEnabled();
 
+  const checkButton = page.getByRole('button', { name: 'Check link', exact: true });
+  const consent = page.getByLabel(
+    'Consent to sending this URL to ZeroDeck and its selected reputation provider',
+  );
+  await expect(page.getByText(/including its path and query parameters/)).toBeVisible();
+  await expect(checkButton).toBeDisabled();
+  await expect(consent).not.toBeChecked();
+  expect(urlCheckRequests).toBe(0);
+
+  await page.getByLabel('Website link').fill('https://reputation.example/path');
+  await expect(checkButton).toBeDisabled();
+  expect(urlCheckRequests).toBe(0);
+
+  await consent.click();
+  await expect(checkButton).toBeEnabled();
+  await page.getByLabel('Website link').fill('https://reputation.example/changed?private=sentinel');
+  await expect(consent).not.toBeChecked();
+  await expect(checkButton).toBeDisabled();
+  expect(urlCheckRequests).toBe(0);
+
+  await consent.click();
+  await expect(checkButton).toBeEnabled();
   const requestPromise = page.waitForRequest(
     (request) => request.url().endsWith('/api/url-checks') && request.method() === 'POST',
   );
   await checkButton.click();
   const request = await requestPromise;
   expect(JSON.parse(request.postData() ?? '{}')).toEqual({
-    url: 'https://reputation.example/path',
+    url: 'https://reputation.example/changed?private=sentinel',
     consent: true,
   });
   await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/No approved provider response was available/).first()).toBeVisible();
+  expect(urlCheckRequests).toBe(1);
   expect(destinationRequested).toBe(false);
 });
 
