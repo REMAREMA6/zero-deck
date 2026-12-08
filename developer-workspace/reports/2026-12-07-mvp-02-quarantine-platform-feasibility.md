@@ -189,7 +189,7 @@ The existing screens currently show quarantine as unavailable; this report does 
 The Owner-approved matrix is recorded in 7A. The browser runtime probes are now complete for the approved browser targets, and the unsupported-state checks already exist in the Web and Android test suites. The remaining evidence gaps are:
 
 - Web: actual private/incognito-mode behavior, clear-site-data behavior, quota-exhaustion failure, real Save File Picker interaction/download fallback, file-handle permission re-prompt, and Safari browser-process restart.
-- Android: app-private storage lifecycle tests have not yet produced a completed emulator result. The isolated test APK builds, but the GitHub-hosted emulator action remains in progress without returning boot or lifecycle evidence.
+- Android: the isolated app-private storage lifecycle probe completed successfully on API 29, 31, 34 and 36 in GitHub Actions run [47887576252](https://github.com/REMAREMA6/zero-deck/actions/runs/47887576252), with a second PR-triggered run [47887588276](https://github.com/REMAREMA6/zero-deck/actions/runs/47887588276) also successful. On each API level, a test-only APK's app-private file could be written/read, survived force-stop/process death, and was removed by Clear storage and uninstall/reinstall. This is platform-only evidence from a minimal APK, not the ZeroDeck application; it does not establish product integration or app SDK configuration.
 - Android: SAF persistable-permission retention/revocation, local/cloud restore destinations, duplicate-name handling and provider-specific errors have not been runtime-tested. Cloud-provider testing requires the chosen provider app and a signed-in test account.
 - Android: the Expo prebuild output contains a manifest referencing SecureStore backup-rule XML resources, but the generated resource search found no matching XML files. The actual backup exclusions and merged manifest therefore remain unverified.
 - Android: the ZeroDeck Gradle build has not produced an APK in this investigation. The attempted build failed during React Native Foojay plugin resolution; the separate minimal APK used for the OS sandbox experiment is explicitly not the ZeroDeck application.
@@ -270,13 +270,13 @@ These tests verify that the unsupported feature is not presented as active. They
 
 ### Remaining boundaries
 
-No Android SAF restore destination/provider test has run. In particular, persistable URI permission survival/revocation, local versus cloud providers, duplicate names and provider-specific failures remain unproven. The Android emulator experiment also does not test cloud-provider behavior. Web private browsing, clear-site-data, quota exhaustion, download fallback and real Save File Picker interactions remain untested.
+No Android SAF restore destination/provider test has run. In particular, persistable URI permission survival/revocation, local versus cloud providers, duplicate names and provider-specific failures remain unproven. The Android emulator experiment does not test cloud-provider behavior. Web private browsing, clear-site-data, quota exhaustion, download fallback and real Save File Picker interactions remain untested.
 
 Relevant Actions evidence:
 - Browser matrix: [run 47883390008](https://github.com/REMAREMA6/zero-deck/actions/runs/47883390008)
 - Branded Apple Safari: [run 47883390199](https://github.com/REMAREMA6/zero-deck/actions/runs/47883390199)
 - Core CI: [run 47883390126](https://github.com/REMAREMA6/zero-deck/actions/runs/47883390126)
-- Android emulator attempt: [run 47884533005](https://github.com/REMAREMA6/zero-deck/actions/runs/47884533005)
+- Android app-private lifecycle matrix (API 29/31/34/36): [successful run 47887576252](https://github.com/REMAREMA6/zero-deck/actions/runs/47887576252); independent PR run [47887588276](https://github.com/REMAREMA6/zero-deck/actions/runs/47887588276)
 
 ## 8. Explicit exclusions
 
