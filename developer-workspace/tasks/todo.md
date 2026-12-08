@@ -686,6 +686,8 @@ This is the Developer-owned executable breakdown of the Architect's outcome-leve
 
 ### E3. Deterministic fake provider boundary
 
+**Status: Implementation added 2026-12-08; verification pending.** A reusable test fake records every lookup and can return a controlled response or failure. Integration coverage now includes denied zero-call cases, no destination fetch, non-persistence in the protected-work record, invalid response and provider failure. Do not mark complete until the owner runs the tests in Codespaces and reviews the result; no Actions run is initiated by this change.
+
 **Description:** Implement a fake provider port with response validation and call recording; prohibit destination fetching/crawling.
 
 **Acceptance criteria:** denied cases record zero provider calls; only adapter dispatches; raw URLs/full responses/results are not persisted by default; failure is inconclusive.  

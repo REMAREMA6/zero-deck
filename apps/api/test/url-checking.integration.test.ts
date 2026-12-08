@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import { applyMigrations } from '../src/db/migrate.js';
 import { createUrlCheckService } from '../src/modules/website/url-checking.js';
 import { createProtectedWorkService } from '../src/modules/authorization/protected-work.js';
+import { FakeUrlCheckProvider } from './fakes/url-check-provider.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 const pool = databaseUrl ? new Pool({ connectionString: databaseUrl }) : null;
@@ -268,4 +269,103 @@ describe('MVP-03 independent URL-check authorization gates', () => {
       expect(rows.rows.every((row) => row.cancellation_reason === testCase.reason)).toBe(true);
     }
   });
+
+  it('records zero fake-provider calls for consent and authorization denial', async () => {
+    if (!pool) throw new Error('PostgreSQL is unavailable.');
+    const provider = new FakeUrlCheckProvider();
+    const service = createUrlCheckService(pool, provider);
+    const accountId = randomUUID();
+
+    await expect(service.check(accountId, 'https://example.com/path', false)).rejects.toThrow();
+    expect(provider.calls).toHaveLength(0);
+
+    await createAccount(accountId);
+    await grantWebsitePermission(accountId);
+    await setUrlGates(accountId, false, true);
+    expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
+      status: 'blocked',
+      reason: 'pro_required',
+    });
+    expect(provider.calls).toHaveLength(0);
+  });
+
+  it('uses only the injected provider, never fetches the destination, and does not persist URL or provider output', async () => {
+    if (!pool) throw new Error('PostgreSQL is unavailable.');
+    const accountId = randomUUID();
+    const submittedUrl = 'https://example.com/private/path?token=url-persistence-marker';
+    const responseMarker = 'provider-response-persistence-marker';
+    await createAccount(accountId);
+    await grantWebsitePermission(accountId);
+    await setUrlGates(accountId, true, true);
+
+    const provider = new FakeUrlCheckProvider({
+      response: {
+        verdict: 'no_match',
+        explanation: responseMarker,
+      },
+    });
+    const service = createUrlCheckService(pool, provider);
+    const destinationFetch = vi.spyOn(globalThis, 'fetch');
+
+    try {
+      expect(await service.check(accountId, submittedUrl, true)).toEqual({
+        status: 'completed',
+        verdict: 'no_match',
+        explanation: responseMarker,
+      });
+      expect(provider.calls).toHaveLength(1);
+      expect(provider.calls[0]).toMatchObject({ url: submittedUrl });
+      expect(provider.calls[0]?.signal).toBeInstanceOf(AbortSignal);
+      expect(destinationFetch).not.toHaveBeenCalled();
+
+      const workRows = await pool.query<{ record: string }>(
+        'SELECT to_jsonb(work)::text AS record FROM protected_work_items AS work WHERE account_id = $1',
+        [accountId],
+      );
+      expect(workRows.rows).toHaveLength(1);
+      expect(workRows.rows[0]?.record).not.toContain(submittedUrl);
+      expect(workRows.rows[0]?.record).not.toContain(responseMarker);
+    } finally {
+      destinationFetch.mockRestore();
+    }
+  });
+
+  it('maps provider failures to inconclusive without leaking provider error details', async () => {
+    if (!pool) throw new Error('PostgreSQL is unavailable.');
+    const accountId = randomUUID();
+    await createAccount(accountId);
+    await grantWebsitePermission(accountId);
+    await setUrlGates(accountId, true, true);
+    const provider = new FakeUrlCheckProvider({
+      error: new Error('private-provider-error-marker'),
+    });
+    const service = createUrlCheckService(pool, provider);
+
+    expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
+      status: 'completed',
+      verdict: 'inconclusive',
+      explanation: 'The reputation service could not complete this check.',
+    });
+    expect(provider.calls).toHaveLength(1);
+  });
+
+  it('maps an invalid provider response to inconclusive', async () => {
+    if (!pool) throw new Error('PostgreSQL is unavailable.');
+    const accountId = randomUUID();
+    await createAccount(accountId);
+    await grantWebsitePermission(accountId);
+    await setUrlGates(accountId, true, true);
+    const provider = new FakeUrlCheckProvider({
+      response: { verdict: 'no_match', explanation: 42 },
+    });
+    const service = createUrlCheckService(pool, provider);
+
+    expect(await service.check(accountId, 'https://example.com/path', true)).toEqual({
+      status: 'completed',
+      verdict: 'inconclusive',
+      explanation: 'The reputation service returned an unsupported response.',
+    });
+    expect(provider.calls).toHaveLength(1);
+  });
+
 });
