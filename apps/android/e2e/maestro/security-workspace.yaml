@@ -55,6 +55,12 @@ appId: com.zerodeck.app
 - tapOn:
     id: dashboard-url-input
 - inputText: 'https://example.invalid'
+- pressKey: BACK
+- scrollUntilVisible:
+    element:
+      id: dashboard-url-check
+    direction: DOWN
+    timeout: 10000
 - tapOn:
     id: dashboard-url-check
 - assertVisible: 'Check a website link'
