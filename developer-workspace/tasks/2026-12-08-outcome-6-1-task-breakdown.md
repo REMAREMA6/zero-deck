@@ -56,3 +56,8 @@ This is a Developer-owned execution breakdown. It does not rewrite the Architect
 - Android [47989317049](https://github.com/REMAREMA6/zero-deck/actions/runs/47989317049): APK builds, emulator boot, product smoke, and fixture transfer passed. Security flow failed because tapping the filename launched Android's “Open with” chooser instead of selecting the file.
 - Corrected the test to tap `com.google.android.documentsui:id/item_root` (the proven DocumentsUI selection row) and assert the selected file summary. Commit: `2f48de90fb8c3ee040a8f7d56cf70de0e8307078`.
 - Current reruns: Android [47991908995](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908995), Core CI [47991909036](https://github.com/REMAREMA6/zero-deck/actions/runs/47991909036), Software Rules [47991908948](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908948). Native Android remains unverified until the security flow passes.
+
+
+### Android flow follow-up
+
+The DocumentsUI selection fix was confirmed by Android run [47991908995](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908995): the selected filename and metadata displayed and the flow reached the analysis-status screen. The next failure was a test-only viewport issue: “View quarantine” and “View quarantine details” are below the fold in the screen's ScrollView. Added `scrollUntilVisible` before both actions in commit `07024aa5abbfaeaa850bbc98b8b70aa4770365ae`. Current rerun: Android [47994568361](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568361), Core CI [47994568366](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568366), Software Rules [47994568370](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568370).
