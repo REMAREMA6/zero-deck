@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: zerodeck-android-emulator-e2e-${{ github.ref }}
+  group: zerodeck-android-emulator-e2e-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
