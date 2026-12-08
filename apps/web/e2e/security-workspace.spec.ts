@@ -479,8 +479,6 @@ test('file selection reads metadata only and reports the unavailable analysis st
 });
 
 test.describe('website check consent privacy', () => {
-  test.use({ screenshot: 'off', trace: 'off', video: 'off' });
-
   test('website check requires explicit consent, resets consent after edits, and never fetches the destination', async ({
     page,
   }) => {
