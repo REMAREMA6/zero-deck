@@ -2,7 +2,7 @@
 
 **Branch:** `task-6-1-website-consent-url-handling`  
 **Draft PR:** https://github.com/REMAREMA6/zero-deck/pull/8  
-**Current state:** Web/Core CI and Software Rules validation passed. Android APK builds and emulator preflight passed, but native emulator/app exercise failed; its diagnostic step did not finish. Diagnostics are now bounded and a fresh Android run is queued. Native Android runtime verification remains unproven.
+**Current state:** **Verified — 2026-12-08** in the GitHub Codespace. Lint, typecheck, 190 unit/component/API tests, 44 PostgreSQL-backed integration tests, all builds, Web Playwright 14/14, and both Android API-35 emulator flows passed. PR #8 remains open and draft; main remains **Partial** until merge. Exact URL normalization remains deferred by Owner decision; no production provider is selected/configured.
 
 ## Owner direction recorded
 
@@ -69,4 +69,16 @@ Task breakdown: [Outcome 6.1 task breakdown](2026-12-08-outcome-6-1-task-breakdo
 Android run [47994568361](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568361) passed both APK builds, emulator boot, DocumentsUI file selection, analysis-status navigation, quarantine list and quarantine details. It then reached the dashboard URL input but failed to locate the Check button while the keyboard was open / action was outside the visible viewport. The test now dismisses the keyboard with Maestro `pressKey: BACK`, scrolls the Check action into view, and allows 20 seconds for that scroll. Correction committed in `ab056070c4eba06534d6dc00a55366562f3673d2`. A new Android/Core CI/Software Rules run is pending or in progress; do not claim Android native verification until that rerun passes.
 
 
-Android run [47997920635](https://github.com/REMAREMA6/zero-deck/actions/runs/47997920635) passed the dashboard keyboard dismissal and scroll interaction, submitted the URL with consent, and reached the link-result screen. The only remaining failure was an overly exact test assertion: the UI correctly says “No production website reputation provider is configured in this test build,” while the test omitted “in this test build.” Updated the assertion to match the explicit UI disclosure in commit `e13afd90de0b16aa2d02e06614f600e53e9351ef`. New verification run is pending. This is a test expectation correction; no provider has been enabled and no real reputation lookup is claimed.
+Android run [47997920635](https://github.com/REMAREMA6/zero-deck/actions/runs/47997920635) passed the dashboard keyboard dismissal and scroll interaction, submitted the URL with consent, and reached the link-result screen. The only remaining failure was an overly exact test assertion: the UI correctly says “No production website reputation provider is configured in this test build,” while the test omitted “in this test build.” Updated the assertion to match the explicit UI disclosure in commit `e13afd90de0b16aa2d02e06614f600e53e9351ef`. This is a test expectation correction; no provider has been enabled and no real reputation lookup is claimed.
+
+
+## Final Codespace runtime ledger (2026-12-08)
+
+| Evidence | Result | Meaning |
+|---|---|---|
+| Codespace runtime verification at `c722282` plus Prettier-only Web-spec formatting | **Passed** | Lint and typecheck passed; 190 unit/component/API tests in 31 files passed; 44 PostgreSQL-backed API integration tests in 10 files passed; all builds passed; Web Playwright 14/14 passed; Android product smoke 1/1 and native security-workspace E2E 1/1 passed on an API-35 Pixel 7 Pro AVD with KVM. |
+| Native security-workspace flow | **Passed** | Traversed dashboard URL input, explicit consent checkbox, submission and result screen; asserted “Link scan result”, “Check unavailable” and the test-build provider disclosure. |
+| Build/runtime boundary | **Limited as stated** | No production provider is configured; the Android result is the explicit test-build unavailable path. Web Playwright mocks `/api/url-checks`; the Fastify/PostgreSQL tests cover the live service separately. No live provider lookup or deployed-production logging is claimed. |
+| Owner gates | **Unchanged** | `ZD-Q-WEB-003` exact URL normalization remains deferred until provider selection and contract review. PR #8 remains open and draft; do not merge without explicit Owner authorization. |
+
+Evidence directory: [`2026-12-08-outcome-6-1-runtime`](../evidence/2026-12-08-outcome-6-1-runtime/README.md).

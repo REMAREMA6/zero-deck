@@ -1,0 +1,20 @@
+$ vitest run test/*.integration.test.ts
+
+ RUN  v3.2.7 /workspaces/zero-deck/apps/api
+
+ ✓ test/account-recovery.integration.test.ts (5 tests) 420ms
+ ✓ test/sessions.integration.test.ts (9 tests) 569ms
+ ✓ test/authorization.integration.test.ts (5 tests) 997ms
+   ✓ server-authoritative authorization gates > evaluates permission, Pro entitlement and owner activation independently across all 125 states  929ms
+ ✓ test/account-deletion.integration.test.ts (3 tests) 382ms
+ ✓ test/url-checking.integration.test.ts (7 tests) 244ms
+ ✓ test/email-verification.integration.test.ts (5 tests) 320ms
+ ✓ test/fresh-authentication.integration.test.ts (3 tests) 179ms
+ ✓ test/database.integration.test.ts (1 test) 163ms
+ ✓ test/account-registration.integration.test.ts (3 tests) 257ms
+ ✓ test/migrations.integration.test.ts (3 tests) 70ms
+
+ Test Files  10 passed (10)
+      Tests  44 passed (44)
+   Start at  08:35:36
+   Duration  3.03s (transform 369ms, setup 0ms, collect 2.25s, tests 3.60s, environment 2ms, prepare 872ms)

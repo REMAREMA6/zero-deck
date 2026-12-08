@@ -1,0 +1,3 @@
+$ prettier --check "apps/**/*.{ts,tsx,js,jsx,json,css,yml,yaml}" "packages/**/*.{ts,tsx,js,jsx,json}"
+Checking formatting...
+All matched files use Prettier code style!

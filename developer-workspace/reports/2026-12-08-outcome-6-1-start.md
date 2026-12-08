@@ -5,7 +5,7 @@
 **Branch:** `task-6-1-website-consent-url-handling`  
 **Base commit:** `31b0acad7215c073dd30e0af6af5f9cc8a524973`  
 **Outcome:** 6.1 — HTTP/HTTPS validation and explicit disclosure/consent  
-**Status:** Web/Core verification and Software Rules validation pass on commit `d52d44cba1a2dc9f902ba806a985946654de67e2`. Android production/E2E APKs compile, but the native emulator test step failed. A diagnostic-step timeout fix is committed in `da0ea359d567d5410d776cb69b76ff9f0736e1d0`; rerun is pending. Owner direction recorded: keep exact URL normalization deferred until a production provider is selected.
+**Status:** **Verified — 2026-12-08** in the GitHub Codespace. Lint, typecheck, 190 unit/component/API tests, 44 PostgreSQL-backed integration tests, all builds, Web Playwright 14/14, and both Android native emulator flows passed. Evidence: [`2026-12-08-outcome-6-1-runtime`](../evidence/2026-12-08-outcome-6-1-runtime/README.md). PR #8 remains open and draft; main remains **Partial** until merge. Owner direction recorded: keep exact URL normalization deferred until a production provider is selected.
 
 ## 1. Scope
 
@@ -121,4 +121,23 @@ The next Android run [47991908995](https://github.com/REMAREMA6/zero-deck/action
 Android run [47994568361](https://github.com/REMAREMA6/zero-deck/actions/runs/47994568361) passed both APK builds, emulator boot, DocumentsUI file selection, analysis-status navigation, quarantine list and quarantine details. It then reached the dashboard URL input but failed to locate the Check button while the keyboard was open / action was outside the visible viewport. The test now dismisses the keyboard with Maestro `pressKey: BACK`, scrolls the Check action into view, and allows 20 seconds for that scroll. Correction committed in `ab056070c4eba06534d6dc00a55366562f3673d2`. A new Android/Core CI/Software Rules run is pending or in progress; do not claim Android native verification until that rerun passes.
 
 
-Android run [47997920635](https://github.com/REMAREMA6/zero-deck/actions/runs/47997920635) passed the dashboard keyboard dismissal and scroll interaction, submitted the URL with consent, and reached the link-result screen. The only remaining failure was an overly exact test assertion: the UI correctly says “No production website reputation provider is configured in this test build,” while the test omitted “in this test build.” Updated the assertion to match the explicit UI disclosure in commit `e13afd90de0b16aa2d02e06614f600e53e9351ef`. New verification run is pending. This is a test expectation correction; no provider has been enabled and no real reputation lookup is claimed.
+Android run [47997920635](https://github.com/REMAREMA6/zero-deck/actions/runs/47997920635) passed the dashboard keyboard dismissal and scroll interaction, submitted the URL with consent, and reached the link-result screen. The only remaining failure was an overly exact test assertion: the UI correctly says “No production website reputation provider is configured in this test build,” while the test omitted “in this test build.” Updated the assertion to match the explicit UI disclosure in commit `e13afd90de0b16aa2d02e06614f600e53e9351ef`. This is a test expectation correction; no provider has been enabled and no real reputation lookup is claimed.
+
+
+## Final Codespace runtime verification (2026-12-08)
+
+The owner directed that the branch be exercised at runtime in a GitHub Codespace, not on the owner host. The Codespace run at revision `c722282` (plus Prettier-only formatting of the Web Playwright spec) passed:
+
+- Prettier and TypeScript checks across the workspace;
+- 190 unit/component/API tests in 31 files, including 44 PostgreSQL-backed API integration tests in 10 files against PostgreSQL 17;
+- contracts, domain, API, Web and Android-export builds;
+- Web Playwright 14/14 against the production Next.js server;
+- Android product smoke 1/1 (21.2 s) and native security-workspace E2E 1/1 (80.9 s) on an API-35 Pixel 7 Pro AVD with KVM.
+
+The native security-workspace flow traversed the dashboard URL input, the explicit consent checkbox, submission and the link-result screen, asserting “Link scan result”, “Check unavailable” and the test-build provider disclosure. The production APK and native E2E APK both compiled; their SHA-256 hashes are recorded in the evidence.
+
+This closes the prior native Android runtime gap for the branch. It does **not** establish a live provider lookup, production provider identity/terms, deployed logging behavior, or the deferred URL-normalization policy. The Android result is the explicit test-build “no production provider configured” path. Web Playwright uses route mocks for `/api/url-checks`; the live URL-check service boundary is covered separately by the Fastify/PostgreSQL tests, not by a live-provider end-to-end journey.
+
+Full evidence, logs, JUnit XML, screenshots, environment and limits: [`2026-12-08-outcome-6-1-runtime`](../evidence/2026-12-08-outcome-6-1-runtime/README.md).
+
+PR #8 remains open and draft. Do not merge without explicit Owner authorization. The main implementation tracker remains **Partial** until the PR is merged.
