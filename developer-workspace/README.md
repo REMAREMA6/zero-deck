@@ -14,6 +14,12 @@ It records the Developer's task briefs, repository observations, implementation 
 
 The Developer tracker is maintained independently. Architect-owned OpenSpec documents remain unchanged and are not used as the Developer's day-to-day progress tracker.
 
+## Procedures
+
+- [Codespace command procedure](notes/codespace-command-procedure.md) — owner-directed
+  Codespace access, the two-credential split, one-off commands, verification and stop
+  conditions. It does not replace GitHub Actions as the normal execution environment.
+
 ## Structure
 
 - briefs/ — one brief per authorized implementation outcome.
