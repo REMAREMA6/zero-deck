@@ -44,3 +44,14 @@ Task breakdown: [Outcome 6.1 task breakdown](2026-12-08-outcome-6-1-task-breakdo
 | Android E2E retry [47988863865](https://github.com/REMAREMA6/zero-deck/actions/runs/47988863865) | Queued | Uses bounded ADB/dumpsys/logcat diagnostics from commit `da0ea359d567d5410d776cb69b76ff9f0736e1d0`; inspect result and logs before claiming native verification. |
 | Core CI [47988863882](https://github.com/REMAREMA6/zero-deck/actions/runs/47988863882) | In progress | Revalidates the workflow diagnostics adjustment. |
 | Software Rules validation [47988863860](https://github.com/REMAREMA6/zero-deck/actions/runs/47988863860) | Passed | Capture schema, completeness and cross-reference validation passed. |
+
+
+## Android run 96 diagnosis and correction
+
+| Evidence | Result | Meaning |
+|---|---|---|
+| Android E2E [47989317049](https://github.com/REMAREMA6/zero-deck/actions/runs/47989317049) | Failed at file-selection assertion | APK builds, emulator boot, product smoke and fixture push passed. Tapping the file name opened Android's external viewer chooser instead of selecting the file. Screenshot and Maestro hierarchy confirmed the test interaction error. |
+| Android Maestro correction | Committed | Changed selection to `com.google.android.documentsui:id/item_root`, matching the previously verified DocumentsUI selection flow; added selected-file summary assertions. Commit `2f48de90fb8c3ee040a8f7d56cf70de0e8307078`. |
+| Android E2E [47991908995](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908995) | In progress | Re-runs native file selection and URL-check flow with the corrected picker interaction. |
+| Core CI [47991909036](https://github.com/REMAREMA6/zero-deck/actions/runs/47991909036) | In progress | Validates the latest Android test revision. |
+| Software Rules validation [47991908948](https://github.com/REMAREMA6/zero-deck/actions/runs/47991908948) | Passed | Capture schema, completeness and cross-reference validation passed. |
