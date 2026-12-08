@@ -5,7 +5,7 @@
 **Branch:** `task-6-1-website-consent-url-handling`  
 **Base commit:** `31b0acad7215c073dd30e0af6af5f9cc8a524973`  
 **Outcome:** 6.1 — HTTP/HTTPS validation and explicit disclosure/consent  
-**Status:** In progress; URL-normalization policy requires Owner input.
+**Status:** Implementation and Web/Core CI verified; native Android runtime verification pending. Owner direction recorded: keep exact URL normalization deferred until a production provider is selected.
 
 ## 1. Scope
 
@@ -44,7 +44,7 @@ Implement and verify the existing Architect outcome: HTTP/HTTPS-only URL input v
 - Owner decision `ZD-Q-WEB-004`: do not follow arbitrary destination redirects.
 - Owner decision `ZD-Q-WEB-013`: do not persist submitted URLs, full provider responses, or check results by default beyond the requested operation.
 - Owner decision `ZD-Q-WEB-014`: before provider disclosure, explain what URL-related information is sent, the purpose and recipient/processor, and obtain explicit consent.
-- `ZD-Q-WEB-003` remains deferred: exact scheme/host/IDN/port/path/query/fragment parsing and canonicalization must be settled against the selected provider contract. The provider is not selected. This is a material policy decision and will not be invented by implementation.
+- `ZD-Q-WEB-003` remains deferred by explicit Owner direction recorded 2026-12-08: exact scheme/host/IDN/port/path/query/fragment parsing and canonicalization must be settled against the selected provider contract. Do not establish provider-independent normalization semantics. See `../notes/2026-12-08-url-normalization-owner-direction.md`.
 - `ZD-Q-WEB-015` remains deferred for exact audit fields/access/retention; the current task will test the already-required exclusion of full URLs, credentials and sensitive query components from diagnostics/logs without inventing an audit schema.
 - No production provider is configured or authorized. Core tests use a deterministic fake only.
 
@@ -75,7 +75,7 @@ Draft PR: https://github.com/REMAREMA6/zero-deck/pull/8
 
 **Core CI passed** on commit `e245530d7014c9e5a4c73e82b840ce7461073abc`, run [47983704312](https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312). The authoritative quality job completed successfully through formatting, type checking, unit tests, PostgreSQL integration tests, all-client/backend build, Chromium installation, and the Web Playwright E2E suite. The run uploaded CI evidence.
 
-The Android Emulator E2E workflow is still running. It has completed dependency setup and is compiling the standalone production APK; native UI automation and emulator execution have not yet completed. A new Core CI run was triggered after the Software Rules capture update and the task/report reconciliation; that rerun must also pass before the current revision is called verified.
+The Android Emulator E2E workflow [47984314426](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314426) was cancelled during standalone APK compilation. The native UI automation and emulator never started; the job log records GitHub cancellation, not an application/build failure. A retry is required before Android runtime verification can be claimed. Core CI and Software Rules validation after the capture update passed (runs [47984314408](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314408) and [47984314427](https://github.com/REMAREMA6/zero-deck/actions/runs/47984314427)).
 
 The earlier Core CI attempt [47983450815](https://github.com/REMAREMA6/zero-deck/actions/runs/47983450815) failed only at Prettier formatting for three touched files. The subsequent authoritative Core CI run [47983704312](https://github.com/REMAREMA6/zero-deck/actions/runs/47983704312) passed the formatting check and all later steps.
 
@@ -91,6 +91,6 @@ The earlier Core CI attempt [47983450815](https://github.com/REMAREMA6/zero-deck
 
 Outcome 6.1 can be reported complete only when the HTTP/HTTPS rejection, explicit-consent no-call boundary, approved disclosure requirements, and redaction evidence are covered by tests and recorded in the Software Rules/tracker.
 
-The exact ZeroDeck URL-normalization policy is blocked on Owner decision `ZD-Q-WEB-003`. Current code has a client/server whitespace mismatch: the UI trims input while the API rejects leading/trailing whitespace. No behavior change will be made to resolve that mismatch until the Owner selects the intended policy.
+The exact ZeroDeck URL-normalization policy is intentionally deferred per Owner direction `ZD-Q-WEB-003` until a production provider is selected and its contract reviewed. Current code has a client/server whitespace mismatch: the UI trims input while the API rejects leading/trailing whitespace. No behavior change will be made to resolve that mismatch until the Owner selects the intended policy.
 
 The production provider identity is still unselected, so no production-provider name, terms, or live disclosure/dispatch behaviour can be claimed or tested in this outcome.
