@@ -306,7 +306,7 @@ async function submitWebsiteCheck(
   await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
   await page.getByLabel('Website link').fill('https://reputation.example/path');
   await page
-    .getByLabel('Consent to sharing this URL with the approved reputation provider')
+    .getByLabel('Consent to sending this URL to ZeroDeck and its selected reputation provider')
     .click();
   const checkButton = page.getByRole('button', { name: 'Check link', exact: true });
   await expect(checkButton).toBeEnabled();
