@@ -71,7 +71,7 @@ appId: com.zerodeck.app
     id: check-link
 - assertVisible: 'Link scan result'
 - assertVisible: 'Check unavailable'
-- assertVisible: 'No production website reputation provider is configured'
+- assertVisible: 'No production website reputation provider is configured in this test build'
 - takeScreenshot: 07-link-result
 - tapOn: 'Back to Home'
 - assertVisible: 'Your security'
