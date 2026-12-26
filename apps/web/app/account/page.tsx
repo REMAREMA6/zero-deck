@@ -195,7 +195,7 @@ export default function AccountPage() {
           </>
         ) : null}
         {showDeletionForm && profile && !deletionDueAt ? (
-          <form className="auth-form deletion-form" onSubmit={requestAccountDeletion}>
+          <form method="post" className="auth-form deletion-form" onSubmit={requestAccountDeletion}>
             <h2>Close your ZeroDeck account</h2>
             <p>
               This immediately disables account access and revokes every session. Personal data is
