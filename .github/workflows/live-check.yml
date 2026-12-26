@@ -27,8 +27,8 @@ jobs:
       - run: pnpm --filter @zerodeck/web exec playwright install --with-deps chromium
       - name: Scan and quarantine on the live site
         run: mkdir -p /tmp/e2e && node apps/web/e2e-live/scan.mjs
-      - name: Link check on the live site
-        run: node apps/web/e2e-live/link.mjs
+      - name: Account life cycle on the live site
+        run: node apps/web/e2e-live/account.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
