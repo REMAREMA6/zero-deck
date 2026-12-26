@@ -1,5 +1,6 @@
 export { default as SecurityScannerFlow } from './SecurityScannerFlow';
 export type {
+  QuarantineControls,
   SelectedFileForScreen,
   UrlCheckUiResult,
   UrlCheckVerdict,

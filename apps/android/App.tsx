@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import * as DocumentPicker from 'expo-document-picker';
+import { getRandomBytes } from 'expo-crypto';
+import {
+  androidQuarantineKey,
+  androidQuarantineStore,
+  saveToChosenFolder,
+} from './src/quarantine-store';
 import { File } from 'expo-file-system';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -21,11 +27,14 @@ import {
 import { createSessionStorage } from './src/session-storage';
 import {
   SecurityScannerFlow,
+  type QuarantineControls,
   type SelectedFileForScreen,
   type UrlCheckUiResult,
 } from '@zerodeck/ui-screens';
 import {
   analyzeSelectedFile,
+  createQuarantine,
+  MAX_SCAN_BYTES,
   createAnalysisFailureResult,
   createSignatureEngine,
 } from '@zerodeck/domain';
@@ -42,6 +51,12 @@ const signatureEngine = createSignatureEngine({
 });
 
 const sessionStorage = createSessionStorage(SecureStore);
+const quarantine = createQuarantine({
+  store: androidQuarantineStore,
+  key: androidQuarantineKey,
+  engine: signatureEngine,
+  randomBytes: getRandomBytes,
+});
 const fileSelection = createAndroidFileSelectionAdapter({
   pickFileAsync: async () => {
     const result = await DocumentPicker.getDocumentAsync({
@@ -654,8 +669,22 @@ function AppContent() {
       };
     };
 
+    const quarantineControls: QuarantineControls = {
+      list: () => quarantine.list(),
+      restoreLabel: 'Restore to a folder',
+      async addScannedFile(reason) {
+        const file = workspaceFile.current;
+        if (!file || file.sizeBytes > MAX_SCAN_BYTES) throw new Error('Choose the file again.');
+        const bytes = await file.readBytes();
+        await quarantine.add({ name: file.name, declaredType: file.declaredType, bytes }, reason);
+      },
+      restore: (id) => quarantine.restore(id, saveToChosenFolder),
+      remove: (id) => quarantine.remove(id),
+    };
+
     return (
       <SecurityScannerFlow
+        quarantine={quarantineControls}
         onBrowseFile={browseFile}
         onCheckUrl={checkWebsiteUrl}
         onAnalyzeFile={async (signal, onPercent) =>

@@ -31,28 +31,6 @@ const C = {
   white: '#FFFFFF',
 };
 
-type ScanResult = 'No known threat' | 'Suspicious' | 'Threat found' | 'Could not decide';
-type ScanItem = { name: string; type: 'File' | 'Link'; result: ScanResult; date: string };
-const INITIAL_ITEMS: ScanItem[] = [];
-const HISTORY_ITEMS: ScanItem[] = [];
-
-type ScreenName = 'Home' | 'History' | 'Quarantine' | 'Settings';
-
-function ResultPill({ result }: { result: ScanResult }) {
-  const cfg = {
-    'No known threat': { bg: C.greenBg, fg: '#16995F', icon: 'check-circle' as const },
-    Suspicious: { bg: C.amberBg, fg: '#B85A00', icon: 'alert-triangle' as const },
-    'Threat found': { bg: C.redBg, fg: '#E52C32', icon: 'alert-circle' as const },
-    'Could not decide': { bg: C.slateBg, fg: '#637A9C', icon: 'check-circle' as const },
-  }[result];
-  return (
-    <View style={[s.resultPill, { backgroundColor: cfg.bg }]}>
-      <Feather name={cfg.icon} size={14} color={cfg.fg} />
-      <Text style={[s.resultText, { color: cfg.fg }]}>{result}</Text>
-    </View>
-  );
-}
-
 function NavItem({
   icon,
   label,
@@ -87,239 +65,6 @@ function Panel({ children, style }: { children: React.ReactNode; style?: object 
   return <View style={[s.panel, style]}>{children}</View>;
 }
 
-function TypeIcon({ type }: { type: 'File' | 'Link' }) {
-  return (
-    <Feather
-      name={type === 'File' ? 'file-text' : 'link'}
-      size={23}
-      color={type === 'Link' ? C.blue : '#4D6D9A'}
-    />
-  );
-}
-
-function ScreenHeader({
-  eyebrow,
-  title,
-  subtitle,
-}: {
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-}) {
-  return (
-    <>
-      <Text style={s.eyebrow}>{eyebrow}</Text>
-      <Text style={s.pageTitle}>{title}</Text>
-      <Text style={s.pageSubtitle}>{subtitle}</Text>
-    </>
-  );
-}
-
-function ScreenNotice({ notice, onClose }: { notice: string; onClose: () => void }) {
-  return (
-    <View style={s.notice}>
-      <Text style={s.noticeText}>{notice}</Text>
-      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Dismiss message">
-        <Feather name="x" size={17} color={C.muted} />
-      </Pressable>
-    </View>
-  );
-}
-
-function FilterChip({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      style={({ pressed }) => [s.chip, active && s.chipActive, pressed && s.pressed]}
-    >
-      <Text style={[s.chipText, active && s.chipTextActive]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-function HistoryScreen({
-  items,
-  notice,
-  onNotice,
-  onCloseNotice,
-}: {
-  items: ScanItem[];
-  notice: string;
-  onNotice: (m: string) => void;
-  onCloseNotice: () => void;
-}) {
-  const [filter, setFilter] = useState<'All' | 'Files' | 'Links'>('All');
-  const filtered = items.filter(
-    (x) => filter === 'All' || x.type === (filter === 'Files' ? 'File' : 'Link'),
-  );
-  return (
-    <>
-      <ScreenHeader
-        eyebrow="HISTORY"
-        title="Scan history"
-        subtitle="Every file scan and link check, newest first."
-      />
-      {!!notice && <ScreenNotice notice={notice} onClose={onCloseNotice} />}
-      <View style={s.chipRow}>
-        {(['All', 'Files', 'Links'] as const).map((f) => (
-          <FilterChip key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />
-        ))}
-      </View>
-      <Panel style={s.historyPanel}>
-        {filtered.length === 0 ? (
-          <View style={s.emptyState}>
-            <Feather name="inbox" size={34} color="#7E94B2" />
-            <Text style={s.emptyTitle}>Nothing here yet</Text>
-            <Text style={s.emptyBody}>
-              Completed results will appear here only when a real analysis service records them.
-            </Text>
-          </View>
-        ) : (
-          <>
-            <View style={s.tableHeader}>
-              <Text style={[s.tableHead, s.itemCol]}>Item</Text>
-              <Text style={[s.tableHead, s.typeCol]}>Type</Text>
-              <Text style={[s.tableHead, s.resultCol]}>Result</Text>
-              <Text style={[s.tableHead, s.dateCol]}>Date</Text>
-            </View>
-            {filtered.map((item, i) => (
-              <Pressable
-                key={`${item.name}-${i}`}
-                onPress={() => onNotice('Full scan details are unavailable in this build.')}
-                style={({ pressed }) => [s.tableRow, pressed && s.rowPressed]}
-              >
-                <View style={[s.tableItem, s.itemCol]}>
-                  <TypeIcon type={item.type} />
-                  <Text numberOfLines={1} style={s.itemName}>
-                    {item.name}
-                  </Text>
-                </View>
-                <View style={s.typeCol}>
-                  <View style={s.typePill}>
-                    <Text style={s.typeText}>{item.type}</Text>
-                  </View>
-                </View>
-                <View style={s.resultCol}>
-                  <ResultPill result={item.result} />
-                </View>
-                <Text numberOfLines={1} style={[s.dateText, s.dateCol]}>
-                  {item.date}
-                </Text>
-              </Pressable>
-            ))}
-          </>
-        )}
-      </Panel>
-    </>
-  );
-}
-
-function QuarantineScreen({
-  notice,
-  onCloseNotice,
-}: {
-  notice: string;
-  onCloseNotice: () => void;
-}) {
-  return (
-    <>
-      <ScreenHeader
-        eyebrow="QUARANTINE"
-        title="Quarantine unavailable"
-        subtitle="Quarantine storage is not enabled in this build."
-      />
-      {!!notice && <ScreenNotice notice={notice} onClose={onCloseNotice} />}
-      <Panel style={s.isolateNote}>
-        <MaterialCommunityIcons name="shield-alert-outline" size={22} color="#E52C32" />
-        <Text style={s.isolateText}>
-          No files have been moved or isolated. Platform storage feasibility, key handling and
-          retention decisions must be resolved before quarantine operations can be offered.
-        </Text>
-      </Panel>
-      <Panel style={s.historyPanel}>
-        <View style={s.emptyState}>
-          <Feather name="archive" size={34} color="#7E94B2" />
-          <Text style={s.emptyTitle}>No quarantine records</Text>
-          <Text style={s.emptyBody}>
-            This is an unavailable state, not evidence that files are safe or quarantined.
-          </Text>
-        </View>
-      </Panel>
-    </>
-  );
-}
-
-function SettingsScreen({
-  notice,
-  onNotice,
-  onCloseNotice,
-  onOpenAccount,
-}: {
-  notice: string;
-  onNotice: (m: string) => void;
-  onCloseNotice: () => void;
-  onOpenAccount?: (() => void) | undefined;
-}) {
-  return (
-    <>
-      <ScreenHeader
-        eyebrow="SETTINGS"
-        title="Settings & privacy"
-        subtitle="Clear information about the capabilities available in this build."
-      />
-      {!!notice && <ScreenNotice notice={notice} onClose={onCloseNotice} />}
-      <Panel style={s.settingsPanel}>
-        <Text style={s.settingsSectionTitle}>Privacy</Text>
-        <View style={s.settingsRow}>
-          <MaterialCommunityIcons name="lock-outline" size={22} color={C.blue} />
-          <View style={s.settingsCopy}>
-            <Text style={s.settingsRowTitle}>File contents stay on this device</Text>
-            <Text style={s.settingsRowBody}>
-              This build does not read or upload selected file contents. An approved local analysis
-              engine is not configured.
-            </Text>
-          </View>
-        </View>
-        <View style={s.settingsDivider} />
-        <View style={s.settingsRow}>
-          <MaterialCommunityIcons name="shield-alert-outline" size={22} color={C.blue} />
-          <View style={s.settingsCopy}>
-            <Text style={s.settingsRowTitle}>Quarantine unavailable</Text>
-            <Text style={s.settingsRowBody}>
-              Storage, key handling and retention are not configured. No automatic deletion or
-              isolation is claimed.
-            </Text>
-          </View>
-        </View>
-      </Panel>
-      <Panel style={s.settingsPanel}>
-        <Text style={s.settingsSectionTitle}>Account and session</Text>
-        <Text style={s.settingsRowBody}>
-          Manage your ZeroDeck identity and active session through the account controls.
-        </Text>
-        <Pressable style={s.settingsRow} onPress={onOpenAccount}>
-          <MaterialCommunityIcons name="account-circle-outline" size={22} color={C.blue} />
-          <View style={s.settingsCopy}>
-            <Text style={s.settingsRowTitle}>Open account</Text>
-            <Text style={s.settingsRowBody}>View account status and session actions.</Text>
-          </View>
-          <Feather name="chevron-right" size={20} color="#7E94B2" />
-        </Pressable>
-      </Panel>
-    </>
-  );
-}
-
 type DashboardProps = {
   onSelectFile?: () => void;
   onCheckLink?: (url: string) => void;
@@ -335,28 +80,8 @@ export default function SecurityScannerDashboard({
 }: DashboardProps) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1100;
-  const [activeNav, setActiveNav] = useState('Home');
   const [url, setUrl] = useState('');
   const [notice, setNotice] = useState('');
-  const [items] = useState(INITIAL_ITEMS);
-  const quarantineItems = items.filter(
-    (x) => x.result === 'Threat found' || x.result === 'Suspicious',
-  );
-  const quarantineCount = quarantineItems.length;
-  const screen = activeNav as ScreenName;
-
-  const goTo = (name: string) => {
-    if (name === 'Quarantine' && onOpenQuarantine) {
-      onOpenQuarantine();
-      return;
-    }
-    if (name === 'History' || name === 'Settings') {
-      setNotice(`${name} is not available in the current MVP scope.`);
-      return;
-    }
-    setActiveNav(name);
-    setNotice('');
-  };
   const checkUrl = () =>
     url.trim()
       ? onCheckLink
@@ -381,31 +106,8 @@ export default function SecurityScannerDashboard({
               </Text>
             </View>
             <View style={s.navList}>
-              <NavItem
-                icon="home"
-                label="Home"
-                active={activeNav === 'Home'}
-                onPress={() => goTo('Home')}
-              />
-              <NavItem
-                icon="clock"
-                label="History"
-                active={activeNav === 'History'}
-                onPress={() => goTo('History')}
-              />
-              <NavItem
-                icon="archive"
-                label="Quarantine"
-                active={activeNav === 'Quarantine'}
-                badge={String(quarantineCount)}
-                onPress={() => goTo('Quarantine')}
-              />
-              <NavItem
-                icon="settings"
-                label="Settings"
-                active={activeNav === 'Settings'}
-                onPress={() => goTo('Settings')}
-              />
+              <NavItem icon="home" label="Home" active onPress={() => setNotice('')} />
+              <NavItem icon="archive" label="Quarantine" onPress={() => onOpenQuarantine?.()} />
             </View>
             <View style={s.sidebarPrivacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
@@ -444,207 +146,109 @@ export default function SecurityScannerDashboard({
             contentContainerStyle={[s.page, !desktop && s.pageNarrow]}
             showsVerticalScrollIndicator={false}
           >
-            {screen === 'Home' ? (
-              <>
-                <Text style={s.eyebrow}>WELCOME BACK</Text>
-                <Text style={s.pageTitle}>Your security</Text>
-                <Text style={s.pageSubtitle}>Scan files and links to stay safer online.</Text>
-                {!!notice && (
-                  <View style={s.notice}>
-                    <Text style={s.noticeText}>{notice}</Text>
-                    <Pressable onPress={() => setNotice('')}>
-                      <Feather name="x" size={17} color={C.muted} />
-                    </Pressable>
-                  </View>
-                )}
+            <>
+              <Text style={s.eyebrow}>WELCOME BACK</Text>
+              <Text style={s.pageTitle}>Your security</Text>
+              <Text style={s.pageSubtitle}>Scan files and links to stay safer online.</Text>
+              {!!notice && (
+                <View style={s.notice}>
+                  <Text style={s.noticeText}>{notice}</Text>
+                  <Pressable onPress={() => setNotice('')}>
+                    <Feather name="x" size={17} color={C.muted} />
+                  </Pressable>
+                </View>
+              )}
 
-                <View style={[s.grid, !desktop && s.gridNarrow]}>
-                  <View style={s.primaryColumn}>
-                    <View style={[s.actionCards, !desktop && s.actionCardsNarrow]}>
-                      <Panel style={s.actionCard}>
-                        <View style={s.actionIcon}>
-                          <MaterialCommunityIcons
-                            name="file-document-check-outline"
-                            size={43}
-                            color={C.blue}
-                          />
-                        </View>
-                        <Text style={s.cardTitle}>Scan a file</Text>
-                        <Text style={s.cardDescription}>
-                          Select one file to review. It is checked on this device against known
-                          malware.
-                        </Text>
+              <View style={[s.grid, !desktop && s.gridNarrow]}>
+                <View style={s.primaryColumn}>
+                  <View style={[s.actionCards, !desktop && s.actionCardsNarrow]}>
+                    <Panel style={s.actionCard}>
+                      <View style={s.actionIcon}>
+                        <MaterialCommunityIcons
+                          name="file-document-check-outline"
+                          size={43}
+                          color={C.blue}
+                        />
+                      </View>
+                      <Text style={s.cardTitle}>Scan a file</Text>
+                      <Text style={s.cardDescription}>
+                        Select one file to review. It is checked on this device against known
+                        malware.
+                      </Text>
+                      <Pressable
+                        onPress={selectFile}
+                        accessibilityRole="button"
+                        accessibilityLabel="Scan file"
+                        style={({ pressed }) => [s.primaryButton, pressed && s.pressed]}
+                      >
+                        <Text style={s.primaryButtonText}>Scan file</Text>
+                        <Feather name="arrow-right" size={19} color={C.white} />
+                      </Pressable>
+                    </Panel>
+                    <Panel style={s.actionCard}>
+                      <View style={s.actionIcon}>
+                        <Feather name="link" size={42} color={C.blue} />
+                      </View>
+                      <Text style={s.cardTitle}>Check a link</Text>
+                      <Text style={s.cardDescription}>
+                        Pro accounts can check a web address for malware and phishing.
+                      </Text>
+                      <View style={s.urlRow}>
+                        <TextInput
+                          value={url}
+                          onChangeText={setUrl}
+                          placeholder="Paste an HTTP or HTTPS URL"
+                          placeholderTextColor="#7187A7"
+                          autoCapitalize="none"
+                          autoCorrect={false}
+                          keyboardType="url"
+                          accessibilityLabel="Website URL to check"
+                          testID="dashboard-url-input"
+                          style={s.urlInput}
+                        />
                         <Pressable
-                          onPress={selectFile}
+                          onPress={checkUrl}
                           accessibilityRole="button"
-                          accessibilityLabel="Scan file"
-                          style={({ pressed }) => [s.primaryButton, pressed && s.pressed]}
+                          accessibilityLabel="Check"
+                          testID="dashboard-url-check"
+                          style={({ pressed }) => [s.checkButton, pressed && s.pressed]}
                         >
-                          <Text style={s.primaryButtonText}>Scan file</Text>
-                          <Feather name="arrow-right" size={19} color={C.white} />
+                          <Text style={s.checkButtonText}>Check</Text>
                         </Pressable>
-                      </Panel>
-                      <Panel style={s.actionCard}>
-                        <View style={s.actionIcon}>
-                          <Feather name="link" size={42} color={C.blue} />
-                        </View>
-                        <Text style={s.cardTitle}>Check a link</Text>
-                        <Text style={s.cardDescription}>
-                          Pro accounts can check a web address for malware and phishing.
-                        </Text>
-                        <View style={s.urlRow}>
-                          <TextInput
-                            value={url}
-                            onChangeText={setUrl}
-                            placeholder="Paste an HTTP or HTTPS URL"
-                            placeholderTextColor="#7187A7"
-                            autoCapitalize="none"
-                            autoCorrect={false}
-                            keyboardType="url"
-                            accessibilityLabel="Website URL to check"
-                            testID="dashboard-url-input"
-                            style={s.urlInput}
-                          />
-                          <Pressable
-                            onPress={checkUrl}
-                            accessibilityRole="button"
-                            accessibilityLabel="Check"
-                            testID="dashboard-url-check"
-                            style={({ pressed }) => [s.checkButton, pressed && s.pressed]}
-                          >
-                            <Text style={s.checkButtonText}>Check</Text>
-                          </Pressable>
-                        </View>
-                      </Panel>
-                    </View>
-
-                    <Panel style={s.activityPanel}>
-                      <View style={s.panelHeader}>
-                        <Text style={s.panelTitle}>Recent scan activity</Text>
-                        <Pressable onPress={() => goTo('History')}>
-                          <Text style={s.viewAll}>View all</Text>
-                        </Pressable>
-                      </View>
-                      <View style={s.tableHeader}>
-                        <Text style={[s.tableHead, s.itemCol]}>Item</Text>
-                        <Text style={[s.tableHead, s.typeCol]}>Type</Text>
-                        <Text style={[s.tableHead, s.resultCol]}>Result</Text>
-                        <Text style={[s.tableHead, s.dateCol]}>Date</Text>
-                      </View>
-                      {items.map((item, i) => (
-                        <View key={`${item.name}-${i}`} style={s.tableRow}>
-                          <View style={[s.tableItem, s.itemCol]}>
-                            <TypeIcon type={item.type} />
-                            <Text numberOfLines={1} style={s.itemName}>
-                              {item.name}
-                            </Text>
-                          </View>
-                          <View style={s.typeCol}>
-                            <View style={s.typePill}>
-                              <Text style={s.typeText}>{item.type}</Text>
-                            </View>
-                          </View>
-                          <View style={s.resultCol}>
-                            <ResultPill result={item.result} />
-                          </View>
-                          <Text numberOfLines={1} style={[s.dateText, s.dateCol]}>
-                            {item.date}
-                          </Text>
-                        </View>
-                      ))}
-                    </Panel>
-                  </View>
-
-                  <View style={[s.secondaryColumn, !desktop && s.secondaryNarrow]}>
-                    <Panel style={s.latestPanel}>
-                      <View style={s.panelHeader}>
-                        <Text style={s.panelTitle}>Latest scan result</Text>
-                        <Pressable onPress={() => goTo('History')}>
-                          <Text style={s.viewAll}>View all</Text>
-                        </Pressable>
-                      </View>
-                      <View style={s.emptyState}>
-                        <Feather name="inbox" size={30} color="#7E94B2" />
-                        <Text style={s.emptyTitle}>No completed scans yet</Text>
-                        <Text style={s.emptyBody}>Scan results are not saved.</Text>
                       </View>
                     </Panel>
-                    <Pressable
-                      onPress={() => (onOpenQuarantine ? onOpenQuarantine() : goTo('Quarantine'))}
-                    >
-                      <Panel style={s.quarantinePanel}>
-                        <View style={s.quarantineIcon}>
-                          <MaterialCommunityIcons
-                            name="shield-alert-outline"
-                            size={28}
-                            color={C.navy}
-                          />
-                        </View>
-                        <View style={s.quarantineCopy}>
-                          <View style={s.quarantineHeading}>
-                            <Text style={s.panelTitle}>Quarantine</Text>
-                            <View style={s.quarantineBadge}>
-                              <Text style={s.navBadgeText}>{quarantineCount}</Text>
-                            </View>
-                          </View>
-                          <Text style={s.quarantineDescription}>
-                            Quarantine is unavailable until storage, key handling and retention are
-                            verified.
-                          </Text>
-                        </View>
-                        <Feather name="chevron-right" size={20} color="#7E94B2" />
-                      </Panel>
-                    </Pressable>
                   </View>
                 </View>
-              </>
-            ) : screen === 'History' ? (
-              <HistoryScreen
-                items={HISTORY_ITEMS}
-                notice={notice}
-                onNotice={setNotice}
-                onCloseNotice={() => setNotice('')}
-              />
-            ) : screen === 'Quarantine' ? (
-              <QuarantineScreen notice={notice} onCloseNotice={() => setNotice('')} />
-            ) : (
-              <SettingsScreen
-                notice={notice}
-                onNotice={setNotice}
-                onCloseNotice={() => setNotice('')}
-                onOpenAccount={onOpenAccount}
-              />
-            )}
+
+                <View style={[s.secondaryColumn, !desktop && s.secondaryNarrow]}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Open quarantine"
+                    onPress={() => onOpenQuarantine?.()}
+                  >
+                    <Panel style={s.quarantinePanel}>
+                      <View style={s.quarantineIcon}>
+                        <MaterialCommunityIcons
+                          name="shield-alert-outline"
+                          size={28}
+                          color={C.navy}
+                        />
+                      </View>
+                      <View style={s.quarantineCopy}>
+                        <View style={s.quarantineHeading}>
+                          <Text style={s.panelTitle}>Quarantine</Text>
+                        </View>
+                        <Text style={s.quarantineDescription}>
+                          Keep an encrypted copy of a detected threat on this device.
+                        </Text>
+                      </View>
+                      <Feather name="chevron-right" size={20} color="#7E94B2" />
+                    </Panel>
+                  </Pressable>
+                </View>
+              </View>
+            </>
           </ScrollView>
-          {!desktop && (
-            <View style={s.mobileNav}>
-              {(
-                [
-                  ['Home', 'home'],
-                  ['History', 'clock'],
-                  ['Quarantine', 'archive'],
-                  ['Settings', 'settings'],
-                ] as const
-              ).map(([name, icon]) => (
-                <Pressable
-                  key={name}
-                  onPress={() => goTo(name)}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [s.mobileNavItem, pressed && { opacity: 0.7 }]}
-                >
-                  <Feather name={icon} size={22} color={screen === name ? C.blue : '#7E94B2'} />
-                  <Text style={[s.mobileNavLabel, screen === name && s.mobileNavLabelActive]}>
-                    {name}
-                  </Text>
-                  {name === 'Quarantine' && quarantineCount > 0 && (
-                    <View style={s.mobileNavBadge}>
-                      <Text style={s.navBadgeText}>{quarantineCount}</Text>
-                    </View>
-                  )}
-                </Pressable>
-              ))}
-            </View>
-          )}
         </View>
       </View>
     </SafeAreaView>

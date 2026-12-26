@@ -6,16 +6,20 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'reac
 import { useRouter } from 'next/navigation';
 import type {
   FileAnalysisPresentationInput,
+  QuarantineControls,
   SelectedFileForScreen,
   UrlCheckUiResult,
 } from '@zerodeck/ui-screens';
 import {
   analyzeSelectedFile,
   createAnalysisFailureResult,
+  createQuarantine,
   createSignatureEngine,
+  MAX_SCAN_BYTES,
 } from '@zerodeck/domain';
 import ScreenLoader from '../../src/rn-web/ScreenLoader';
 import { createWebFileAccessHandle, type SelectedWebFile } from '../../lib/file-selection';
+import { downloadFile, webQuarantineKey, webQuarantineStore } from '../../lib/quarantine-store';
 
 const signatureEngine = createSignatureEngine({
   baseUrl:
@@ -23,7 +27,15 @@ const signatureEngine = createSignatureEngine({
     'https://raw.githubusercontent.com/REMAREMA6/zero-deck/signature-data',
 });
 
+const quarantine = createQuarantine({
+  store: webQuarantineStore,
+  key: webQuarantineKey,
+  engine: signatureEngine,
+  randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),
+});
+
 type FlowProps = {
+  quarantine: QuarantineControls;
   onBrowseFile: () => Promise<SelectedFileForScreen | null>;
   onCheckUrl: (url: string, consent: boolean) => Promise<UrlCheckUiResult>;
   onAnalyzeFile: (
@@ -186,7 +198,22 @@ export default function SecurityWorkspacePage() {
     }
   }, []);
 
+  const quarantineControls: QuarantineControls = {
+    list: () => quarantine.list(),
+    restoreLabel: 'Restore to downloads',
+    async addScannedFile(reason) {
+      const file = selected.current;
+      if (!file || file.sizeBytes > MAX_SCAN_BYTES) throw new Error('Choose the file again.');
+      const bytes = await file.readBytes();
+      await quarantine.add({ name: file.name, declaredType: file.declaredType, bytes }, reason);
+    },
+    restore: (id) =>
+      quarantine.restore(id, async (record, bytes) => downloadFile(record.name, bytes)),
+    remove: (id) => quarantine.remove(id),
+  };
+
   const screenProps: FlowProps = {
+    quarantine: quarantineControls,
     onBrowseFile: browseFile,
     onCheckUrl: checkUrl,
     onAnalyzeFile: analyzeFile,

@@ -102,21 +102,6 @@ export default function LinkScanResultScreen({
                 <Feather name="home" size={21} color="#E1EAF6" />
                 <Text style={s.navText}>Home</Text>
               </Pressable>
-              <Pressable style={s.navItem}>
-                <Feather name="clock" size={21} color="#E1EAF6" />
-                <Text style={s.navText}>History</Text>
-              </Pressable>
-              <Pressable style={s.navItem}>
-                <Feather name="archive" size={21} color="#E1EAF6" />
-                <Text style={s.navText}>Quarantine</Text>
-                <View style={s.badge}>
-                  <Text style={s.badgeText}>0</Text>
-                </View>
-              </Pressable>
-              <Pressable style={s.navItem}>
-                <Feather name="settings" size={21} color="#E1EAF6" />
-                <Text style={s.navText}>Settings</Text>
-              </Pressable>
             </View>
             <View style={s.privacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />

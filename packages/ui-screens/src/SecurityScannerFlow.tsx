@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { createAnalysisFailureResult } from '@zerodeck/domain';
+import { createAnalysisFailureResult, type QuarantineRecord } from '@zerodeck/domain';
 import type { FileAnalysisPresentationInput } from './analysis-presentation';
 import SecurityScannerDashboard from './SecurityScannerDashboard';
 import SecurityScannerFileSelectionScreen from './SecurityScannerFileSelectionScreen';
@@ -32,7 +32,18 @@ type Screen =
   | 'quarantine'
   | 'quarantine-details';
 
+/** Device storage actions. Each rejects with a message that is safe to show. */
+export interface QuarantineControls {
+  list(): Promise<QuarantineRecord[]>;
+  /** Copies the file that was just scanned into quarantine. */
+  addScannedFile(reason: string): Promise<void>;
+  restore(id: string): Promise<void>;
+  remove(id: string): Promise<void>;
+  restoreLabel: string;
+}
+
 type Props = {
+  quarantine: QuarantineControls;
   onBrowseFile: () => Promise<SelectedFileForScreen | null>;
   onCheckUrl: (url: string, consent: boolean) => Promise<UrlCheckUiResult>;
   onOpenAccount?: (() => void) | undefined;
@@ -50,6 +61,7 @@ function formatFileSize(bytes: number): string {
 }
 
 export default function SecurityScannerFlow({
+  quarantine,
   onBrowseFile,
   onCheckUrl,
   onOpenAccount,
@@ -66,6 +78,43 @@ export default function SecurityScannerFlow({
     explanation: 'No website check has been completed.',
   });
   const [checkedAt, setCheckedAt] = useState('Not available');
+
+  const [files, setFiles] = useState<QuarantineRecord[] | null>(null);
+  const [viewing, setViewing] = useState<QuarantineRecord | null>(null);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const explain = (error: unknown) =>
+    error instanceof Error ? error.message : 'Quarantine is not available.';
+
+  async function openQuarantine(): Promise<void> {
+    setScreen('quarantine');
+    setMessage('');
+    try {
+      setFiles(await quarantine.list());
+    } catch (error) {
+      setMessage(explain(error));
+    }
+  }
+
+  async function change(action: () => Promise<void>, done: string): Promise<void> {
+    setBusy(true);
+    setMessage('Working…');
+    try {
+      await action();
+      setFiles(await quarantine.list());
+      setMessage(done);
+      setScreen('quarantine');
+    } catch (error) {
+      setMessage(explain(error));
+    }
+    setBusy(false);
+  }
+
+  const restoreFile = (file: QuarantineRecord) =>
+    void change(() => quarantine.restore(file.id), `${file.name} was restored.`);
+  const deleteFile = (file: QuarantineRecord) =>
+    void change(() => quarantine.remove(file.id), `${file.name} was deleted from quarantine.`);
 
   async function browseFile(): Promise<SelectedFileForScreen | null> {
     const selected = await onBrowseFile();
@@ -162,7 +211,8 @@ export default function SecurityScannerFlow({
         engineId={analysisResult.engineId}
         engineVersion={analysisResult.engineVersion}
         onBackHome={() => setScreen('dashboard')}
-        onViewQuarantine={() => setScreen('quarantine')}
+        onViewQuarantine={() => void openQuarantine()}
+        onQuarantine={() => quarantine.addScannedFile(analysisResult.explanation)}
         onScanAnother={() => setScreen('file-selection')}
       />
     );
@@ -200,21 +250,33 @@ export default function SecurityScannerFlow({
     return (
       <QuarantineScreen
         onOpenAccount={onOpenAccount}
+        files={files}
+        message={message}
+        busy={busy}
+        restoreLabel={quarantine.restoreLabel}
         onBackHome={() => setScreen('dashboard')}
         onScanFile={() => setScreen('file-selection')}
-        onOpenDetails={() => setScreen('quarantine-details')}
+        onViewDetails={(file) => {
+          setViewing(file);
+          setMessage('');
+          setScreen('quarantine-details');
+        }}
+        onRestore={restoreFile}
+        onDelete={deleteFile}
       />
     );
   }
 
-  if (screen === 'quarantine-details') {
+  if (screen === 'quarantine-details' && viewing) {
     return (
       <QuarantineDetailsScreen
+        file={viewing}
+        message={message}
+        busy={busy}
+        restoreLabel={quarantine.restoreLabel}
         onBack={() => setScreen('quarantine')}
-        onHome={() => setScreen('dashboard')}
-        onHistory={() => setScreen('dashboard')}
-        onSettings={onOpenAccount}
-        onOpenQuarantine={() => setScreen('quarantine')}
+        onRestore={restoreFile}
+        onDelete={deleteFile}
       />
     );
   }
@@ -226,7 +288,7 @@ export default function SecurityScannerFlow({
         setUrl(value);
         setScreen('website-link');
       }}
-      onOpenQuarantine={() => setScreen('quarantine')}
+      onOpenQuarantine={() => void openQuarantine()}
       onOpenAccount={onOpenAccount}
     />
   );

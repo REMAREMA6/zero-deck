@@ -45,12 +45,7 @@ export default function SecurityScannerScanProgressScreen({
   const { width } = useWindowDimensions();
   const desktop = width >= 1000;
 
-  const navItems = [
-    { label: 'Home', icon: 'home' as const },
-    { label: 'History', icon: 'clock' as const },
-    { label: 'Quarantine', icon: 'archive' as const },
-    { label: 'Settings', icon: 'settings' as const },
-  ];
+  const navItems = [{ label: 'Home', icon: 'home' as const }];
 
   return (
     <SafeAreaView style={s.safe}>
