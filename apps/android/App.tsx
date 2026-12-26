@@ -16,6 +16,7 @@ import {
 } from './src/file-selection';
 import {
   ActivityIndicator,
+  Linking,
   Pressable,
   ScrollView,
   StatusBar,
@@ -646,6 +647,23 @@ function AppContent() {
             ) : null}
             <PrimaryButton label="Sign in" submitting={submitting} onPress={handleLogin} />
           </View>
+          {process.env.EXPO_PUBLIC_WEB_URL ? (
+            <Text style={styles.footnote}>
+              <Text
+                style={styles.inlineLink}
+                onPress={() => void Linking.openURL(`${process.env.EXPO_PUBLIC_WEB_URL}/recover`)}
+              >
+                Forgot password?
+              </Text>
+              {'  ·  '}
+              <Text
+                style={styles.inlineLink}
+                onPress={() => void Linking.openURL(`${process.env.EXPO_PUBLIC_WEB_URL}/verify`)}
+              >
+                Verify your email
+              </Text>
+            </Text>
+          ) : null}
           <Text style={styles.footnote}>
             New to ZeroDeck?{' '}
             <Text style={styles.inlineLink} onPress={() => setScreen('register')}>

@@ -3,6 +3,9 @@ import { buildApp } from './app.js';
 import { createDatabasePool } from './db/pool.js';
 import { createAccountRegistrationService } from './modules/identity/account-registration.js';
 import { createEmailVerificationService } from './modules/identity/email-verification.js';
+import { createAccountRecoveryService } from './modules/identity/account-recovery.js';
+import { createBrevoDelivery } from './modules/identity/brevo-delivery.js';
+import { createVerifiedEmailSecurityNotifier } from './modules/identity/verified-email-notifications.js';
 import { createSessionService } from './modules/identity/sessions.js';
 import {
   createAccountDeletionService,
@@ -17,7 +20,26 @@ import { createOwnerService } from './modules/owner/owner.js';
 const config = loadConfig();
 const database = createDatabasePool(config.DATABASE_URL);
 const accountRegistration = createAccountRegistrationService(database, defaultPasswordPolicy);
-const emailVerification = createEmailVerificationService(database, null, null);
+const mail =
+  config.BREVO_API_KEY && config.MAIL_FROM && config.WEB_URL
+    ? createBrevoDelivery({
+        apiKey: config.BREVO_API_KEY,
+        from: config.MAIL_FROM,
+        webUrl: config.WEB_URL,
+      })
+    : null;
+const emailVerification = createEmailVerificationService(
+  database,
+  { challengeLifetimeMs: 24 * 60 * 60 * 1000 },
+  mail,
+);
+const accountRecovery = createAccountRecoveryService(
+  database,
+  { challengeLifetimeMs: 60 * 60 * 1000 },
+  mail,
+  defaultPasswordPolicy,
+  mail ? createVerifiedEmailSecurityNotifier(emailVerification, mail) : null,
+);
 const sessionService = createSessionService(database);
 const accountDeletion = createAccountDeletionService(
   database,
@@ -28,6 +50,7 @@ const app = buildApp({
   database,
   accountRegistration,
   emailVerification,
+  accountRecovery,
   sessionService,
   accountDeletion,
   urlCheckProvider: createCloudflareDnsProvider(),

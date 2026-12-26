@@ -85,6 +85,15 @@ export default function LoginPage() {
           </button>
         </form>
         <p className="auth-footnote">
+          <Link className="auth-inline-link" href="/recover">
+            Forgot password?
+          </Link>{' '}
+          ·{' '}
+          <Link className="auth-inline-link" href="/verify">
+            Verify your email
+          </Link>
+        </p>
+        <p className="auth-footnote">
           New to ZeroDeck?{' '}
           <Link className="auth-inline-link" href="/register">
             Create an account

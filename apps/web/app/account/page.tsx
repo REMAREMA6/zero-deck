@@ -157,6 +157,11 @@ export default function AccountPage() {
             <span className={'account-state' + (profile.emailVerified ? '' : ' unverified')}>
               {profile.emailVerified ? 'EMAIL VERIFIED' : 'EMAIL NOT VERIFIED'}
             </span>
+            {profile.emailVerified ? null : (
+              <Link className="auth-inline-link" href="/verify">
+                Verify your email
+              </Link>
+            )}
             <div className="account-actions">
               <button type="button" disabled={busy} onClick={() => router.push('/security')}>
                 Open security workspace
