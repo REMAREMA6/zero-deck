@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "cd ../.. && pnpm --filter @zerodeck/contracts build && pnpm --filter @zerodeck/domain build && pnpm --filter @zerodeck/web build"
+}
