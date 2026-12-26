@@ -12,5 +12,5 @@ appId: com.zerodeck.app
 - assertVisible: '.*See clearly.*'
 - tapOn: 'Create account'
 - assertVisible: 'Create your account.'
-- assertVisible: 'Registration stays disabled until the owner-approved password policy is configured.'
+- assertVisible: '.*password of 8 to 128 characters.*'
 - takeScreenshot: 02-registration

@@ -80,32 +80,26 @@ const fileSelection = createAndroidFileSelectionAdapter({
 const capabilities = [
   {
     number: '01',
-    title: 'File analysis',
-    description: 'Review a file you select before deciding what to do with it.',
-    state: 'Engine evaluation required',
+    title: 'File scan',
+    description: 'Check a file you choose against known threats. The file stays on your device.',
+    state: 'Runs on your device',
   },
   {
     number: '02',
     title: 'Quarantine',
-    description: 'Local isolation is enabled only after platform guarantees are verified.',
-    state: 'Capability validation required',
+    description: 'Lock a bad file away, then restore or delete it when you decide.',
+    state: 'Encrypted on your device',
   },
   {
     number: '03',
     title: 'Website checks',
-    description: 'Check one HTTP or HTTPS address through an approved reputation provider.',
-    state: 'Pro and owner activation required',
+    description: "Check one web address against Cloudflare's malware and phishing list.",
+    state: 'Pro accounts',
   },
 ];
 
 type Screen =
-  | 'home'
-  | 'register'
-  | 'login'
-  | 'account'
-  | 'file-analysis'
-  | 'security-workspace'
-  | 'deletion-scheduled';
+  'home' | 'register' | 'login' | 'account' | 'security-workspace' | 'deletion-scheduled';
 
 interface SessionProfile {
   accountId: string;
@@ -226,11 +220,7 @@ function AppContent() {
   );
   const [submitting, setSubmitting] = useState(false);
   const [accepted, setAccepted] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<SelectedAndroidFile | null>(null);
   const workspaceFile = useRef<SelectedAndroidFile | null>(null);
-  const [fileStatus, setFileStatus] = useState(
-    'No file selected. Selecting a file does not start analysis.',
-  );
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [showDeletionForm, setShowDeletionForm] = useState(false);
@@ -269,27 +259,6 @@ function AppContent() {
       active = false;
     };
   }, []);
-
-  async function handlePickFile() {
-    setFileStatus('Opening the Android document picker…');
-    try {
-      const selected = await fileSelection.select();
-      setSelectedFile(selected);
-      setFileStatus(
-        selected
-          ? 'File selected. No file content has been read and no analysis has started.'
-          : 'Selection cancelled. No file content was read.',
-      );
-    } catch {
-      setSelectedFile(null);
-      setFileStatus('The selected file is unavailable or could not be accessed. Select it again.');
-    }
-  }
-
-  function clearSelectedFile() {
-    setSelectedFile(null);
-    setFileStatus('Selection cleared. No file content was read.');
-  }
 
   async function handleRegistration() {
     setError(null);
@@ -591,9 +560,6 @@ function AppContent() {
               Sign in
             </Text>
           </Text>
-          <Text style={styles.footnote}>
-            Registration stays disabled until the owner-approved password policy is configured.
-          </Text>
         </ScrollView>
       </SafeAreaView>
     );
@@ -715,63 +681,6 @@ function AppContent() {
     );
   }
 
-  if (screen === 'file-analysis') {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <StatusBar barStyle="light-content" />
-        <ScrollView contentContainerStyle={styles.container}>
-          <View style={styles.topbar}>
-            <Brand />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back to home"
-              onPress={() => setScreen('home')}
-            >
-              <Text style={styles.backAction}>Back</Text>
-            </Pressable>
-          </View>
-          <View style={styles.registerHero}>
-            <Text style={styles.eyebrow}>MVP-01 · MANUAL FILE ANALYSIS</Text>
-            <Text style={styles.registerTitle}>Choose a file to review.</Text>
-            <Text style={styles.heroCopy}>
-              Select one file explicitly. Selection does not start a scan or read file contents.
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={handlePickFile}
-            style={styles.createAccountButton}
-          >
-            <Text style={styles.submitText}>Choose file</Text>
-          </Pressable>
-          {selectedFile ? (
-            <View style={styles.card}>
-              <Text style={styles.cardNumber}>SELECTED FILE</Text>
-              <Text style={styles.cardTitle}>{selectedFile.name}</Text>
-              <Text style={styles.cardCopy}>
-                {selectedFile.sizeBytes} bytes · {selectedFile.declaredType}
-              </Text>
-              <Pressable accessibilityRole="button" onPress={clearSelectedFile}>
-                <Text style={styles.backAction}>Remove selection</Text>
-              </Pressable>
-            </View>
-          ) : null}
-          <Text accessibilityRole="alert" style={styles.fileStatus}>
-            {fileStatus}
-          </Text>
-          <Pressable accessibilityRole="button" disabled style={styles.disabledFileButton}>
-            <Text style={styles.disabledFileButtonText}>Analysis engine not configured</Text>
-          </Pressable>
-          <Text style={styles.footnote}>
-            The selected file stays on this device. ZeroDeck has not read or uploaded its contents.
-            File-type coverage and size limits are not yet approved; no security verdict is
-            available.
-          </Text>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
-
   if (screen === 'account' && profile) {
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -840,9 +749,8 @@ function AppContent() {
               <View style={styles.card}>
                 <Text style={styles.cardTitle}>Close your ZeroDeck account</Text>
                 <Text style={styles.cardCopy}>
-                  This immediately disables access and revokes sessions. Personal data is deleted
-                  later under an approved retention schedule. A schedule must be configured before
-                  this action can proceed.
+                  This immediately disables access and signs you out everywhere. Your personal data
+                  is deleted after 30 days.
                 </Text>
                 <Text style={styles.fieldLabel}>Current password</Text>
                 <TextInput
@@ -899,7 +807,6 @@ function AppContent() {
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.topbar}>
           <Brand />
-          <Text style={styles.environment}>CORE BUILD</Text>
         </View>
         <View style={styles.hero}>
           <Text style={styles.eyebrow}>PERSONAL SECURITY WORKSPACE</Text>

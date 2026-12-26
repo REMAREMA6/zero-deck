@@ -175,6 +175,9 @@ jobs:
 
       - name: Capture Android emulator diagnostics
         if: always()
+        # adb logcat waits for ever once the emulator has gone, which hid the real failure.
+        timeout-minutes: 3
+        continue-on-error: true
         run: |
           set +e
           mkdir -p apps/android/e2e/artifacts
@@ -188,7 +191,7 @@ jobs:
             echo "=== Installed ZeroDeck package ==="
             adb shell dumpsys package com.zerodeck.app
             echo "=== Emulator logcat ==="
-            adb logcat -d -v threadtime
+            timeout 30 adb logcat -d -v threadtime
             echo "=== Emulator processes ==="
             ps -ef | grep -E '[e]mulator|[q]emu'
             echo "=== AVD files ==="

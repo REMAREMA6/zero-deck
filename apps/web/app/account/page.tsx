@@ -198,9 +198,8 @@ export default function AccountPage() {
           <form method="post" className="auth-form deletion-form" onSubmit={requestAccountDeletion}>
             <h2>Close your ZeroDeck account</h2>
             <p>
-              This immediately disables account access and revokes every session. Personal data is
-              deleted later under the approved retention schedule. A deletion date is not available
-              until that schedule is configured.
+              This immediately disables access and signs you out everywhere. Your personal data is
+              deleted after 30 days.
             </p>
             <label htmlFor="deletion-password">Current password</label>
             <input
