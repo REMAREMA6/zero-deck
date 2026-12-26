@@ -60,7 +60,7 @@ export default function RegisterPage() {
             If this email was new, your account now exists. You can sign in.
           </div>
         ) : (
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form method="post" className="auth-form" onSubmit={handleSubmit}>
             <label htmlFor="register-email">Email address</label>
             <input
               id="register-email"

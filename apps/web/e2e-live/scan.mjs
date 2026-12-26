@@ -11,12 +11,12 @@ const page = await browser.newPage({
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const email = `check-${Date.now()}@sunfernlabs.com`;
-await page.goto(`${base}/register`);
+await page.goto(`${base}/register`, { waitUntil: 'networkidle' });
 await page.fill('#register-email', email);
 await page.fill('#register-password', 'a long test password');
 await page.getByRole('button', { name: 'Create account' }).click();
 await page.getByRole('status').waitFor();
-await page.goto(`${base}/login`);
+await page.goto(`${base}/login`, { waitUntil: 'networkidle' });
 await page.locator('input[type=email]').fill(email);
 await page.locator('input[type=password]').fill('a long test password');
 await page.locator('form button[type=submit]').click();

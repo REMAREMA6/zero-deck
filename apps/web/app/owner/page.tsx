@@ -67,7 +67,11 @@ export default function OwnerPage() {
             >
               Turn link checking {linkChecking ? 'off' : 'on'}
             </button>
-            <form className="auth-form" onSubmit={(event) => void setPro(event, true)}>
+            <form
+              method="post"
+              className="auth-form"
+              onSubmit={(event) => void setPro(event, true)}
+            >
               <label htmlFor="pro-email">User email</label>
               <input
                 id="pro-email"

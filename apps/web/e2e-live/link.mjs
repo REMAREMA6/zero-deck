@@ -8,12 +8,12 @@ const password = randomBytes(18).toString('base64url');
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
-await page.goto(`${base}/register`);
+await page.goto(`${base}/register`, { waitUntil: 'networkidle' });
 await page.fill('#register-email', email);
 await page.fill('#register-password', password);
 await page.getByRole('button', { name: 'Create account' }).click();
 await page.getByRole('status').waitFor();
-await page.goto(`${base}/login`);
+await page.goto(`${base}/login`, { waitUntil: 'networkidle' });
 await page.fill('#login-email', email);
 await page.fill('#login-password', password);
 await page.locator('form button[type=submit]').click();

@@ -81,7 +81,7 @@ export function OneFieldForm({
     );
   }
   return (
-    <form className="auth-form" onSubmit={(event) => void send(event)}>
+    <form method="post" className="auth-form" onSubmit={(event) => void send(event)}>
       <label htmlFor="one-field">{label}</label>
       <input
         id="one-field"
