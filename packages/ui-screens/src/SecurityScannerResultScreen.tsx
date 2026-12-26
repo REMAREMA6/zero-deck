@@ -57,7 +57,7 @@ export default function SecurityScannerResultScreen({
   scanTime = '',
   outcome = 'could_not_decide',
   lifecycle = 'failed',
-  explanation = 'No analysis was performed because an approved local analysis engine is not configured. No scan was started.',
+  explanation = 'No analysis was performed.',
   completedAt = null,
   engineId = null,
   engineVersion = null,
@@ -83,7 +83,7 @@ export default function SecurityScannerResultScreen({
       : scanDate;
   const engineLabel = engineId
     ? `${engineId}${engineVersion ? ` (${engineVersion})` : ''}`
-    : 'Not configured';
+    : 'Not used';
 
   const navItems = [
     { label: 'Home', icon: 'home' as const },
@@ -159,7 +159,7 @@ export default function SecurityScannerResultScreen({
               <Feather name="arrow-left" size={20} color={C.blue} />
               <Text style={s.backText}>Back to Home</Text>
             </Pressable>
-            <Text style={s.pageTitle}>Analysis status</Text>
+            <Text style={s.pageTitle}>Scan result</Text>
             <Text style={s.pageSubtitle}>
               {presentation.lifecycleLabel}. {presentation.explanation}
             </Text>
@@ -198,7 +198,7 @@ export default function SecurityScannerResultScreen({
                       />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={s.threatTitle}>Analysis unavailable</Text>
+                      <Text style={s.threatTitle}>{presentation.outcomeLabel}</Text>
                       <Text style={s.threatDescription}>{presentation.explanation}</Text>
                     </View>
                   </View>
@@ -244,7 +244,7 @@ export default function SecurityScannerResultScreen({
                                 : C.blue
                           }
                         />
-                        <Text style={s.resultValueText}>Not performed</Text>
+                        <Text style={s.resultValueText}>{presentation.outcomeLabel}</Text>
                       </View>
                     </View>
                   </View>
@@ -304,7 +304,7 @@ export default function SecurityScannerResultScreen({
                     <Text style={s.tipText}>
                       {presentation.isNoKnownThreat
                         ? 'No known threat was found, but this is not a guarantee that the file is safe.'
-                        : 'Quarantine storage and isolation are not configured. Do not assume this file has been quarantined.'}
+                        : 'This file has not been quarantined.'}
                     </Text>
                   </View>
                 </View>
@@ -319,7 +319,7 @@ export default function SecurityScannerResultScreen({
                   {[
                     presentation.lifecycleLabel + ': ' + presentation.outcomeLabel,
                     presentation.isThreatPositive
-                      ? 'Do not open or use this file until a verified disposition is available.'
+                      ? 'Do not open this file. Delete it from your device.'
                       : presentation.isNoKnownThreat
                         ? 'A no-known-threat result is not a guarantee that the file is safe.'
                         : 'No reliable verdict is available; do not treat this as a clean result.',

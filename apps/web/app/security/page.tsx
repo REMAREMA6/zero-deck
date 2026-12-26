@@ -4,13 +4,32 @@ import '../../src/rn-web/native-globals';
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import type { SelectedFileForScreen, UrlCheckUiResult } from '@zerodeck/ui-screens';
+import type {
+  FileAnalysisPresentationInput,
+  SelectedFileForScreen,
+  UrlCheckUiResult,
+} from '@zerodeck/ui-screens';
+import {
+  analyzeSelectedFile,
+  createAnalysisFailureResult,
+  createSignatureEngine,
+} from '@zerodeck/domain';
 import ScreenLoader from '../../src/rn-web/ScreenLoader';
-import { summarizeSelectedFile } from '../../lib/file-selection';
+import { createWebFileAccessHandle, type SelectedWebFile } from '../../lib/file-selection';
+
+const signatureEngine = createSignatureEngine({
+  baseUrl:
+    process.env.NEXT_PUBLIC_SIGNATURES_URL ??
+    'https://raw.githubusercontent.com/REMAREMA6/zero-deck/signature-data',
+});
 
 type FlowProps = {
   onBrowseFile: () => Promise<SelectedFileForScreen | null>;
   onCheckUrl: (url: string, consent: boolean) => Promise<UrlCheckUiResult>;
+  onAnalyzeFile: (
+    signal: AbortSignal,
+    onPercent: (percent: number) => void,
+  ) => Promise<FileAnalysisPresentationInput>;
   onOpenAccount: () => void;
 };
 
@@ -20,6 +39,7 @@ export default function SecurityWorkspacePage() {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const pendingBrowse = useRef<((file: SelectedFileForScreen | null) => void) | null>(null);
+  const selected = useRef<SelectedWebFile | null>(null);
   const [access, setAccess] = useState<'checking' | 'ready' | 'unavailable'>('checking');
   const [accessMessage, setAccessMessage] = useState('Checking your ZeroDeck session…');
 
@@ -90,10 +110,19 @@ export default function SecurityWorkspacePage() {
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.item(0) ?? null;
-    const metadata = summarizeSelectedFile(file);
+    const metadata = file ? createWebFileAccessHandle(file) : null;
+    selected.current = metadata;
     pendingBrowse.current?.(metadata);
     pendingBrowse.current = null;
   }
+
+  const analyzeFile = useCallback(
+    async (signal: AbortSignal, onPercent: (percent: number) => void) =>
+      selected.current
+        ? analyzeSelectedFile(selected.current, signatureEngine, signal, onPercent)
+        : createAnalysisFailureResult(),
+    [],
+  );
 
   const checkUrl = useCallback(async (url: string, consent: boolean): Promise<UrlCheckUiResult> => {
     if (!consent) {
@@ -160,6 +189,7 @@ export default function SecurityWorkspacePage() {
   const screenProps: FlowProps = {
     onBrowseFile: browseFile,
     onCheckUrl: checkUrl,
+    onAnalyzeFile: analyzeFile,
     onOpenAccount: () => router.push('/account'),
   };
 

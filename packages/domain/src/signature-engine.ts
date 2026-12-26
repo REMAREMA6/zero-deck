@@ -1,7 +1,12 @@
 import { md5 } from '@noble/hashes/legacy.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
-import type { LocalAnalysisEnginePort } from './index.js';
+import {
+  createAnalysisFailureResult,
+  runLocalFileAnalysis,
+  type FileAnalysisResult,
+  type LocalAnalysisEnginePort,
+} from './index.js';
 
 /** Largest file the on-device engine reads into memory. */
 export const MAX_SCAN_BYTES = 100 * 1024 * 1024;
@@ -86,4 +91,35 @@ export function createSignatureEngine(options: {
           };
     },
   };
+}
+
+/** Reads a user-selected file and analyses it on this device. */
+export async function analyzeSelectedFile(
+  file: { sizeBytes: number; readBytes(): Promise<Uint8Array> },
+  engine: LocalAnalysisEnginePort,
+  signal?: AbortSignal,
+  onPercent?: (percent: number) => void,
+): Promise<FileAnalysisResult> {
+  if (file.sizeBytes > MAX_SCAN_BYTES) {
+    return {
+      ...createAnalysisFailureResult(),
+      explanation: 'This file is larger than 100 MB, so it was not scanned.',
+    };
+  }
+  let bytes: Uint8Array;
+  try {
+    bytes = await file.readBytes();
+  } catch {
+    return {
+      ...createAnalysisFailureResult(),
+      explanation: 'The file could not be read. Select it again.',
+    };
+  }
+  try {
+    return await runLocalFileAnalysis(engine, bytes, undefined, signal, {
+      onProgress: ({ completed, total }) => onPercent?.(Math.round((completed / total) * 100)),
+    });
+  } finally {
+    bytes.fill(0);
+  }
 }

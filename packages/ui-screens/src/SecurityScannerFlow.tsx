@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { createAnalysisFailureResult } from '@zerodeck/domain';
 import type { FileAnalysisPresentationInput } from './analysis-presentation';
 import SecurityScannerDashboard from './SecurityScannerDashboard';
@@ -36,7 +36,10 @@ type Props = {
   onBrowseFile: () => Promise<SelectedFileForScreen | null>;
   onCheckUrl: (url: string, consent: boolean) => Promise<UrlCheckUiResult>;
   onOpenAccount?: (() => void) | undefined;
-  analysisResult?: FileAnalysisPresentationInput | undefined;
+  onAnalyzeFile: (
+    signal: AbortSignal,
+    onPercent: (percent: number) => void,
+  ) => Promise<FileAnalysisPresentationInput>;
 };
 
 function formatFileSize(bytes: number): string {
@@ -50,10 +53,12 @@ export default function SecurityScannerFlow({
   onBrowseFile,
   onCheckUrl,
   onOpenAccount,
-  analysisResult,
+  onAnalyzeFile,
 }: Props) {
   const [screen, setScreen] = useState<Screen>('dashboard');
-  const resolvedAnalysisResult = analysisResult ?? createAnalysisFailureResult();
+  const [analysisResult, setAnalysisResult] = useState(createAnalysisFailureResult);
+  const [percent, setPercent] = useState(0);
+  const running = useRef<AbortController | null>(null);
   const [selectedFile, setSelectedFile] = useState<SelectedFileForScreen | null>(null);
   const [url, setUrl] = useState('');
   const [urlResult, setUrlResult] = useState<UrlCheckUiResult>({
@@ -66,6 +71,25 @@ export default function SecurityScannerFlow({
     const selected = await onBrowseFile();
     setSelectedFile(selected);
     return selected;
+  }
+
+  async function startScan(): Promise<void> {
+    running.current?.abort();
+    const controller = new AbortController();
+    running.current = controller;
+    setPercent(0);
+    setScreen('scan-progress');
+    const result = await onAnalyzeFile(controller.signal, setPercent).catch(
+      createAnalysisFailureResult,
+    );
+    if (controller.signal.aborted) return;
+    setAnalysisResult(result);
+    setScreen('file-result');
+  }
+
+  function stopScan(next: Screen): void {
+    running.current?.abort();
+    setScreen(next);
   }
 
   async function checkLink(value: string, consent: boolean): Promise<void> {
@@ -103,7 +127,7 @@ export default function SecurityScannerFlow({
         onBrowse={browseFile}
         onContinue={(file) => {
           setSelectedFile(file);
-          setScreen('scan-progress');
+          void startScan();
         }}
         onBackHome={() => setScreen('dashboard')}
       />
@@ -117,9 +141,9 @@ export default function SecurityScannerFlow({
         fileName={selectedFile?.name ?? 'Selected file'}
         fileType={selectedFile?.declaredType ?? 'File type not reported'}
         fileSize={selectedFile ? formatFileSize(selectedFile.sizeBytes) : 'Size not reported'}
-        onCancel={() => setScreen('file-selection')}
-        onBackHome={() => setScreen('dashboard')}
-        onShowResult={() => setScreen('file-result')}
+        progress={percent}
+        onCancel={() => stopScan('file-selection')}
+        onBackHome={() => stopScan('dashboard')}
       />
     );
   }
@@ -131,14 +155,12 @@ export default function SecurityScannerFlow({
         fileName={selectedFile?.name ?? 'Selected file'}
         fileType={selectedFile?.declaredType ?? 'File type not reported'}
         fileSize={selectedFile ? formatFileSize(selectedFile.sizeBytes) : 'Size not reported'}
-        scanDate="Not performed"
-        scanTime=""
-        outcome={resolvedAnalysisResult.outcome}
-        lifecycle={resolvedAnalysisResult.lifecycle}
-        explanation={resolvedAnalysisResult.explanation}
-        completedAt={resolvedAnalysisResult.completedAt}
-        engineId={resolvedAnalysisResult.engineId}
-        engineVersion={resolvedAnalysisResult.engineVersion}
+        outcome={analysisResult.outcome}
+        lifecycle={analysisResult.lifecycle}
+        explanation={analysisResult.explanation}
+        completedAt={analysisResult.completedAt}
+        engineId={analysisResult.engineId}
+        engineVersion={analysisResult.engineVersion}
         onBackHome={() => setScreen('dashboard')}
         onViewQuarantine={() => setScreen('quarantine')}
         onScanAnother={() => setScreen('file-selection')}

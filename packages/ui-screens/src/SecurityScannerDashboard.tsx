@@ -471,8 +471,8 @@ export default function SecurityScannerDashboard({
                         </View>
                         <Text style={s.cardTitle}>Scan a file</Text>
                         <Text style={s.cardDescription}>
-                          Select one file to review. Analysis is unavailable until an approved local
-                          engine is configured.
+                          Select one file to review. It is checked on this device against known
+                          malware.
                         </Text>
                         <Pressable
                           onPress={selectFile}
@@ -490,8 +490,7 @@ export default function SecurityScannerDashboard({
                         </View>
                         <Text style={s.cardTitle}>Check a link</Text>
                         <Text style={s.cardDescription}>
-                          Submit a consented URL when account eligibility and an approved provider
-                          are available.
+                          Pro accounts can check a web address for malware and phishing.
                         </Text>
                         <View style={s.urlRow}>
                           <TextInput
@@ -567,10 +566,7 @@ export default function SecurityScannerDashboard({
                       <View style={s.emptyState}>
                         <Feather name="inbox" size={30} color="#7E94B2" />
                         <Text style={s.emptyTitle}>No completed scans yet</Text>
-                        <Text style={s.emptyBody}>
-                          Scan history will appear here only when a real analysis result is
-                          available.
-                        </Text>
+                        <Text style={s.emptyBody}>Scan results are not saved.</Text>
                       </View>
                     </Panel>
                     <Pressable

@@ -10,9 +10,13 @@ import {
 } from './modules/identity/account-deletion.js';
 import { createFreshAuthenticationGuard } from './modules/identity/fresh-authentication.js';
 
+import { defaultPasswordPolicy } from './modules/identity/password-policy.js';
+import { createCloudflareDnsProvider } from './modules/website/cloudflare-dns-provider.js';
+import { createOwnerService } from './modules/owner/owner.js';
+
 const config = loadConfig();
 const database = createDatabasePool(config.DATABASE_URL);
-const accountRegistration = createAccountRegistrationService(database, null);
+const accountRegistration = createAccountRegistrationService(database, defaultPasswordPolicy);
 const emailVerification = createEmailVerificationService(database, null, null);
 const sessionService = createSessionService(database);
 const accountDeletion = createAccountDeletionService(
@@ -26,6 +30,8 @@ const app = buildApp({
   emailVerification,
   sessionService,
   accountDeletion,
+  urlCheckProvider: createCloudflareDnsProvider(),
+  ownerService: createOwnerService(database, config.OWNER_EMAILS),
   logger: config.NODE_ENV !== 'test',
 });
 app.addHook('onClose', async () => {

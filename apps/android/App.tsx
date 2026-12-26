@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
@@ -25,10 +25,21 @@ import {
   type UrlCheckUiResult,
 } from '@zerodeck/ui-screens';
 import {
+  analyzeSelectedFile,
+  createAnalysisFailureResult,
+  createSignatureEngine,
+} from '@zerodeck/domain';
+import {
   restoreSessionProfile,
   rotateSessionCredential,
   SessionRotationError,
 } from './src/session-client';
+
+const signatureEngine = createSignatureEngine({
+  baseUrl:
+    process.env.EXPO_PUBLIC_SIGNATURES_URL ??
+    'https://raw.githubusercontent.com/REMAREMA6/zero-deck/signature-data',
+});
 
 const sessionStorage = createSessionStorage(SecureStore);
 const fileSelection = createAndroidFileSelectionAdapter({
@@ -200,6 +211,7 @@ function AppContent() {
   const [submitting, setSubmitting] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [selectedFile, setSelectedFile] = useState<SelectedAndroidFile | null>(null);
+  const workspaceFile = useRef<SelectedAndroidFile | null>(null);
   const [fileStatus, setFileStatus] = useState(
     'No file selected. Selecting a file does not start analysis.',
   );
@@ -516,14 +528,12 @@ function AppContent() {
             <Text style={styles.eyebrow}>ACCOUNT ACCESS</Text>
             <Text style={styles.registerTitle}>Create your account.</Text>
             <Text style={styles.heroCopy}>
-              One account for ZeroDeck on Web and Android. Your email remains unverified until
-              verification delivery is configured.
+              One account for ZeroDeck on Web and Android. Use a password of 8 to 128 characters.
             </Text>
           </View>
           {accepted ? (
             <Text accessibilityRole="alert" style={styles.successMessage}>
-              Your request was accepted. New account creation remains disabled until the
-              owner-approved password policy is configured.
+              If this email was new, your account now exists. You can sign in.
             </Text>
           ) : (
             <View style={styles.form}>
@@ -635,6 +645,7 @@ function AppContent() {
   if (screen === 'security-workspace' && profile) {
     const browseFile = async (): Promise<SelectedFileForScreen | null> => {
       const selected = await fileSelection.select();
+      workspaceFile.current = selected;
       if (!selected) return null;
       return {
         name: selected.name,
@@ -647,6 +658,11 @@ function AppContent() {
       <SecurityScannerFlow
         onBrowseFile={browseFile}
         onCheckUrl={checkWebsiteUrl}
+        onAnalyzeFile={async (signal, onPercent) =>
+          workspaceFile.current
+            ? analyzeSelectedFile(workspaceFile.current, signatureEngine, signal, onPercent)
+            : createAnalysisFailureResult()
+        }
         onOpenAccount={() => setScreen('account')}
       />
     );

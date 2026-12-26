@@ -13,7 +13,10 @@ import { registerSessionRoutes } from './modules/identity/session-routes.js';
 import { registerUrlCheckRoutes } from './modules/website/url-check-routes.js';
 import { createUrlCheckService, type UrlCheckProvider } from './modules/website/url-checking.js';
 
+import { registerOwnerRoutes, type OwnerService } from './modules/owner/owner.js';
+
 export interface AppDependencies {
+  ownerService?: OwnerService;
   database: Pick<Pool, 'query' | 'connect'>;
   accountRegistration?: AccountRegistrationService;
   accountRecovery?: AccountRecoveryService;
@@ -45,6 +48,7 @@ export function buildApp(dependencies: AppDependencies): FastifyInstance {
     dependencies.sessionService,
     createUrlCheckService(dependencies.database, dependencies.urlCheckProvider ?? null),
   );
+  registerOwnerRoutes(app, dependencies.sessionService, dependencies.ownerService);
   app.setErrorHandler((error, _request, reply) => {
     app.log.error({ code: 'UNHANDLED_REQUEST_ERROR' }, 'Unhandled request error');
     return reply.code(500).send({

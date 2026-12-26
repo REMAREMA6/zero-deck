@@ -1,0 +1,37 @@
+import { chromium } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+const base = process.env.BASE_URL ?? 'http://localhost:3000';
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+const email = `check-${Date.now()}@sunfernlabs.com`;
+await page.goto(`${base}/register`);
+await page.fill('#register-email', email);
+await page.fill('#register-password', 'a long test password');
+await page.getByRole('button', { name: 'Create account' }).click();
+await page.getByRole('status').waitFor();
+await page.goto(`${base}/login`);
+await page.locator('input[type=email]').fill(email);
+await page.locator('input[type=password]').fill('a long test password');
+await page.locator('form button[type=submit]').click();
+await page.waitForURL(/account|security/);
+await page.goto(`${base}/security`);
+async function scan(name, content) {
+  writeFileSync(`/tmp/e2e/${name}`, content);
+  await page.getByText('Scan file', { exact: true }).first().click();
+  const chooser = page.waitForEvent('filechooser', { timeout: 8000 });
+  chooser.catch(() => {});
+  await page.getByLabel('Browse device').click();
+  await (await chooser).setFiles(`/tmp/e2e/${name}`);
+  await page.getByLabel('Continue to analysis status').click();
+  await page.getByText('Scan result').waitFor({ timeout: 60000 });
+  await page.screenshot({ path: `/tmp/e2e/${name}.png` });
+  console.log(name, (await page.locator('body').innerText()).match(/Threat confirmed|No known threat found|Could not decide/)?.[0]);
+  await page.getByText('Back to Home').first().click();
+}
+const eicar = ['X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR', '-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'].join('');
+await scan('eicar.txt', eicar);
+await scan('notes.txt', `meeting notes ${Date.now()}`);
+console.log('page errors:', errors.length, errors.slice(0, 3));
+await browser.close();
