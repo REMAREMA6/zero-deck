@@ -51,7 +51,8 @@ check('open security workspace', true);
 await open('/account');
 await button('Sign out').click();
 await page.waitForURL((url) => url.pathname === '/');
-await open('/security');
+// The redirect leaves a request open, so the network never goes idle here.
+await page.goto(base + '/security');
 await page.waitForURL(/\/login/);
 check('sign out closes the workspace', true);
 await signedIn();
@@ -71,7 +72,8 @@ check('delete account', true);
 await signIn();
 await page.getByRole('alert').filter({ hasText: /./ }).first().waitFor();
 check('deleted account cannot sign in', page.url().includes('/login'));
-await open('/file-analysis');
+await page.goto(base + '/file-analysis');
+await page.waitForURL(/\/(security|login)/);
 check('old file page goes to the real scanner', !page.url().includes('file-analysis'));
 for (const path of ['/', '/login', '/register', '/recover', '/verify']) {
   await open(path);

@@ -79,7 +79,7 @@ jobs:
           cd apps/android/android
           build_succeeded=false
           for attempt in 1 2 3; do
-            if ./gradlew assembleRelease --no-daemon --refresh-dependencies --stacktrace; then
+            if ./gradlew assembleRelease --no-daemon --stacktrace; then
               build_succeeded=true
               break
             fi
@@ -102,7 +102,7 @@ jobs:
           pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
           cd apps/android/android
           mkdir -p ../e2e/artifacts
-          ./gradlew assembleRelease --no-daemon --refresh-dependencies --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
           cp app/build/outputs/apk/release/app-release.apk /tmp/zerodeck-ui-e2e-release.apk
           cp /tmp/zerodeck-ui-e2e-release.apk ../e2e/artifacts/zerodeck-native-e2e-release.apk
 
@@ -175,6 +175,12 @@ jobs:
             maestro test --format junit --output apps/android/e2e/artifacts/security-workspace.xml --test-output-dir=apps/android/e2e/artifacts/security-maestro --debug-output=apps/android/e2e/artifacts/security-maestro apps/android/e2e/maestro/security-workspace.yaml
             adb shell screencap -p /sdcard/zerodeck-security-workspace.png
             adb pull /sdcard/zerodeck-security-workspace.png apps/android/e2e/artifacts/zerodeck-security-workspace.png
+
+      - name: Show which app test step failed
+        if: failure()
+        run: |
+          find apps/android/e2e/artifacts -name '*.xml' -exec cat {} + || true
+          grep -rhE 'FAILED|Assertion|Element not found' apps/android/e2e/artifacts --include=maestro.log | tail -20 || true
 
       - name: Capture Android emulator diagnostics
         if: always()
