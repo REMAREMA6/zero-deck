@@ -29,6 +29,7 @@ jobs:
           for db in main daily; do
             tail -c +513 "$RUNNER_TEMP/cvd/$db.cvd" | tar -xzf - -C "$RUNNER_TEMP/unpacked"
           done
+          chmod -R u+rw "$RUNNER_TEMP/unpacked"
           node scripts/build-signatures.mjs "$RUNNER_TEMP/unpacked" "$RUNNER_TEMP/out"
       - name: Publish to the signature-data branch
         run: |
