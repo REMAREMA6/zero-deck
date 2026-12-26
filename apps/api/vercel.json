@@ -3,5 +3,6 @@
   "framework": null,
   "buildCommand": "cd ../.. && pnpm --filter @zerodeck/contracts build && pnpm --filter @zerodeck/api build && pnpm --filter @zerodeck/api migrate",
   "outputDirectory": "public",
-  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "crons": [{ "path": "/v1/jobs/account-deletions", "schedule": "0 2 * * *" }]
 }

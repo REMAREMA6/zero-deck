@@ -10,6 +10,7 @@ const ConfigSchema = z.object({
   BREVO_API_KEY: z.string().default(''),
   MAIL_FROM: z.string().default(''),
   WEB_URL: z.string().default(''),
+  CRON_SECRET: z.string().default(''),
 });
 
 export type AppConfig = z.infer<typeof ConfigSchema>;

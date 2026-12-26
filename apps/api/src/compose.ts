@@ -63,5 +63,13 @@ export function createApi() {
     await database.end();
   });
 
+  // Run daily by Vercel Cron, which sends CRON_SECRET as a bearer token.
+  app.get('/v1/jobs/account-deletions', async (request, reply) => {
+    if (!config.CRON_SECRET || request.headers.authorization !== `Bearer ${config.CRON_SECRET}`) {
+      return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Not found.' } });
+    }
+    return accountDeletion.executeDueDeletions();
+  });
+
   return { app, config };
 }
