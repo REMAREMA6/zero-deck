@@ -71,6 +71,9 @@ jobs:
           test -f packages/domain/dist/index.js
 
       - name: Prebuild and compile the standalone production Android APK
+        env:
+          EXPO_PUBLIC_API_BASE_URL: https://zerodeck-api.vercel.app
+          EXPO_PUBLIC_WEB_URL: https://zerodeck-one.vercel.app
         run: |
           pnpm --filter @zerodeck/android exec expo prebuild --platform android --no-install --clean
           cd apps/android/android
