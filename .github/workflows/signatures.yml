@@ -1,0 +1,39 @@
+name: Update malware signatures
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 3 * * *'
+  push:
+    paths:
+      - scripts/build-signatures.mjs
+      - .github/workflows/signatures.yml
+permissions:
+  contents: write
+concurrency: signatures
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Download the ClamAV database
+        run: |
+          pipx install cvdupdate
+          cvd config set --dbdir "$RUNNER_TEMP/cvd"
+          cvd update
+      - name: Build hash shards
+        run: |
+          mkdir -p "$RUNNER_TEMP/unpacked" "$RUNNER_TEMP/out"
+          for db in main daily; do
+            tail -c +513 "$RUNNER_TEMP/cvd/$db.cvd" | tar -xzf - -C "$RUNNER_TEMP/unpacked"
+          done
+          node scripts/build-signatures.mjs "$RUNNER_TEMP/unpacked" "$RUNNER_TEMP/out"
+      - name: Publish to the signature-data branch
+        run: |
+          cd "$RUNNER_TEMP/out"
+          git init -q -b signature-data
+          git add .
+          git -c user.name=REMAREMA6 -c user.email="${{ github.repository_owner_id }}+REMAREMA6@users.noreply.github.com" commit -qm "Update malware signatures"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" signature-data

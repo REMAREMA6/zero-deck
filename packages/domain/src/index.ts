@@ -236,3 +236,4 @@ export async function runLocalFileAnalysis(
 }
 
 export * from './support-matrix.js';
+export * from './signature-engine.js';
