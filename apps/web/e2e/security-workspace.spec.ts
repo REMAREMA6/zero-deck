@@ -332,8 +332,7 @@ for (const viewport of viewports) {
   test(`dashboard layout and empty state at ${viewport.name}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await openDashboard(page);
-    await expect(page.getByText('Recent scan activity', { exact: true })).toBeVisible();
-    await expect(page.getByText('No completed scans yet', { exact: true })).toBeVisible();
+    await expect(page.getByText('Recent scan activity', { exact: true })).toHaveCount(0);
 
     const dimensions = await page.evaluate(() => ({
       viewport: window.innerWidth,
@@ -403,9 +402,7 @@ test('unauthenticated users are redirected before the security workspace renders
   await expect(page.getByText('Your security', { exact: true })).toHaveCount(0);
 });
 
-test('file selection reads metadata only and reports the unavailable analysis state', async ({
-  page,
-}) => {
+test('a chosen file is scanned on the device and never uploaded', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
   await page.setViewportSize({ width: 390, height: 844 });
@@ -439,15 +436,8 @@ test('file selection reads metadata only and reports the unavailable analysis st
   await expect(continueButton).toBeEnabled();
   await continueButton.click();
 
-  await expect(page.getByText('Analysis unavailable', { exact: true })).toBeVisible();
-  await expect(page.getByText('No scan was started.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'View analysis status', exact: true }).click();
-  await expect(page.getByText('Failed: Could not decide', { exact: true })).toBeVisible();
-  await expect(
-    page
-      .getByText('The file could not be analysed by the available local engine.', { exact: true })
-      .first(),
-  ).toBeVisible();
+  await expect(page.getByText('Scan result', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('No known threat found').first()).toBeVisible();
 
   expect(requests.some((url) => url.includes('/api/') && !url.includes('/api/session'))).toBe(
     false,
@@ -552,25 +542,11 @@ test('no-known-match and inconclusive URL results are not presented as safe', as
   await expect(page.getByText('Could not decide', { exact: true }).first()).toBeVisible();
 });
 
-test('quarantine list and details show unavailable states without invented records', async ({
-  page,
-}) => {
+test('an empty quarantine shows no invented records', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openDashboard(page);
   await page.getByText('Quarantine', { exact: true }).first().click();
-  await expect(
-    page.getByText(
-      'Quarantine is not available in this build. No files are stored or isolated here.',
-    ),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Account', exact: true }).click();
-  await expect(page).toHaveURL(/\/account$/);
-  await page.getByRole('button', { name: 'Open security workspace' }).click();
+  await expect(page.getByText('No quarantined files', { exact: true })).toBeVisible();
+  await page.getByText('Back to Home', { exact: true }).first().click();
   await expect(page.getByText('Your security', { exact: true })).toBeVisible();
-  await page.getByText('Quarantine', { exact: true }).first().click();
-  await page.getByRole('button', { name: 'View quarantine details', exact: true }).click();
-  await expect(page.getByText('Quarantine details unavailable', { exact: true })).toBeVisible();
-  await expect(page.getByText(/No quarantined item is available to display/)).toBeVisible();
-  await page.getByRole('button', { name: 'Account', exact: true }).click();
-  await expect(page).toHaveURL(/\/account$/);
 });
