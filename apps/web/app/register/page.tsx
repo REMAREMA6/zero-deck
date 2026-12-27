@@ -53,18 +53,14 @@ export default function RegisterPage() {
       <section className="auth-card" aria-labelledby="register-title">
         <p className="eyebrow">ACCOUNT ACCESS</p>
         <h1 id="register-title">Create your account.</h1>
-        <p className="auth-copy">
-          One account for ZeroDeck on Web and Android. Your email remains unverified until the
-          verification flow is enabled.
-        </p>
+        <p className="auth-copy">One account for ZeroDeck on Web and Android.</p>
 
         {state === 'accepted' ? (
           <div className="form-message success" role="status">
-            Your request was accepted. New account creation remains disabled until the
-            owner-approved password policy is configured.
+            If this email was new, your account now exists. You can sign in.
           </div>
         ) : (
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form method="post" className="auth-form" onSubmit={handleSubmit}>
             <label htmlFor="register-email">Email address</label>
             <input
               id="register-email"
@@ -97,9 +93,7 @@ export default function RegisterPage() {
           </form>
         )}
 
-        <p className="auth-footnote">
-          Registration stays disabled until the owner-approved password policy is configured.
-        </p>
+        <p className="auth-footnote">Use a password of 8 to 128 characters.</p>
         <p className="auth-footnote">
           Already have an account?{' '}
           <Link className="auth-inline-link" href="/login">

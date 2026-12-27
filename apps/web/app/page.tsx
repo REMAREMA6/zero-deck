@@ -1,21 +1,21 @@
 const capabilities = [
   {
     number: '01',
-    title: 'File analysis',
-    description: 'Review a file you select before deciding what to do with it.',
-    state: 'Engine evaluation required',
+    title: 'File scan',
+    description: 'Check a file you choose against known threats. The file stays on your device.',
+    state: 'Runs on your device',
   },
   {
     number: '02',
     title: 'Quarantine',
-    description: 'Keep a selected file isolated only where the platform can prove the operation.',
-    state: 'Platform capability validation required',
+    description: 'Lock a bad file away, then restore or delete it when you decide.',
+    state: 'Encrypted on your device',
   },
   {
     number: '03',
     title: 'Website checks',
-    description: 'Check a single HTTP or HTTPS address through an approved reputation provider.',
-    state: 'Pro and owner activation required',
+    description: "Check one web address against Cloudflare's malware and phishing list.",
+    state: 'Pro accounts',
   },
 ];
 
@@ -28,7 +28,6 @@ export default function HomePage() {
           <span>zerodeck</span>
         </a>
         <div className="topbar-actions">
-          <span className="environment">CORE BUILD</span>
           <a className="topbar-action" href="/login">
             Sign in
           </a>
@@ -58,7 +57,7 @@ export default function HomePage() {
             <p className="eyebrow">YOUR TOOLS</p>
             <h2 id="capability-title">Core capabilities</h2>
           </div>
-          <span className="section-count">03 MODULES</span>
+          <span className="section-count">03 TOOLS</span>
         </div>
         <div className="capability-grid">
           {capabilities.map((capability) => (
@@ -75,7 +74,7 @@ export default function HomePage() {
         </div>
       </section>
       <footer className="footer">
-        <span>ZERO DECK · CORE DEVELOPMENT</span>
+        <span>ZERO DECK</span>
         <span>Checks are not guarantees of safety.</span>
       </footer>
     </main>

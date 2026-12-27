@@ -4,13 +4,44 @@ import '../../src/rn-web/native-globals';
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import type { SelectedFileForScreen, UrlCheckUiResult } from '@zerodeck/ui-screens';
+import type {
+  FileAnalysisPresentationInput,
+  QuarantineControls,
+  SelectedFileForScreen,
+  UrlCheckUiResult,
+} from '@zerodeck/ui-screens';
+import {
+  analyzeSelectedFile,
+  createAnalysisFailureResult,
+  createQuarantine,
+  createSignatureEngine,
+  MAX_SCAN_BYTES,
+} from '@zerodeck/domain';
 import ScreenLoader from '../../src/rn-web/ScreenLoader';
-import { summarizeSelectedFile } from '../../lib/file-selection';
+import { createWebFileAccessHandle, type SelectedWebFile } from '../../lib/file-selection';
+import { downloadFile, webQuarantineKey, webQuarantineStore } from '../../lib/quarantine-store';
+
+const signatureEngine = createSignatureEngine({
+  baseUrl:
+    process.env.NEXT_PUBLIC_SIGNATURES_URL ??
+    'https://raw.githubusercontent.com/REMAREMA6/zero-deck/signature-data',
+});
+
+const quarantine = createQuarantine({
+  store: webQuarantineStore,
+  key: webQuarantineKey,
+  engine: signatureEngine,
+  randomBytes: (length) => crypto.getRandomValues(new Uint8Array(length)),
+});
 
 type FlowProps = {
+  quarantine: QuarantineControls;
   onBrowseFile: () => Promise<SelectedFileForScreen | null>;
   onCheckUrl: (url: string, consent: boolean) => Promise<UrlCheckUiResult>;
+  onAnalyzeFile: (
+    signal: AbortSignal,
+    onPercent: (percent: number) => void,
+  ) => Promise<FileAnalysisPresentationInput>;
   onOpenAccount: () => void;
 };
 
@@ -20,6 +51,7 @@ export default function SecurityWorkspacePage() {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const pendingBrowse = useRef<((file: SelectedFileForScreen | null) => void) | null>(null);
+  const selected = useRef<SelectedWebFile | null>(null);
   const [access, setAccess] = useState<'checking' | 'ready' | 'unavailable'>('checking');
   const [accessMessage, setAccessMessage] = useState('Checking your ZeroDeck session…');
 
@@ -90,10 +122,19 @@ export default function SecurityWorkspacePage() {
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.item(0) ?? null;
-    const metadata = summarizeSelectedFile(file);
+    const metadata = file ? createWebFileAccessHandle(file) : null;
+    selected.current = metadata;
     pendingBrowse.current?.(metadata);
     pendingBrowse.current = null;
   }
+
+  const analyzeFile = useCallback(
+    async (signal: AbortSignal, onPercent: (percent: number) => void) =>
+      selected.current
+        ? analyzeSelectedFile(selected.current, signatureEngine, signal, onPercent)
+        : createAnalysisFailureResult(),
+    [],
+  );
 
   const checkUrl = useCallback(async (url: string, consent: boolean): Promise<UrlCheckUiResult> => {
     if (!consent) {
@@ -157,9 +198,25 @@ export default function SecurityWorkspacePage() {
     }
   }, []);
 
+  const quarantineControls: QuarantineControls = {
+    list: () => quarantine.list(),
+    restoreLabel: 'Restore to downloads',
+    async addScannedFile(reason) {
+      const file = selected.current;
+      if (!file || file.sizeBytes > MAX_SCAN_BYTES) throw new Error('Choose the file again.');
+      const bytes = await file.readBytes();
+      await quarantine.add({ name: file.name, declaredType: file.declaredType, bytes }, reason);
+    },
+    restore: (id) =>
+      quarantine.restore(id, async (record, bytes) => downloadFile(record.name, bytes)),
+    remove: (id) => quarantine.remove(id),
+  };
+
   const screenProps: FlowProps = {
+    quarantine: quarantineControls,
     onBrowseFile: browseFile,
     onCheckUrl: checkUrl,
+    onAnalyzeFile: analyzeFile,
     onOpenAccount: () => router.push('/account'),
   };
 

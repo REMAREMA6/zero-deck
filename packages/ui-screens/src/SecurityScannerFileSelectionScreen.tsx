@@ -45,12 +45,7 @@ const TABS = [
 ];
 
 function Sidebar({ onNavigate }: { onNavigate: (page: string) => void }) {
-  const items = [
-    { label: 'Home', icon: 'home' as const },
-    { label: 'History', icon: 'clock' as const },
-    { label: 'Quarantine', icon: 'archive' as const },
-    { label: 'Settings', icon: 'settings' as const },
-  ];
+  const items = [{ label: 'Home', icon: 'home' as const }];
   return (
     <View style={s.sidebar}>
       <View style={s.brand}>
@@ -64,11 +59,6 @@ function Sidebar({ onNavigate }: { onNavigate: (page: string) => void }) {
           <Pressable key={item.label} onPress={() => onNavigate(item.label)} style={s.navItem}>
             <Feather name={item.icon} size={21} color="#D4E0F0" />
             <Text style={s.navText}>{item.label}</Text>
-            {item.label === 'Quarantine' && (
-              <View style={s.badge}>
-                <Text style={s.badgeText}>0</Text>
-              </View>
-            )}
           </Pressable>
         ))}
       </View>

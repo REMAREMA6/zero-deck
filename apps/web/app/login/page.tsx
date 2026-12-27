@@ -53,7 +53,7 @@ export default function LoginPage() {
         <p className="eyebrow">ACCOUNT ACCESS</p>
         <h1 id="login-title">Welcome back.</h1>
         <p className="auth-copy">Sign in to your ZeroDeck account.</p>
-        <form className="auth-form" onSubmit={handleSubmit}>
+        <form method="post" className="auth-form" onSubmit={handleSubmit}>
           <label htmlFor="login-email">Email address</label>
           <input
             id="login-email"
@@ -84,6 +84,15 @@ export default function LoginPage() {
             {submitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+        <p className="auth-footnote">
+          <Link className="auth-inline-link" href="/recover">
+            Forgot password?
+          </Link>{' '}
+          ·{' '}
+          <Link className="auth-inline-link" href="/verify">
+            Verify your email
+          </Link>
+        </p>
         <p className="auth-footnote">
           New to ZeroDeck?{' '}
           <Link className="auth-inline-link" href="/register">

@@ -70,6 +70,12 @@ export function createAccountRegistrationService(
              VALUES ($1, $2)`,
             [accountId, passwordHash],
           );
+          // Every new account may use link checking; Pro and the owner switch still apply.
+          await client.query(
+            `INSERT INTO account_permissions (account_id, permission_key, granted, state_status)
+             VALUES ($1, 'website.check', true, 'fresh')`,
+            [accountId],
+          );
         }
 
         await client.query('COMMIT');

@@ -157,6 +157,11 @@ export default function AccountPage() {
             <span className={'account-state' + (profile.emailVerified ? '' : ' unverified')}>
               {profile.emailVerified ? 'EMAIL VERIFIED' : 'EMAIL NOT VERIFIED'}
             </span>
+            {profile.emailVerified ? null : (
+              <Link className="auth-inline-link" href="/verify">
+                Verify your email
+              </Link>
+            )}
             <div className="account-actions">
               <button type="button" disabled={busy} onClick={() => router.push('/security')}>
                 Open security workspace
@@ -190,12 +195,11 @@ export default function AccountPage() {
           </>
         ) : null}
         {showDeletionForm && profile && !deletionDueAt ? (
-          <form className="auth-form deletion-form" onSubmit={requestAccountDeletion}>
+          <form method="post" className="auth-form deletion-form" onSubmit={requestAccountDeletion}>
             <h2>Close your ZeroDeck account</h2>
             <p>
-              This immediately disables account access and revokes every session. Personal data is
-              deleted later under the approved retention schedule. A deletion date is not available
-              until that schedule is configured.
+              This immediately disables access and signs you out everywhere. Your personal data is
+              deleted after 30 days.
             </p>
             <label htmlFor="deletion-password">Current password</label>
             <input

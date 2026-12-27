@@ -10,20 +10,21 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
     "@zerodeck/contracts": "workspace:*",
+    "@zerodeck/domain": "workspace:*",
+    "@zerodeck/ui-screens": "workspace:*",
     "expo": "~58.0.6",
+    "expo-clipboard": "~58.0.4",
+    "expo-crypto": "~58.0.9",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.11",
     "expo-secure-store": "~58.0.3",
+    "lucide-react-native": "^1.66.0",
     "react": "19.3.0",
     "react-native": "0.88.0",
-    "expo-file-system": "~58.0.11",
-    "@expo/vector-icons": "^15.0.2",
-    "expo-clipboard": "~58.0.4",
-    "expo-document-picker": "~58.0.5",
-    "lucide-react-native": "^1.66.0",
     "react-native-safe-area-context": "~5.10.1",
-    "react-native-svg": "~15.16.0",
-    "@zerodeck/ui-screens": "workspace:*",
-    "@zerodeck/domain": "workspace:*"
+    "react-native-svg": "~15.16.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

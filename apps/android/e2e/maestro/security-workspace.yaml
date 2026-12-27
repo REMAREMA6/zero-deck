@@ -15,43 +15,42 @@ appId: com.zerodeck.app
     index: 0
     optional: false
 - waitForAnimationToEnd
-- tapOn: '.*zerodeck-native-e2e-fixture\.txt.*'
+# Select the DocumentsUI row itself; tapping the filename launches an external viewer.
+- tapOn:
+    id: com.google.android.documentsui:id/item_root
+    index: 0
 - assertVisible: '.*zerodeck-native-e2e-fixture\.txt.*'
 - takeScreenshot: 01-file-selection
 - tapOn: 'Continue to analysis status'
-- assertVisible: 'Analysis unavailable'
-- assertVisible: '.*no scan was started.*'
-- takeScreenshot: 02-scan-progress
-- tapOn: 'View analysis status'
-- assertVisible: 'Analysis status'
-- assertVisible: 'Not performed'
+- extendedWaitUntil:
+    visible: 'Scan result'
+    timeout: 60000
+- assertVisible: '.*No known threat.*'
 - takeScreenshot: 03-file-result
+- scrollUntilVisible:
+    element: 'View quarantine'
 - tapOn: 'View quarantine'
 - assertVisible: 'Quarantined files'
 - assertVisible: 'No quarantined files'
 - takeScreenshot: 04-quarantine-list
-- tapOn: 'View quarantine details'
-- assertVisible: 'Quarantine details unavailable'
-- takeScreenshot: 05-quarantine-details
-- tapOn: 'Back to list'
-- assertVisible: 'Quarantined files'
 - tapOn: 'Back to Home'
 - assertVisible: 'Your security'
 - takeScreenshot: 08-dashboard-return
 - tapOn:
     id: dashboard-url-input
 - inputText: 'https://example.invalid'
-- tapOn:
-    id: dashboard-url-check
+# The keyboard covers the Check button until it is closed.
+- hideKeyboard
+- waitForAnimationToEnd
+# The buttons are found by their spoken labels; their test ids are not exposed.
+- tapOn: 'Check'
 - assertVisible: 'Check a website link'
 - takeScreenshot: 06-website-link-input
-- tapOn:
-    id: url-sharing-consent
-- tapOn:
-    id: check-link
+- tapOn: 'Consent to sharing this URL.*'
+- tapOn: 'Check link'
 - assertVisible: 'Link scan result'
 - assertVisible: 'Check unavailable'
-- assertVisible: 'No production website reputation provider is configured'
+- assertVisible: 'No production website reputation provider is configured.*'
 - takeScreenshot: 07-link-result
 - tapOn: 'Back to Home'
 - assertVisible: 'Your security'

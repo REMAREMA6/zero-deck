@@ -27,9 +27,9 @@ type Props = {
   fileName?: string;
   fileType?: string;
   fileSize?: string;
+  progress?: number;
   onCancel?: () => void;
   onBackHome?: () => void;
-  onShowResult?: () => void;
   onOpenAccount?: (() => void) | undefined;
 };
 
@@ -39,19 +39,13 @@ export default function SecurityScannerScanProgressScreen({
   fileSize = 'Size not reported',
   onCancel,
   onBackHome,
-  onShowResult,
+  progress = 0,
   onOpenAccount,
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1000;
-  const progress = 0;
 
-  const navItems = [
-    { label: 'Home', icon: 'home' as const },
-    { label: 'History', icon: 'clock' as const },
-    { label: 'Quarantine', icon: 'archive' as const },
-    { label: 'Settings', icon: 'settings' as const },
-  ];
+  const navItems = [{ label: 'Home', icon: 'home' as const }];
 
   return (
     <SafeAreaView style={s.safe}>
@@ -131,32 +125,21 @@ export default function SecurityScannerScanProgressScreen({
                   <MaterialCommunityIcons name="shield-search" size={65} color={C.blue} />
                 </View>
               </View>
-              <Text style={s.title}>Analysis unavailable</Text>
+              <Text style={s.title}>Scanning on this device</Text>
               <Text style={s.description}>
-                No file content has been read or uploaded. An approved local analysis engine is not
-                configured, so no scan was started.
+                Comparing this file with known malware. The file is not uploaded.
               </Text>
               <View style={s.track}>
                 <View style={[s.fill, { width: `${progress}%` }]} />
               </View>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Back to file selection"
+                accessibilityLabel="Cancel scan"
                 onPress={onCancel}
                 style={s.cancelButton}
               >
-                <Text style={s.cancelText}>Back to file selection</Text>
+                <Text style={s.cancelText}>Cancel scan</Text>
               </Pressable>
-              {!!onShowResult && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="View analysis status"
-                  onPress={onShowResult}
-                  style={[s.cancelButton, { marginTop: 12 }]}
-                >
-                  <Text style={s.cancelText}>View analysis status</Text>
-                </Pressable>
-              )}
             </View>
 
             <View style={s.info}>
@@ -164,7 +147,7 @@ export default function SecurityScannerScanProgressScreen({
                 <Feather name="info" size={21} color={C.white} />
               </View>
               <View style={{ flex: 1, gap: 6 }}>
-                <Text style={s.infoTitle}>No scan was started.</Text>
+                <Text style={s.infoTitle}>Your file stays private.</Text>
                 <Text style={s.infoText}>The selected file remains on this device.</Text>
               </View>
             </View>
