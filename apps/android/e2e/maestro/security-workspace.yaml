@@ -39,14 +39,12 @@ appId: com.zerodeck.app
 - tapOn:
     id: dashboard-url-input
 - inputText: 'https://example.invalid'
-- tapOn:
-    id: dashboard-url-check
+# The buttons are found by their spoken labels; their test ids are not exposed.
+- tapOn: 'Check'
 - assertVisible: 'Check a website link'
 - takeScreenshot: 06-website-link-input
-- tapOn:
-    id: url-sharing-consent
-- tapOn:
-    id: check-link
+- tapOn: 'Consent to sharing this URL.*'
+- tapOn: 'Check link'
 - assertVisible: 'Link scan result'
 - assertVisible: 'Check unavailable'
 - assertVisible: 'No production website reputation provider is configured'
