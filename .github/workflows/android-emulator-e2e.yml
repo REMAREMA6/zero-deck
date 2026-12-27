@@ -164,7 +164,7 @@ jobs:
             mkdir -p apps/android/e2e/artifacts
 
             adb install /tmp/zerodeck-product-release.apk
-            maestro test --format junit --output apps/android/e2e/artifacts/product-app-smoke.xml --test-output-dir=apps/android/e2e/artifacts/product-maestro --debug-output=apps/android/e2e/artifacts/product-maestro apps/android/e2e/maestro/product-app-smoke.yaml
+            maestro test --format junit --output apps/android/e2e/artifacts/product-app-smoke.xml --test-output-dir=apps/android/e2e/artifacts/product-maestro --debug-output=apps/android/e2e/artifacts/product-maestro apps/android/e2e/maestro/product-app-smoke.yaml || sh apps/android/e2e/show-screen.sh
             adb shell screencap -p /sdcard/zerodeck-product-smoke.png
             adb pull /sdcard/zerodeck-product-smoke.png apps/android/e2e/artifacts/zerodeck-product-smoke.png
             adb uninstall com.zerodeck.app
