@@ -29,7 +29,7 @@ async function scan(name, content, afterScan) {
   chooser.catch(() => {});
   await page.getByLabel('Browse device').click();
   await (await chooser).setFiles(`/tmp/e2e/${name}`);
-  await page.getByLabel('Continue to analysis status').click();
+  await page.getByLabel('Scan this file').click();
   await page.getByText('Scan result').waitFor({ timeout: 60000 });
   await page.screenshot({ path: `/tmp/e2e/${name}.png` });
   console.log(

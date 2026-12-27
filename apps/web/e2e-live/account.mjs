@@ -40,11 +40,11 @@ check('register', true);
 
 await signedIn();
 check('sign in', true);
-await button('Rotate session credential').click();
+await button('Refresh this sign-in').click();
 await page.waitForTimeout(3000);
 await open('/account');
 await page.getByText(email).waitFor();
-check('rotate session keeps you signed in', true);
+check('refresh sign-in keeps you signed in', true);
 await button('Open security workspace').click();
 await page.waitForURL(/\/security/);
 check('open security workspace', true);
