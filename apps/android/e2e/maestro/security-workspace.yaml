@@ -39,6 +39,9 @@ appId: com.zerodeck.app
 - tapOn:
     id: dashboard-url-input
 - inputText: 'https://example.invalid'
+# The keyboard covers the Check button until it is closed.
+- hideKeyboard
+- waitForAnimationToEnd
 # The buttons are found by their spoken labels; their test ids are not exposed.
 - tapOn: 'Check'
 - assertVisible: 'Check a website link'
