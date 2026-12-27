@@ -31,8 +31,10 @@ export function AuthCard({ title, children }: { title: string; children: ReactNo
   return (
     <main className="shell auth-shell">
       <header className="topbar">
-        <Link className="wordmark" href="/" aria-label="ZeroDeck home">
-          <span className="wordmark-mark">Z</span>
+        <Link className="wordmark" href="/">
+          <span className="wordmark-mark" aria-hidden="true">
+            Z
+          </span>
           <span>zerodeck</span>
         </Link>
         <Link className="topbar-action" href="/login">

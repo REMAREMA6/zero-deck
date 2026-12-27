@@ -140,7 +140,7 @@ export default function SecurityWorkspacePage() {
     if (!consent) {
       return {
         status: 'blocked',
-        explanation: 'No request was sent because explicit URL-sharing consent was not granted.',
+        explanation: 'Nothing was sent because you did not agree to share the link.',
       };
     }
     try {

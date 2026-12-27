@@ -147,13 +147,13 @@ export default function SecurityScannerFlow({
     if (!consent) {
       setUrlResult({
         status: 'blocked',
-        explanation: 'No request was sent because explicit URL-sharing consent was not granted.',
+        explanation: 'Nothing was sent because you did not agree to share the link.',
       });
       return;
     }
     setUrlResult({
       status: 'unavailable',
-      explanation: 'Submitting the consented URL to the ZeroDeck website-check service.',
+      explanation: 'Checking the link…',
     });
     try {
       const result = await onCheckUrl(value, consent);

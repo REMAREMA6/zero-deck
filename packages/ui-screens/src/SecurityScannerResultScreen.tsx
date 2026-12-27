@@ -18,11 +18,11 @@ import {
 
 const C = {
   navy: '#192D47',
-  blue: '#0878F9',
+  blue: '#0662D0',
   paleBlue: '#EAF3FF',
   bg: '#F7FAFE',
   text: '#172B49',
-  muted: '#5E7599',
+  muted: '#4C6286',
   border: '#E0EAF6',
   white: '#FFFFFF',
   red: '#F04444',
@@ -120,12 +120,13 @@ export default function SecurityScannerResultScreen({
             <View style={s.brand}>
               <MaterialCommunityIcons name="shield-check" size={39} color={C.blue} />
               <Text style={s.brandText}>
-                Security <Text style={s.brandAccent}>Scanner</Text>
+                Zero<Text style={s.brandAccent}>Deck</Text>
               </Text>
             </View>
             <View style={s.navList}>
               {navItems.map((item) => (
                 <Pressable
+                  accessibilityRole="button"
                   key={item.label}
                   onPress={() =>
                     item.label === 'Home'
@@ -145,7 +146,7 @@ export default function SecurityScannerResultScreen({
             <View style={s.privacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
               <View style={{ flex: 1 }}>
-                <Text style={s.privacyTitle}>Files stay on your phone by default.</Text>
+                <Text style={s.privacyTitle}>Files stay on your device.</Text>
                 <Text style={s.privacyCopy}>
                   We don't upload your files without your permission.
                 </Text>
@@ -158,30 +159,29 @@ export default function SecurityScannerResultScreen({
           <View style={s.topbar}>
             {!desktop && (
               <Text style={s.mobileBrand}>
-                🛡 Security <Text style={s.brandAccent}>Scanner</Text>
+                Zero<Text style={{ color: '#0662D0' }}>Deck</Text>
               </Text>
             )}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Account"
               onPress={onOpenAccount}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}
             >
               <Feather name="user" size={20} color={C.navy} />
               <Text style={s.user}>Account</Text>
-              <Feather name="chevron-down" size={16} color="#8CA0BC" />
             </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={[s.page, !desktop && s.pageMobile]}>
-            <Pressable onPress={onBackHome} style={s.back}>
+            <Pressable accessibilityRole="button" onPress={onBackHome} style={s.back}>
               <Feather name="arrow-left" size={20} color={C.blue} />
               <Text style={s.backText}>Back to Home</Text>
             </Pressable>
-            <Text style={s.pageTitle}>Scan result</Text>
-            <Text style={s.pageSubtitle}>
-              {presentation.lifecycleLabel}. {presentation.explanation}
+            <Text accessibilityRole="header" style={s.pageTitle}>
+              Scan result
             </Text>
+            <View style={{ height: 24 }} />
 
             <View style={[s.columns, !desktop && s.columnsMobile]}>
               <View style={[s.mainColumn, !desktop && s.mainColumnMobile]}>
@@ -268,19 +268,20 @@ export default function SecurityScannerResultScreen({
                     </View>
                   </View>
 
-                  <View style={s.whatHappened}>
-                    <Text style={s.sectionTitle}>What happened?</Text>
-                    <Text style={s.bodyText}>{presentation.explanation}</Text>
-                  </View>
-
-                  <View style={s.quarantinedBanner}>
-                    <MaterialCommunityIcons name="shield-alert-outline" size={40} color={C.green} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.quarantinedTitle} accessibilityRole="alert">
-                        {quarantineNote}
-                      </Text>
+                  {(presentation.isThreatPositive || !!quarantineError) && (
+                    <View style={s.quarantinedBanner} accessibilityLiveRegion="polite">
+                      <MaterialCommunityIcons
+                        name={
+                          quarantine === 'saved' ? 'lock-check-outline' : 'shield-alert-outline'
+                        }
+                        size={40}
+                        color={quarantine === 'saved' ? C.blue : '#8A5300'}
+                      />
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.quarantinedTitle}>{quarantineNote}</Text>
+                      </View>
                     </View>
-                  </View>
+                  )}
 
                   <View style={[s.actions, !desktop && s.actionsMobile]}>
                     {presentation.isThreatPositive && quarantine !== 'saved' && (
@@ -320,39 +321,18 @@ export default function SecurityScannerResultScreen({
               <View style={[s.sideColumn, !desktop && s.sideColumnMobile]}>
                 <View style={s.sideCard}>
                   <View style={s.sideHeading}>
-                    <View style={s.infoBadge}>
-                      <Feather name="info" size={19} color={C.white} />
-                    </View>
-                    <Text style={s.sideTitle}>What this means</Text>
-                  </View>
-                  <Text style={s.sideBody}>{presentation.explanation}</Text>
-                  <View style={s.tipBox}>
-                    <MaterialCommunityIcons name="shield-check" size={30} color={C.blue} />
-                    <Text style={s.tipText}>
-                      {presentation.isNoKnownThreat
-                        ? 'No known threat was found, but this is not a guarantee that the file is safe.'
-                        : quarantineNote}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={s.sideCard}>
-                  <View style={s.sideHeading}>
                     <View style={s.nextBadge}>
                       <MaterialCommunityIcons name="shield-check" size={22} color={C.navy} />
                     </View>
                     <Text style={s.sideTitle}>Next steps</Text>
                   </View>
                   {[
-                    presentation.lifecycleLabel + ': ' + presentation.outcomeLabel,
                     presentation.isThreatPositive
                       ? 'Do not open this file. Delete it from your device.'
                       : presentation.isNoKnownThreat
                         ? 'A no-known-threat result is not a guarantee that the file is safe.'
                         : 'No reliable verdict is available; do not treat this as a clean result.',
-                    quarantine === 'saved'
-                      ? 'A copy is quarantined. The original file remains where it was.'
-                      : 'No quarantine or deletion has taken place. The original file remains where it was.',
+                    'ZeroDeck does not change or remove your original file.',
                   ].map((item, index) => (
                     <View key={item} style={s.stepRow}>
                       <View style={s.stepNumber}>
@@ -438,6 +418,7 @@ const s = StyleSheet.create({
   page: { paddingHorizontal: 38, paddingTop: 26, paddingBottom: 40, flexGrow: 1 },
   pageMobile: { paddingHorizontal: 16, paddingTop: 20 },
   back: {
+    minHeight: 48,
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
@@ -446,7 +427,6 @@ const s = StyleSheet.create({
   },
   backText: { color: C.blue, fontSize: 13 },
   pageTitle: { color: C.text, fontSize: 32, lineHeight: 39, fontWeight: '800', marginTop: 25 },
-  pageSubtitle: { color: C.muted, fontSize: 17, marginTop: 6, marginBottom: 24 },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
   columnsMobile: { flexDirection: 'column' },
   mainColumn: { flex: 1, minWidth: 0 },
@@ -516,10 +496,7 @@ const s = StyleSheet.create({
   metaLabel: { color: C.muted, fontSize: 13, fontWeight: '500' },
   metaValue: { color: C.text, fontSize: 13 },
   resultValue: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  resultValueText: { color: '#E33232', fontSize: 13 },
-  whatHappened: { marginTop: 27, paddingHorizontal: 2 },
-  sectionTitle: { color: C.text, fontSize: 17, fontWeight: '800' },
-  bodyText: { color: C.muted, fontSize: 14, lineHeight: 23, marginTop: 8 },
+  resultValueText: { color: '#B3261E', fontSize: 13 },
   quarantinedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -528,8 +505,8 @@ const s = StyleSheet.create({
     padding: 16,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: '#D8F3E8',
-    backgroundColor: C.paleGreen,
+    borderColor: C.border,
+    backgroundColor: '#F4F7FB',
   },
   quarantinedTitle: { color: C.text, fontSize: 12, fontWeight: '800' },
   quarantinedText: { color: C.muted, fontSize: 12, lineHeight: 19, marginTop: 4 },
@@ -575,28 +552,7 @@ const s = StyleSheet.create({
     padding: 20,
   },
   sideHeading: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 13 },
-  infoBadge: {
-    width: 29,
-    height: 29,
-    borderRadius: 15,
-    backgroundColor: '#69A9FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   sideTitle: { color: C.text, fontSize: 16, fontWeight: '800', flex: 1 },
-  sideBody: { color: C.muted, fontSize: 14, lineHeight: 25 },
-  tipBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    marginTop: 18,
-    padding: 13,
-    borderWidth: 1,
-    borderColor: '#DCEBFF',
-    backgroundColor: '#F1F7FF',
-    borderRadius: 8,
-  },
-  tipText: { color: '#49658F', fontSize: 12, lineHeight: 20, flex: 1 },
   nextBadge: {
     width: 30,
     height: 30,

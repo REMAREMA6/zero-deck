@@ -15,11 +15,11 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 
 const C = {
   navy: '#192D47',
-  blue: '#0878F9',
+  blue: '#0662D0',
   bluePale: '#E5F0FF',
   bg: '#F7FAFE',
   text: '#172B49',
-  muted: '#60779A',
+  muted: '#4C6286',
   border: '#DFE9F5',
   green: '#35C78B',
   greenBg: '#ECFAF3',
@@ -102,7 +102,7 @@ export default function SecurityScannerDashboard({
             <View style={s.logoRow}>
               <MaterialCommunityIcons name="shield-check" size={39} color={C.blue} />
               <Text style={s.logoText}>
-                Security <Text style={s.logoAccent}>Scanner</Text>
+                Zero<Text style={s.logoAccent}>Deck</Text>
               </Text>
             </View>
             <View style={s.navList}>
@@ -112,7 +112,7 @@ export default function SecurityScannerDashboard({
             <View style={s.sidebarPrivacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
               <View style={{ flex: 1 }}>
-                <Text style={s.privacyTitle}>Files stay on your phone by default.</Text>
+                <Text style={s.privacyTitle}>Files stay on your device.</Text>
                 <Text style={s.privacyCopy}>
                   We don’t upload your files without your permission.
                 </Text>
@@ -127,7 +127,7 @@ export default function SecurityScannerDashboard({
               <View style={s.mobileBrand}>
                 <MaterialCommunityIcons name="shield-check" size={30} color={C.blue} />
                 <Text style={s.mobileBrandText}>
-                  Security <Text style={s.logoAccent}>Scanner</Text>
+                  Zero<Text style={{ color: '#0662D0' }}>Deck</Text>
                 </Text>
               </View>
             )}
@@ -139,7 +139,6 @@ export default function SecurityScannerDashboard({
             >
               <Feather name="user" size={20} color={C.navy} />
               <Text style={s.userText}>Account</Text>
-              <Feather name="chevron-down" size={16} color="#8CA0BC" />
             </Pressable>
           </View>
           <ScrollView
@@ -148,12 +147,24 @@ export default function SecurityScannerDashboard({
           >
             <>
               <Text style={s.eyebrow}>WELCOME BACK</Text>
-              <Text style={s.pageTitle}>Your security</Text>
+              <Text accessibilityRole="header" style={s.pageTitle}>
+                Your security
+              </Text>
               <Text style={s.pageSubtitle}>Scan files and links to stay safer online.</Text>
               {!!notice && (
                 <View style={s.notice}>
                   <Text style={s.noticeText}>{notice}</Text>
-                  <Pressable onPress={() => setNotice('')}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Dismiss message"
+                    onPress={() => setNotice('')}
+                    style={{
+                      width: 44,
+                      height: 44,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
                     <Feather name="x" size={17} color={C.muted} />
                   </Pressable>
                 </View>
@@ -197,8 +208,8 @@ export default function SecurityScannerDashboard({
                         <TextInput
                           value={url}
                           onChangeText={setUrl}
-                          placeholder="Paste an HTTP or HTTPS URL"
-                          placeholderTextColor="#7187A7"
+                          placeholder="Paste a web address"
+                          placeholderTextColor="#566B8D"
                           autoCapitalize="none"
                           autoCorrect={false}
                           keyboardType="url"
@@ -221,11 +232,7 @@ export default function SecurityScannerDashboard({
                 </View>
 
                 <View style={[s.secondaryColumn, !desktop && s.secondaryNarrow]}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Open quarantine"
-                    onPress={() => onOpenQuarantine?.()}
-                  >
+                  <Pressable accessibilityRole="button" onPress={() => onOpenQuarantine?.()}>
                     <Panel style={s.quarantinePanel}>
                       <View style={s.quarantineIcon}>
                         <MaterialCommunityIcons
@@ -312,7 +319,7 @@ const s = StyleSheet.create({
   },
   mobileBrand: { flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: 'auto' },
   mobileBrandText: { color: C.text, fontSize: 16, fontWeight: '800' },
-  userButton: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
+  userButton: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 },
   userText: { color: C.text, fontSize: 14, fontWeight: '500' },
   page: { paddingHorizontal: 44, paddingTop: 35, paddingBottom: 42 },
   pageNarrow: { paddingHorizontal: 18, paddingTop: 25 },
@@ -378,7 +385,7 @@ const s = StyleSheet.create({
   cardDescription: { color: C.muted, fontSize: 15, lineHeight: 23, minHeight: 48 },
   primaryButton: {
     marginTop: 'auto',
-    minHeight: 44,
+    minHeight: 48,
     borderRadius: 8,
     backgroundColor: C.blue,
     flexDirection: 'row',
@@ -393,9 +400,9 @@ const s = StyleSheet.create({
   urlInput: {
     flex: 1,
     minWidth: 0,
-    height: 44,
+    height: 48,
     borderWidth: 1,
-    borderColor: '#D5E2F3',
+    borderColor: '#7A8CAB',
     borderRadius: 8,
     backgroundColor: C.white,
     paddingHorizontal: 12,
@@ -404,7 +411,7 @@ const s = StyleSheet.create({
   },
   checkButton: {
     minWidth: 75,
-    height: 44,
+    height: 48,
     borderRadius: 8,
     backgroundColor: C.blue,
     alignItems: 'center',
@@ -611,7 +618,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   mobileNavItem: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, borderRadius: 10 },
-  mobileNavLabel: { fontSize: 11, fontWeight: '600', color: '#60779A' },
+  mobileNavLabel: { fontSize: 11, fontWeight: '600', color: '#4C6286' },
   mobileNavLabelActive: { color: C.blue },
   mobileNavBadge: {
     position: 'absolute',

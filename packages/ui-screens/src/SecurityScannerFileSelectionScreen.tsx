@@ -14,35 +14,16 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 
 const C = {
   navy: '#192D47',
-  blue: '#0878F9',
+  blue: '#0662D0',
   pale: '#E5F0FF',
   bg: '#F7FAFE',
   text: '#172B49',
-  muted: '#60779A',
+  muted: '#4C6286',
   border: '#E0EAF6',
   white: '#FFFFFF',
   red: '#FF5559',
   green: '#20B477',
 };
-
-type FileRow = {
-  id: string;
-  name: string;
-  kind: string;
-  size: string;
-  color: string;
-  icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
-  tab: string;
-};
-
-const FILES: FileRow[] = [];
-
-const TABS = [
-  { label: 'Recent files', icon: 'clock' as const },
-  { label: 'Documents', icon: 'file-text' as const },
-  { label: 'Images', icon: 'image' as const },
-  { label: 'Downloads', icon: 'download' as const },
-];
 
 function Sidebar({ onNavigate }: { onNavigate: (page: string) => void }) {
   const items = [{ label: 'Home', icon: 'home' as const }];
@@ -51,12 +32,17 @@ function Sidebar({ onNavigate }: { onNavigate: (page: string) => void }) {
       <View style={s.brand}>
         <MaterialCommunityIcons name="shield-check" size={39} color={C.blue} />
         <Text style={s.brandText}>
-          Security <Text style={{ color: '#8EC5FF' }}>Scanner</Text>
+          Zero<Text style={{ color: '#8EC5FF' }}>Deck</Text>
         </Text>
       </View>
       <View style={s.navList}>
         {items.map((item) => (
-          <Pressable key={item.label} onPress={() => onNavigate(item.label)} style={s.navItem}>
+          <Pressable
+            accessibilityRole="button"
+            key={item.label}
+            onPress={() => onNavigate(item.label)}
+            style={s.navItem}
+          >
             <Feather name={item.icon} size={21} color="#D4E0F0" />
             <Text style={s.navText}>{item.label}</Text>
           </Pressable>
@@ -65,7 +51,7 @@ function Sidebar({ onNavigate }: { onNavigate: (page: string) => void }) {
       <View style={s.privacy}>
         <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
         <View style={{ flex: 1 }}>
-          <Text style={s.privacyTitle}>Files stay on your phone by default.</Text>
+          <Text style={s.privacyTitle}>Files stay on your device.</Text>
           <Text style={s.privacyCopy}>We don't upload your files without your permission.</Text>
         </View>
       </View>
@@ -89,19 +75,15 @@ export default function SecurityScannerFileSelectionScreen({
 }: Props) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1000;
-  const [tab, setTab] = useState('Recent files');
-  const [selected, setSelected] = useState<string | null>(null);
   const [deviceFile, setDeviceFile] = useState<SelectedFileMetadata | null>(null);
   const [message, setMessage] = useState('');
-  const visible = FILES.filter((file) => file.tab === tab);
-  const chosen = deviceFile?.name ?? visible.find((file) => file.id === selected)?.name;
+  const chosen = deviceFile?.name;
 
   const browse = async () => {
     try {
       const result = await onBrowse?.();
       if (result) {
         setDeviceFile(result);
-        setSelected(null);
         setMessage(`Selected ${result.name}. No file contents have been read.`);
       } else {
         setMessage('File selection was cancelled. No file contents were read.');
@@ -138,22 +120,21 @@ export default function SecurityScannerFileSelectionScreen({
           <View style={s.topbar}>
             {!desktop && (
               <Text style={s.mobileBrand}>
-                🛡 Security <Text style={{ color: '#8EC5FF' }}>Scanner</Text>
+                Zero<Text style={{ color: '#0662D0' }}>Deck</Text>
               </Text>
             )}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Account"
               onPress={onOpenAccount}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}
             >
               <Feather name="user" size={20} color={C.navy} />
               <Text style={s.user}>Account</Text>
-              <Feather name="chevron-down" size={16} color="#8CA0BC" />
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={[s.page, !desktop && s.pageMobile]}>
-            <Pressable onPress={onBackHome} style={s.back}>
+            <Pressable accessibilityRole="button" onPress={onBackHome} style={s.back}>
               <Feather name="arrow-left" size={20} color={C.blue} />
               <Text style={s.backText}>Back to Home</Text>
             </Pressable>
@@ -166,86 +147,30 @@ export default function SecurityScannerFileSelectionScreen({
                   color={C.blue}
                 />
               </View>
-              <Text style={s.heading}>Choose a file to review</Text>
+              <Text accessibilityRole="header" style={s.heading}>
+                Choose a file to review
+              </Text>
               <Text style={s.subtitle}>
-                Select a file from your device. You choose which file to share{'\n'}with the
-                scanner. Files stay on your phone by default.
+                Select one file. It is checked on this device and is not uploaded.
               </Text>
             </View>
 
             {!!message && (
-              <View style={s.message}>
+              <View style={s.message} accessibilityLiveRegion="polite">
                 <Feather name="info" size={17} color={C.muted} />
                 <Text style={s.messageText}>{message}</Text>
-                <Pressable onPress={() => setMessage('')}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Dismiss message"
+                  onPress={() => setMessage('')}
+                  style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+                >
                   <Feather name="x" size={16} color={C.muted} />
                 </Pressable>
               </View>
             )}
 
             <View style={s.panel}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={s.tabs}
-              >
-                {TABS.map((item) => (
-                  <Pressable
-                    key={item.label}
-                    onPress={() => {
-                      setTab(item.label);
-                      setSelected(null);
-                      setDeviceFile(null);
-                      setMessage('');
-                    }}
-                    style={[s.tab, tab === item.label && s.tabActive]}
-                  >
-                    <Feather
-                      name={item.icon}
-                      size={19}
-                      color={tab === item.label ? C.blue : '#8296B5'}
-                    />
-                    <Text style={[s.tabText, tab === item.label && s.tabTextActive]}>
-                      {item.label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </ScrollView>
-
-              <View style={s.fileList}>
-                <Text style={s.emptyFiles}>
-                  No recent device files are listed. Browse to select a file explicitly.
-                </Text>
-                {visible.map((file) => {
-                  const active = selected === file.id;
-                  return (
-                    <Pressable
-                      key={file.id}
-                      onPress={() => {
-                        setSelected(file.id);
-                        setDeviceFile(null);
-                        setMessage('');
-                      }}
-                      style={[s.fileRow, active && s.fileRowSelected]}
-                    >
-                      <View style={[s.fileIcon, { backgroundColor: file.color }]}>
-                        <MaterialCommunityIcons name={file.icon} size={25} color={C.white} />
-                      </View>
-                      <Text numberOfLines={1} style={s.fileName}>
-                        {file.name}
-                      </Text>
-                      <Text numberOfLines={1} style={s.fileKind}>
-                        {file.kind}
-                      </Text>
-                      <Text style={s.fileSize}>{file.size}</Text>
-                      <View style={[s.radio, active && s.radioActive]}>
-                        {active && <View style={s.radioDot} />}
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
               {!!chosen && (
                 <View style={s.chosen}>
                   <Feather name="check-circle" size={16} color={C.green} />
@@ -263,7 +188,7 @@ export default function SecurityScannerFileSelectionScreen({
               <View style={s.actions}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Continue to analysis status"
+                  accessibilityLabel="Scan this file"
                   style={[s.scanButton, !deviceFile && { opacity: 0.55 }]}
                   disabled={!deviceFile}
                   onPress={() =>
@@ -272,7 +197,7 @@ export default function SecurityScannerFileSelectionScreen({
                       : setMessage('Select a file from your device first.')
                   }
                 >
-                  <Text style={s.scanText}>Continue to analysis status</Text>
+                  <Text style={s.scanText}>Scan this file</Text>
                   <Feather name="arrow-right" size={19} color={C.white} />
                 </Pressable>
                 <Pressable
@@ -310,7 +235,6 @@ export default function SecurityScannerFileSelectionScreen({
 }
 
 const s = StyleSheet.create({
-  emptyFiles: { color: C.muted, padding: 20, textAlign: 'center' },
   fileMeta: { color: C.muted, fontSize: 12, paddingHorizontal: 18, paddingBottom: 10 },
   safe: { flex: 1, backgroundColor: C.bg },
   app: { flex: 1, flexDirection: 'row', backgroundColor: C.bg },
@@ -377,6 +301,7 @@ const s = StyleSheet.create({
   page: { paddingHorizontal: 44, paddingTop: 26, paddingBottom: 40, flexGrow: 1 },
   pageMobile: { paddingHorizontal: 16, paddingTop: 20 },
   back: {
+    minHeight: 48,
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
@@ -416,59 +341,6 @@ const s = StyleSheet.create({
     paddingBottom: 14,
     overflow: 'hidden',
   },
-  tabs: {
-    flexDirection: 'row',
-    minWidth: '100%',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E8EEF6',
-    paddingHorizontal: 12,
-  },
-  tab: {
-    minWidth: 150,
-    minHeight: 66,
-    paddingHorizontal: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  tabActive: { borderBottomColor: C.blue },
-  tabText: { color: '#7A8EAE', fontSize: 14 },
-  tabTextActive: { color: C.blue },
-  fileList: { paddingHorizontal: 22 },
-  fileRow: {
-    minHeight: 62,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E8EEF6',
-    paddingHorizontal: 12,
-  },
-  fileRowSelected: { backgroundColor: '#F1F7FF' },
-  fileIcon: {
-    width: 29,
-    height: 32,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fileName: { flex: 1.7, minWidth: 0, color: C.text, fontSize: 13, fontWeight: '500' },
-  fileKind: { flex: 1.5, minWidth: 0, color: C.muted, fontSize: 13 },
-  fileSize: { width: 85, color: C.muted, fontSize: 13 },
-  radio: {
-    width: 19,
-    height: 19,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#C2D0E4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioActive: { borderColor: C.blue },
-  radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.blue },
   chosen: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -477,7 +349,7 @@ const s = StyleSheet.create({
     marginTop: 12,
   },
   chosenText: { flex: 1, color: C.muted, fontSize: 12 },
-  actions: { paddingHorizontal: 22, paddingTop: 23, alignItems: 'stretch' },
+  actions: { paddingHorizontal: 22, paddingTop: 16, alignItems: 'stretch' },
   scanButton: {
     minHeight: 47,
     borderRadius: 9,
@@ -490,14 +362,14 @@ const s = StyleSheet.create({
   scanText: { color: C.white, fontSize: 14, fontWeight: '700' },
   browseButton: {
     marginTop: 8,
-    minHeight: 36,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   browseText: { color: C.blue, fontSize: 13, fontWeight: '600' },
-  cancelButton: { minHeight: 34, alignItems: 'center', justifyContent: 'center' },
+  cancelButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   cancelText: { color: C.blue, fontSize: 13 },
   info: {
     flexDirection: 'row',
@@ -511,5 +383,5 @@ const s = StyleSheet.create({
     borderRadius: 9,
     backgroundColor: '#EFF6FF',
   },
-  infoText: { flex: 1, color: '#58749C', fontSize: 12, lineHeight: 19 },
+  infoText: { flex: 1, color: '#4C6286', fontSize: 12, lineHeight: 19 },
 });

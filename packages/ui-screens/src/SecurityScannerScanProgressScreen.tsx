@@ -13,11 +13,11 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 
 const C = {
   navy: '#192D47',
-  blue: '#0878F9',
+  blue: '#0662D0',
   pale: '#E8F2FF',
   bg: '#F7FAFE',
   text: '#172B49',
-  muted: '#60779A',
+  muted: '#4C6286',
   border: '#E0EAF6',
   white: '#FFFFFF',
   red: '#FF5559',
@@ -56,11 +56,12 @@ export default function SecurityScannerScanProgressScreen({
             <View style={s.brand}>
               <MaterialCommunityIcons name="shield-check" size={39} color={C.blue} />
               <Text style={s.brandText}>
-                Security <Text style={s.brandAccent}>Scanner</Text>
+                Zero<Text style={s.brandAccent}>Deck</Text>
               </Text>
             </View>
             {navItems.map((item) => (
               <Pressable
+                accessibilityRole="button"
                 key={item.label}
                 onPress={() => item.label === 'Home' && onBackHome?.()}
                 style={s.navItem}
@@ -73,7 +74,7 @@ export default function SecurityScannerScanProgressScreen({
             <View style={s.privacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
               <View style={{ flex: 1 }}>
-                <Text style={s.privacyTitle}>Files stay on your phone by default.</Text>
+                <Text style={s.privacyTitle}>Files stay on your device.</Text>
                 <Text style={s.privacyCopy}>
                   We don't upload your files without your permission.
                 </Text>
@@ -86,30 +87,29 @@ export default function SecurityScannerScanProgressScreen({
           <View style={s.topbar}>
             {!desktop && (
               <Text style={s.mobileBrand}>
-                🛡 Security <Text style={s.brandAccent}>Scanner</Text>
+                Zero<Text style={{ color: '#0662D0' }}>Deck</Text>
               </Text>
             )}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Account"
               onPress={onOpenAccount}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}
             >
               <Feather name="user" size={20} color={C.navy} />
               <Text style={s.user}>Account</Text>
-              <Feather name="chevron-down" size={16} color="#8CA0BC" />
             </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={[s.page, !desktop && s.pageMobile]}>
-            <Pressable onPress={onBackHome} style={s.back}>
+            <Pressable accessibilityRole="button" onPress={onBackHome} style={s.back}>
               <Feather name="arrow-left" size={20} color={C.blue} />
               <Text style={s.backText}>Back to Home</Text>
             </Pressable>
 
             <View style={s.fileHeader}>
               <View style={s.pdfBox}>
-                <MaterialCommunityIcons name="file-pdf-box" size={44} color="#F0444A" />
+                <MaterialCommunityIcons name="file-outline" size={44} color="#0662D0" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.fileName}>{fileName}</Text>
@@ -125,11 +125,21 @@ export default function SecurityScannerScanProgressScreen({
                   <MaterialCommunityIcons name="shield-search" size={65} color={C.blue} />
                 </View>
               </View>
-              <Text style={s.title}>Scanning on this device</Text>
+              <Text accessibilityRole="header" style={s.title}>
+                Scanning on this device
+              </Text>
               <Text style={s.description}>
                 Comparing this file with known malware. The file is not uploaded.
               </Text>
-              <View style={s.track}>
+              <View
+                style={s.track}
+                accessibilityRole="progressbar"
+                accessibilityLabel="Scan progress"
+                accessibilityValue={{ min: 0, max: 100, now: progress }}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+              >
                 <View style={[s.fill, { width: `${progress}%` }]} />
               </View>
               <Pressable
@@ -225,6 +235,7 @@ const s = StyleSheet.create({
   page: { paddingHorizontal: 44, paddingTop: 26, paddingBottom: 40, flexGrow: 1 },
   pageMobile: { paddingHorizontal: 16, paddingTop: 20 },
   back: {
+    minHeight: 48,
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
@@ -326,6 +337,6 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  infoTitle: { color: '#58749C', fontSize: 14, fontWeight: '700' },
-  infoText: { color: '#58749C', fontSize: 14 },
+  infoTitle: { color: '#4C6286', fontSize: 14, fontWeight: '700' },
+  infoText: { color: '#4C6286', fontSize: 14 },
 });

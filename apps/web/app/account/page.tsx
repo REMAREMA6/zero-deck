@@ -61,13 +61,13 @@ export default function AccountPage() {
       const response = await fetch('/api/sessions/current/rotate', { method: 'POST' });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
-        setError(data?.error?.message ?? 'The session credential could not be rotated.');
+        setError(data?.error?.message ?? 'This sign-in could not be refreshed.');
         if (response.status === 401) router.replace('/login');
         return;
       }
-      setNotice('Session credential rotated. The previous credential can no longer be used.');
+      setNotice('Sign-in refreshed. The old one no longer works.');
     } catch {
-      setError('The session rotation request could not be completed.');
+      setError('This sign-in could not be refreshed. Try again.');
     } finally {
       setBusy(false);
     }
@@ -98,7 +98,7 @@ export default function AccountPage() {
       setDeletionConfirmation('');
       setShowDeletionForm(false);
       setNotice(
-        'Account access is disabled and sessions are revoked. Personal data has not yet been deleted; the scheduled deletion is pending.',
+        'Your account is closed and you are signed out everywhere. Your data is waiting to be deleted.',
       );
     } catch {
       setError('The account deletion request could not be completed.');
@@ -135,8 +135,10 @@ export default function AccountPage() {
   return (
     <main className="shell auth-shell">
       <header className="topbar">
-        <Link className="wordmark" href="/" aria-label="ZeroDeck home">
-          <span className="wordmark-mark">Z</span>
+        <Link className="wordmark" href="/">
+          <span className="wordmark-mark" aria-hidden="true">
+            Z
+          </span>
           <span>zerodeck</span>
         </Link>
         <span className="environment">ACCOUNT</span>
@@ -163,14 +165,18 @@ export default function AccountPage() {
               </Link>
             )}
             <div className="account-actions">
-              <button type="button" disabled={busy} onClick={() => router.push('/security')}>
+              <button
+                className="primary"
+                type="button"
+                disabled={busy}
+                onClick={() => router.push('/security')}
+              >
                 Open security workspace
               </button>
               <button type="button" disabled={busy} onClick={rotateSession}>
-                {busy ? 'Updating…' : 'Rotate session credential'}
+                {busy ? 'Updating…' : 'Refresh this sign-in'}
               </button>
               <button
-                className="primary"
                 type="button"
                 disabled={busy}
                 onClick={() => signOut('/api/sessions/current', 'DELETE')}
@@ -187,6 +193,7 @@ export default function AccountPage() {
               <button
                 type="button"
                 disabled={busy}
+                aria-expanded={showDeletionForm}
                 onClick={() => setShowDeletionForm((open) => !open)}
               >
                 Delete account
@@ -238,8 +245,7 @@ export default function AccountPage() {
           </p>
         ) : null}
         <p className="auth-footnote">
-          Sessions expire after seven days of inactivity or thirty days from sign-in. The server
-          enforces both limits.
+          You are signed out after 7 days without use, or 30 days after signing in.
         </p>
       </section>
     </main>

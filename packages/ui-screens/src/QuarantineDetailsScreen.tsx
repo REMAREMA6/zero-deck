@@ -27,7 +27,9 @@ export default function QuarantineDetailsScreen(props: Props) {
     <SafeAreaView style={q.safe}>
       <ScrollView contentContainerStyle={q.page}>
         <QuarantineButton label="Back to list" onPress={props.onBack} />
-        <Text style={q.title}>Quarantine details</Text>
+        <Text accessibilityRole="header" style={q.title}>
+          Quarantine details
+        </Text>
         {!!props.message && (
           <Text style={q.notice} accessibilityRole="alert">
             {props.message}

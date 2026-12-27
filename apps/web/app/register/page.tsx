@@ -41,8 +41,10 @@ export default function RegisterPage() {
   return (
     <main className="shell auth-shell">
       <header className="topbar">
-        <Link className="wordmark" href="/" aria-label="ZeroDeck home">
-          <span className="wordmark-mark">Z</span>
+        <Link className="wordmark" href="/">
+          <span className="wordmark-mark" aria-hidden="true">
+            Z
+          </span>
           <span>zerodeck</span>
         </Link>
         <Link className="topbar-action" href="/">
@@ -78,10 +80,16 @@ export default function RegisterPage() {
               name="password"
               type="password"
               autoComplete="new-password"
+              aria-describedby="password-hint"
+              minLength={8}
+              maxLength={128}
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
+            <p id="password-hint" className="auth-footnote field-hint">
+              Use a password of 8 to 128 characters.
+            </p>
             {error ? (
               <p className="form-message error" role="alert">
                 {error}
@@ -93,7 +101,6 @@ export default function RegisterPage() {
           </form>
         )}
 
-        <p className="auth-footnote">Use a password of 8 to 128 characters.</p>
         <p className="auth-footnote">
           Already have an account?{' '}
           <Link className="auth-inline-link" href="/login">
