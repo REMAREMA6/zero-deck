@@ -21,7 +21,7 @@ appId: com.zerodeck.app
     index: 0
 - assertVisible: '.*zerodeck-native-e2e-fixture\.txt.*'
 - takeScreenshot: 01-file-selection
-- tapOn: 'Continue to analysis status'
+- tapOn: 'Scan this file'
 - extendedWaitUntil:
     visible: 'Scan result'
     timeout: 60000
@@ -46,7 +46,7 @@ appId: com.zerodeck.app
 - tapOn: 'Check'
 - assertVisible: 'Check a website link'
 - takeScreenshot: 06-website-link-input
-- tapOn: 'Consent to sharing this URL.*'
+- tapOn: '.*I agree to send this address.*'
 - tapOn: 'Check link'
 - assertVisible: 'Link scan result'
 - assertVisible: 'Check unavailable'

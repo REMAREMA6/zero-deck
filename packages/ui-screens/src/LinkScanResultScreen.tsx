@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StatusBar,
@@ -16,11 +15,11 @@ import * as Clipboard from 'expo-clipboard';
 const C = {
   navy: '#192D47',
   text: '#172B49',
-  blue: '#0878F9',
+  blue: '#0662D0',
   paleBlue: '#EAF3FF',
   bg: '#F6FAFF',
   white: '#FFFFFF',
-  muted: '#5D759B',
+  muted: '#4C6286',
   border: '#DFEAF9',
   red: '#F83F43',
   paleRed: '#FFF6F6',
@@ -69,6 +68,12 @@ export default function LinkScanResultScreen({
               : verdict === 'cancelled'
                 ? 'Check cancelled'
                 : 'Check unavailable';
+  const tone =
+    verdict === 'known_threat'
+      ? { main: '#B3261E', pale: '#FFF6F6', edge: '#F2C4C2', icon: 'alert-circle' as const }
+      : verdict === 'suspicious'
+        ? { main: '#8A5300', pale: '#FFF8EC', edge: '#F0D9AE', icon: 'alert-triangle' as const }
+        : { main: '#2F4A73', pale: '#F4F7FB', edge: '#DFEAF9', icon: 'info' as const };
   const [copied, setCopied] = useState(false);
 
   const hostname = (() => {
@@ -82,7 +87,6 @@ export default function LinkScanResultScreen({
   const copyUrl = async () => {
     await Clipboard.setStringAsync(url);
     setCopied(true);
-    Alert.alert('Copied', 'The link has been copied to your clipboard.');
   };
 
   return (
@@ -94,11 +98,11 @@ export default function LinkScanResultScreen({
             <View style={s.brand}>
               <MaterialCommunityIcons name="shield-check" size={39} color={C.blue} />
               <Text style={s.brandText}>
-                Security <Text style={s.brandAccent}>Scanner</Text>
+                Zero<Text style={s.brandAccent}>Deck</Text>
               </Text>
             </View>
             <View style={s.navList}>
-              <Pressable style={s.navItem} onPress={onBackHome}>
+              <Pressable accessibilityRole="button" style={s.navItem} onPress={onBackHome}>
                 <Feather name="home" size={21} color="#E1EAF6" />
                 <Text style={s.navText}>Home</Text>
               </Pressable>
@@ -106,7 +110,7 @@ export default function LinkScanResultScreen({
             <View style={s.privacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
               <View style={{ flex: 1 }}>
-                <Text style={s.privacyTitle}>Files stay on your phone by default.</Text>
+                <Text style={s.privacyTitle}>Files stay on your device.</Text>
                 <Text style={s.privacyCopy}>
                   We don't upload your files without your permission.
                 </Text>
@@ -119,25 +123,24 @@ export default function LinkScanResultScreen({
           <View style={s.topbar}>
             {!desktop && (
               <Text style={s.mobileBrand}>
-                Security <Text style={s.brandAccent}>Scanner</Text>
+                Zero<Text style={{ color: '#0662D0' }}>Deck</Text>
               </Text>
             )}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Account"
               onPress={onOpenAccount}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}
             >
               <View style={s.userIcon}>
                 <Feather name="user" size={17} color={C.navy} />
               </View>
               <Text style={s.userText}>Account</Text>
-              <Feather name="chevron-down" size={16} color="#8CA0BC" />
             </Pressable>
           </View>
 
           <ScrollView contentContainerStyle={[s.page, !desktop && s.pageMobile]}>
-            <Pressable style={s.backLink} onPress={onBackHome}>
+            <Pressable accessibilityRole="button" style={s.backLink} onPress={onBackHome}>
               <Feather name="arrow-left" size={18} color={C.blue} />
               <Text style={s.backText}>Back to Home</Text>
             </Pressable>
@@ -147,42 +150,35 @@ export default function LinkScanResultScreen({
                 <Feather name="link" size={39} color={C.blue} />
               </View>
               <View style={s.headingText}>
-                <Text style={s.pageTitle}>Link scan result</Text>
+                <Text accessibilityRole="header" style={s.pageTitle}>
+                  Link scan result
+                </Text>
                 <Text style={s.subtitle}>Here's what we found for the link you checked.</Text>
               </View>
             </View>
 
             <View style={s.resultCard}>
-              <View style={s.dangerBanner}>
-                <View style={s.dangerIcon}>
-                  <Feather name="alert-circle" size={38} color={C.white} />
+              <View
+                style={[s.dangerBanner, { backgroundColor: tone.pale, borderColor: tone.edge }]}
+                accessibilityLiveRegion="polite"
+              >
+                <View style={[s.dangerIcon, { backgroundColor: tone.main }]}>
+                  <Feather name={tone.icon} size={38} color={C.white} />
                 </View>
                 <View style={s.dangerCopy}>
-                  <Text style={s.dangerTitle}>{resultTitle}</Text>
+                  <Text style={[s.dangerTitle, { color: tone.main }]}>{resultTitle}</Text>
                   <Text style={s.dangerSubtitle}>{explanation}</Text>
                 </View>
               </View>
 
-              <View style={[s.topGrid, !desktop && s.topGridMobile]}>
+              <View style={s.topGrid}>
                 <View style={s.linkColumn}>
                   <Text style={s.fieldLabel}>Link checked</Text>
                   <View style={s.urlRow}>
                     <Text numberOfLines={1} style={s.urlText}>
                       {url}
                     </Text>
-                    <Pressable
-                      accessibilityLabel="Open link in browser"
-                      style={s.externalButton}
-                      onPress={() =>
-                        Alert.alert(
-                          'Caution',
-                          'External navigation is disabled here. Copy the address if you want to inspect it outside ZeroDeck.',
-                        )
-                      }
-                    >
-                      <Feather name="external-link" size={17} color={C.muted} />
-                    </Pressable>
-                    <Pressable style={s.copyButton} onPress={copyUrl}>
+                    <Pressable accessibilityRole="button" style={s.copyButton} onPress={copyUrl}>
                       <Feather name="copy" size={18} color={C.blue} />
                       <Text style={s.copyText}>{copied ? 'Copied' : 'Copy'}</Text>
                     </Pressable>
@@ -191,10 +187,12 @@ export default function LinkScanResultScreen({
                     <Feather name="link" size={15} color={C.muted} />
                     <Text style={s.domainText}>{hostname}</Text>
                   </View>
-                  <View style={s.warningBox}>
-                    <Feather name="alert-triangle" size={19} color={C.red} />
+                  <View
+                    style={[s.warningBox, { backgroundColor: tone.pale, borderColor: tone.edge }]}
+                  >
+                    <Feather name={tone.icon} size={19} color={tone.main} />
                     <View style={s.warningCopy}>
-                      <Text style={s.warningTitle}>
+                      <Text style={[s.warningTitle, { color: tone.main }]}>
                         {verdict === 'known_threat'
                           ? 'Do not open this link.'
                           : verdict === 'suspicious'
@@ -206,86 +204,40 @@ export default function LinkScanResultScreen({
                                 : verdict === 'cancelled'
                                   ? 'The check was cancelled.'
                                   : verdict === 'inconclusive'
-                                    ? 'The provider could not decide.'
-                                    : 'No provider result is available.'}
+                                    ? 'The check could not decide.'
+                                    : 'There is no result for this link.'}
                       </Text>
                       <Text style={s.warningText}>
                         {verdict === 'known_threat' || verdict === 'suspicious'
                           ? explanation
                           : verdict === 'no_match'
-                            ? 'The provider returned no known match. New or unreported threats may still exist.'
+                            ? 'New or unreported threats may still exist.'
                             : verdict === 'blocked'
-                              ? 'Account eligibility or permission checks denied this request. No provider lookup was dispatched.'
+                              ? 'Nothing was sent to Cloudflare.'
                               : verdict === 'cancelled'
-                                ? 'Authorization changed while the request was in progress. No reliable result is available.'
+                                ? 'Your account access changed while it was running, so there is no result.'
                                 : verdict === 'inconclusive'
                                   ? explanation
-                                  : 'No provider verdict was available. Do not interpret this as a safe result.'}
+                                  : 'Do not treat this as a safe result.'}
                       </Text>
                     </View>
-                  </View>
-                </View>
-
-                <View style={s.checkedCard}>
-                  <View style={s.checkedHeading}>
-                    <MaterialCommunityIcons name="shield-check" size={22} color={C.green} />
-                    <Text style={s.checkedTitle}>
-                      {verdict === 'blocked'
-                        ? 'Request denied'
-                        : verdict === 'cancelled'
-                          ? 'Request cancelled'
-                          : verdict === 'unavailable'
-                            ? 'Provider unavailable'
-                            : 'Provider response'}
-                    </Text>
-                  </View>
-                  <View style={s.checkedItem}>
-                    <Feather name="info" size={16} color={C.blue} />
-                    <Text style={s.checkedText}>
-                      {verdict === 'unavailable'
-                        ? 'No approved provider response was available. No page was opened or crawled.'
-                        : explanation}
-                    </Text>
                   </View>
                 </View>
               </View>
 
               <View style={s.detailsCard}>
-                <Text style={s.detailsTitle}>Scan details</Text>
-                <View style={[s.detailsGrid, !desktop && s.detailsGridMobile]}>
-                  <View style={s.detailsLeft}>
-                    <View style={s.detailRow}>
-                      <Text style={s.detailLabel}>Link</Text>
-                      <Text numberOfLines={2} style={s.detailValueLink}>
-                        {url}
-                      </Text>
-                    </View>
-                    <View style={s.detailRow}>
-                      <Text style={s.detailLabel}>Result</Text>
-                      <View style={s.resultValue}>
-                        <Feather name="alert-circle" size={17} color={C.red} />
-                        <Text style={s.resultValueText}>{resultTitle}</Text>
-                      </View>
-                    </View>
-                    <View style={s.detailRow}>
-                      <Text style={s.detailLabel}>Request time</Text>
-                      <Text style={s.detailValue}>{checkedAt}</Text>
-                    </View>
+                <Text style={s.detailsTitle} accessibilityRole="header" aria-level={2}>
+                  Details
+                </Text>
+                <View style={s.detailsLeft}>
+                  <View style={s.detailRow}>
+                    <Text style={s.detailLabel}>Checked at</Text>
+                    <Text style={s.detailValue}>{checkedAt}</Text>
                   </View>
-                  <View style={s.detailsRight}>
-                    <Text style={s.detailLabel}>Scan type</Text>
-                    <Text style={s.detailValueDark}>URL check</Text>
-                    <Text style={[s.detailLabel, { marginTop: 18 }]}>What was checked</Text>
-                    <Text style={s.description}>
-                      {verdict === 'blocked'
-                        ? 'The account did not pass the server-authoritative eligibility gates. No provider lookup was dispatched.'
-                        : verdict === 'cancelled'
-                          ? 'The server cancelled the check after authorization changed.'
-                          : verdict === 'unavailable'
-                            ? 'No approved provider response was available. The destination was not opened or crawled.'
-                            : 'Only the submitted HTTP/HTTPS URL is checked by the approved server-side provider. ZeroDeck does not open or crawl the destination.'}
-                    </Text>
-                  </View>
+                  <Text style={s.description}>
+                    Only the site name is looked up, using Cloudflare's security filter. ZeroDeck
+                    does not open the page.
+                  </Text>
                 </View>
               </View>
 
@@ -301,7 +253,6 @@ export default function LinkScanResultScreen({
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Back to dashboard"
                   style={s.secondaryButton}
                   onPress={onBackHome}
                 >
@@ -348,15 +299,6 @@ const s = StyleSheet.create({
     gap: 14,
   },
   navText: { color: '#F0F5FC', fontSize: 15, flex: 1 },
-  badge: {
-    minWidth: 23,
-    height: 23,
-    borderRadius: 12,
-    backgroundColor: '#FF5559',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: { color: C.white, fontSize: 12, fontWeight: '700' },
   privacy: {
     marginTop: 'auto',
     borderTopWidth: 1,
@@ -391,7 +333,13 @@ const s = StyleSheet.create({
   userText: { color: C.text, fontSize: 14 },
   page: { paddingHorizontal: 35, paddingTop: 24, paddingBottom: 40, flexGrow: 1 },
   pageMobile: { paddingHorizontal: 15, paddingTop: 18 },
-  backLink: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10 },
+  backLink: {
+    minHeight: 48,
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   backText: { color: C.blue, fontSize: 13, fontWeight: '500' },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 23, marginTop: 27, marginBottom: 18 },
   headingIcon: {
@@ -433,11 +381,10 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   dangerCopy: { flex: 1 },
-  dangerTitle: { color: '#D92E30', fontSize: 26, fontWeight: '800', marginBottom: 5 },
+  dangerTitle: { color: '#B3261E', fontSize: 26, fontWeight: '800', marginBottom: 5 },
   dangerSubtitle: { color: C.muted, fontSize: 14, lineHeight: 21 },
-  topGrid: { flexDirection: 'row', alignItems: 'flex-start', gap: 21, marginTop: 17 },
-  topGridMobile: { flexDirection: 'column' },
-  linkColumn: { flex: 1, minWidth: 0 },
+  topGrid: { marginTop: 17 },
+  linkColumn: { minWidth: 0 },
   fieldLabel: { color: C.muted, fontSize: 13, marginBottom: 7 },
   urlRow: {
     minHeight: 49,
@@ -450,7 +397,7 @@ const s = StyleSheet.create({
     paddingLeft: 15,
   },
   urlText: { flex: 1, minWidth: 0, color: C.text, fontSize: 14 },
-  externalButton: { paddingHorizontal: 10, paddingVertical: 12 },
+
   copyButton: {
     minHeight: 49,
     flexDirection: 'row',
@@ -479,21 +426,8 @@ const s = StyleSheet.create({
     backgroundColor: '#FFF8F8',
   },
   warningCopy: { flex: 1 },
-  warningTitle: { color: '#E02F32', fontSize: 14, fontWeight: '700', marginBottom: 5 },
+  warningTitle: { color: '#B3261E', fontSize: 14, fontWeight: '700', marginBottom: 5 },
   warningText: { color: C.muted, fontSize: 12, lineHeight: 19 },
-  checkedCard: {
-    width: '34%',
-    minWidth: 210,
-    borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 9,
-    backgroundColor: '#F8FBFF',
-    padding: 20,
-  },
-  checkedHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  checkedTitle: { color: C.text, fontSize: 13, fontWeight: '700' },
-  checkedItem: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
-  checkedText: { color: C.muted, fontSize: 13, flexShrink: 1 },
   detailsCard: {
     borderWidth: 1,
     borderColor: C.border,
@@ -503,24 +437,11 @@ const s = StyleSheet.create({
     backgroundColor: C.white,
   },
   detailsTitle: { color: C.text, fontSize: 16, fontWeight: '700', marginBottom: 9 },
-  detailsGrid: { flexDirection: 'row' },
-  detailsGridMobile: { flexDirection: 'column' },
   detailsLeft: { flex: 1, paddingHorizontal: 11, paddingVertical: 8, gap: 17 },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  detailLabel: { color: C.muted, fontSize: 13, width: 128 },
-  detailValueLink: { color: C.blue, fontSize: 13, flex: 1 },
+  detailLabel: { color: C.muted, fontSize: 13, width: 96 },
   detailValue: { color: C.muted, fontSize: 13, flex: 1 },
-  resultValue: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 },
-  resultValueText: { color: C.red, fontSize: 13 },
-  detailsRight: {
-    flex: 1,
-    paddingHorizontal: 43,
-    paddingVertical: 10,
-    borderLeftWidth: 1,
-    borderLeftColor: C.border,
-  },
-  detailValueDark: { color: C.text, fontSize: 13, marginTop: 6 },
-  description: { color: C.muted, fontSize: 13, lineHeight: 22, marginTop: 5, maxWidth: 300 },
+  description: { color: C.muted, fontSize: 13, lineHeight: 22 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 28 },
   actionsMobile: { flexDirection: 'column', alignItems: 'stretch' },
   primaryButton: {

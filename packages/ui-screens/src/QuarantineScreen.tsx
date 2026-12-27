@@ -24,7 +24,7 @@ export default function QuarantineScreen(props: Props) {
       <ScrollView contentContainerStyle={q.page}>
         <View style={q.topbar}>
           <Pressable accessibilityRole="button" onPress={props.onBackHome} style={q.link}>
-            <Feather name="arrow-left" size={18} color="#0878F9" />
+            <Feather name="arrow-left" size={18} color="#0662D0" />
             <Text style={q.linkText}>Back to Home</Text>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={props.onOpenAccount} style={q.link}>
@@ -32,7 +32,9 @@ export default function QuarantineScreen(props: Props) {
             <Text style={q.text}>Account</Text>
           </Pressable>
         </View>
-        <Text style={q.title}>Quarantined files</Text>
+        <Text accessibilityRole="header" style={q.title}>
+          Quarantined files
+        </Text>
         <Text style={q.muted}>
           Encrypted copies kept on this device only. ZeroDeck cannot remove the original file, so
           delete it yourself.
@@ -151,12 +153,12 @@ export const q = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#F6FAFF' },
   page: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 20, gap: 12 },
   topbar: { flexDirection: 'row', justifyContent: 'space-between' },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
-  linkText: { color: '#0878F9', fontWeight: '700' },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 },
+  linkText: { color: '#0662D0', fontWeight: '700' },
   title: { fontSize: 26, fontWeight: '800', color: '#172B49' },
   name: { fontSize: 17, fontWeight: '700', color: '#172B49' },
   text: { color: '#172B49', lineHeight: 20 },
-  muted: { color: '#5D759B', lineHeight: 20 },
+  muted: { color: '#4C6286', lineHeight: 20 },
   notice: { backgroundColor: '#EAF3FF', color: '#172B49', padding: 12, borderRadius: 8 },
   card: {
     backgroundColor: '#FFFFFF',
@@ -169,10 +171,12 @@ export const q = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 6 },
   button: {
     borderWidth: 1,
-    borderColor: '#0878F9',
+    borderColor: '#0662D0',
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 14,
+    minHeight: 48,
+    justifyContent: 'center',
   },
   dangerButton: { borderColor: '#C62828' },
 });

@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { webInitialMetrics } from '../src/rn-web/webSafeAreaMetrics';
 
 export const metadata: Metadata = {
-  title: 'ZeroDeck',
+  title: { default: 'ZeroDeck', template: '%s · ZeroDeck' },
   description: 'Personal security tools with transparent, user-controlled checks.',
 };
 

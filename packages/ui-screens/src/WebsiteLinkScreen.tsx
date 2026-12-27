@@ -8,7 +8,6 @@ import {
   Text,
   TextInput,
   View,
-  Switch,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,11 +17,11 @@ import * as Clipboard from 'expo-clipboard';
 const C = {
   navy: '#192D47',
   text: '#172B49',
-  blue: '#0878F9',
+  blue: '#0662D0',
   paleBlue: '#EAF3FF',
   bg: '#F7FAFE',
   white: '#FFFFFF',
-  muted: '#5E7599',
+  muted: '#4C6286',
   border: '#DCE8F8',
   red: '#FF454A',
 };
@@ -72,9 +71,7 @@ export default function WebsiteLinkScreen({
     }
 
     if (!consent) {
-      setError(
-        'Explicit consent is required before this URL can be shared with the approved reputation provider.',
-      );
+      setError('Tick the box to agree before the link is checked.');
       return;
     }
     setError('');
@@ -100,11 +97,11 @@ export default function WebsiteLinkScreen({
             <View style={s.brand}>
               <MaterialCommunityIcons name="shield-check" size={39} color={C.blue} />
               <Text style={s.brandText}>
-                Security <Text style={s.brandAccent}>Scanner</Text>
+                Zero<Text style={s.brandAccent}>Deck</Text>
               </Text>
             </View>
             <View style={s.navList}>
-              <Pressable style={s.navItem} onPress={onBackHome}>
+              <Pressable accessibilityRole="button" style={s.navItem} onPress={onBackHome}>
                 <Feather name="home" size={21} color="#D4E0F0" />
                 <Text style={s.navText}>Home</Text>
               </Pressable>
@@ -112,10 +109,8 @@ export default function WebsiteLinkScreen({
             <View style={s.privacy}>
               <MaterialCommunityIcons name="shield-check-outline" size={26} color="#75B8FF" />
               <View style={{ flex: 1 }}>
-                <Text style={s.privacyTitle}>Files stay on your phone by default.</Text>
-                <Text style={s.privacyCopy}>
-                  A URL is shared only after explicit consent and server-side access checks.
-                </Text>
+                <Text style={s.privacyTitle}>Files stay on your device.</Text>
+                <Text style={s.privacyCopy}>A link is sent only after you agree.</Text>
               </View>
             </View>
           </View>
@@ -125,18 +120,17 @@ export default function WebsiteLinkScreen({
           <View style={s.topbar}>
             {!desktop && (
               <Text style={s.mobileBrand}>
-                Security <Text style={s.brandAccent}>Scanner</Text>
+                Zero<Text style={{ color: '#0662D0' }}>Deck</Text>
               </Text>
             )}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Account"
               onPress={onOpenAccount}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}
             >
               <Feather name="user" size={20} color={C.navy} />
               <Text style={s.userText}>Account</Text>
-              <Feather name="chevron-down" size={16} color="#8CA0BC" />
             </Pressable>
           </View>
 
@@ -144,7 +138,7 @@ export default function WebsiteLinkScreen({
             contentContainerStyle={[s.page, !desktop && s.pageMobile]}
             keyboardShouldPersistTaps="handled"
           >
-            <Pressable style={s.back} onPress={onBackHome}>
+            <Pressable accessibilityRole="button" style={s.back} onPress={onBackHome}>
               <Feather name="arrow-left" size={19} color={C.blue} />
               <Text style={s.backText}>Back to Home</Text>
             </Pressable>
@@ -154,7 +148,9 @@ export default function WebsiteLinkScreen({
                 <Feather name="link" size={40} color={C.blue} />
               </View>
               <View style={s.headingCopy}>
-                <Text style={s.pageTitle}>Check a website link</Text>
+                <Text accessibilityRole="header" style={s.pageTitle}>
+                  Check a website link
+                </Text>
                 <Text style={s.subtitle}>
                   Paste a website link to check for known signs of danger.
                 </Text>
@@ -176,7 +172,7 @@ export default function WebsiteLinkScreen({
                     }
                   }}
                   placeholder="Paste an HTTP or HTTPS URL"
-                  placeholderTextColor="#7188AD"
+                  placeholderTextColor="#566B8D"
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="url"
@@ -186,32 +182,38 @@ export default function WebsiteLinkScreen({
                   accessibilityLabel="Website link"
                   testID="website-url-input"
                 />
-                <Pressable style={s.pasteButton} onPress={pasteLink}>
+                <Pressable accessibilityRole="button" style={s.pasteButton} onPress={pasteLink}>
                   <Feather name="clipboard" size={18} color={C.muted} />
                   <Text style={s.pasteText}>Paste</Text>
                 </Pressable>
               </View>
 
               {!!error && (!url.trim() || attempted) && (
-                <View style={s.errorRow}>
+                <View style={s.errorRow} accessibilityRole="alert">
                   <Feather name="alert-circle" size={15} color={C.red} />
                   <Text style={s.errorText}>{error}</Text>
                 </View>
               )}
 
               <View style={s.consentRow}>
-                <Switch
-                  value={consent}
-                  onValueChange={setConsent}
-                  accessibilityLabel="Consent to sharing this URL with the approved reputation provider"
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: consent }}
+                  aria-checked={consent}
                   testID="url-sharing-consent"
-                  trackColor={{ false: '#C8D4E5', true: '#8DBBFA' }}
-                  thumbColor={consent ? C.blue : '#FFFFFF'}
-                />
-                <Text style={s.consentText}>
-                  I agree to send this URL to the approved reputation provider for this check. Do
-                  not submit links containing private tokens or sensitive information.
-                </Text>
+                  onPress={() => setConsent(!consent)}
+                  style={s.consentPress}
+                >
+                  <MaterialCommunityIcons
+                    name={consent ? 'checkbox-marked' : 'checkbox-blank-outline'}
+                    size={26}
+                    color={consent ? C.blue : C.muted}
+                  />
+                  <Text style={s.consentText}>
+                    I agree to send this address to ZeroDeck, which sends only the site name to
+                    Cloudflare to check it. Do not submit links containing private information.
+                  </Text>
+                </Pressable>
               </View>
 
               <Pressable
@@ -225,16 +227,6 @@ export default function WebsiteLinkScreen({
                 <Feather name="search" size={19} color={C.white} />
                 <Text style={s.checkButtonText}>Check link</Text>
               </Pressable>
-
-              <View style={s.infoBox}>
-                <View style={s.infoCircle}>
-                  <Feather name="info" size={15} color={C.white} />
-                </View>
-                <Text style={s.infoText}>
-                  We check the link for known signs of danger; this cannot guarantee a website is
-                  safe.
-                </Text>
-              </View>
             </View>
           </ScrollView>
         </View>
@@ -251,6 +243,7 @@ const s = StyleSheet.create({
     marginTop: 18,
     marginBottom: 8,
   },
+  consentPress: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   consentText: { flex: 1, color: C.muted, fontSize: 13, lineHeight: 19 },
   safe: { flex: 1, backgroundColor: C.bg },
   app: { flex: 1, flexDirection: 'row', backgroundColor: C.bg },
@@ -318,6 +311,7 @@ const s = StyleSheet.create({
   page: { paddingHorizontal: 41, paddingTop: 25, paddingBottom: 40, flexGrow: 1 },
   pageMobile: { paddingHorizontal: 16, paddingTop: 20 },
   back: {
+    minHeight: 48,
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
@@ -381,28 +375,6 @@ const s = StyleSheet.create({
     gap: 12,
   },
   checkButtonText: { color: C.white, fontSize: 14, fontWeight: '600' },
-  infoBox: {
-    minHeight: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    marginTop: 33,
-    paddingHorizontal: 15,
-    paddingVertical: 12,
-    borderWidth: 1,
-    borderColor: '#D8E9FF',
-    borderRadius: 8,
-    backgroundColor: '#F1F7FF',
-  },
-  infoCircle: {
-    width: 21,
-    height: 21,
-    borderRadius: 11,
-    backgroundColor: '#5C91D5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  infoText: { flex: 1, color: C.muted, fontSize: 13, lineHeight: 20 },
   examplesTitle: {
     color: C.text,
     fontSize: 16,

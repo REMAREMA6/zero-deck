@@ -75,7 +75,7 @@ export function registerUrlCheckRoutes(
                   ? 'Website checking is not currently activated by the owner.'
                   : result.reason === 'permission_required'
                     ? 'This account is not permitted to check websites.'
-                    : 'Website-check eligibility is not available for this account.',
+                    : 'We could not confirm that this account may check links.',
           },
         });
       }

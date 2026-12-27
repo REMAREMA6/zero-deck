@@ -482,7 +482,9 @@ function AppContent() {
           </View>
           <View style={styles.registerHero}>
             <Text style={styles.eyebrow}>ACCOUNT CLOSURE</Text>
-            <Text style={styles.registerTitle}>Account access disabled.</Text>
+            <Text accessibilityRole="header" style={styles.registerTitle}>
+              Account access disabled.
+            </Text>
             <Text style={styles.heroCopy}>{deletionNotice}</Text>
             <Text style={styles.footnote}>
               Personal data has not yet been deleted. Scheduled deletion:{' '}
@@ -511,7 +513,9 @@ function AppContent() {
           </View>
           <View style={styles.registerHero}>
             <Text style={styles.eyebrow}>ACCOUNT ACCESS</Text>
-            <Text style={styles.registerTitle}>Create your account.</Text>
+            <Text accessibilityRole="header" style={styles.registerTitle}>
+              Create your account.
+            </Text>
             <Text style={styles.heroCopy}>
               One account for ZeroDeck on Web and Android. Use a password of 8 to 128 characters.
             </Text>
@@ -582,7 +586,9 @@ function AppContent() {
           </View>
           <View style={styles.registerHero}>
             <Text style={styles.eyebrow}>ACCOUNT ACCESS</Text>
-            <Text style={styles.registerTitle}>Welcome back.</Text>
+            <Text accessibilityRole="header" style={styles.registerTitle}>
+              Welcome back.
+            </Text>
             <Text style={styles.heroCopy}>Sign in to your ZeroDeck account.</Text>
           </View>
           <View style={styles.form}>
@@ -614,28 +620,21 @@ function AppContent() {
             <PrimaryButton label="Sign in" submitting={submitting} onPress={handleLogin} />
           </View>
           {process.env.EXPO_PUBLIC_WEB_URL ? (
-            <Text style={styles.footnote}>
-              <Text
-                style={styles.inlineLink}
+            <View>
+              <TextLink
+                label="Forgot password?"
                 onPress={() => void Linking.openURL(`${process.env.EXPO_PUBLIC_WEB_URL}/recover`)}
-              >
-                Forgot password?
-              </Text>
-              {'  ·  '}
-              <Text
-                style={styles.inlineLink}
+              />
+              <TextLink
+                label="Verify your email"
                 onPress={() => void Linking.openURL(`${process.env.EXPO_PUBLIC_WEB_URL}/verify`)}
-              >
-                Verify your email
-              </Text>
-            </Text>
+              />
+            </View>
           ) : null}
-          <Text style={styles.footnote}>
-            New to ZeroDeck?{' '}
-            <Text style={styles.inlineLink} onPress={() => setScreen('register')}>
-              Create an account
-            </Text>
-          </Text>
+          <TextLink
+            label="New to ZeroDeck? Create an account"
+            onPress={() => setScreen('register')}
+          />
         </ScrollView>
       </SafeAreaView>
     );
@@ -692,7 +691,9 @@ function AppContent() {
           </View>
           <View style={styles.registerHero}>
             <Text style={styles.eyebrow}>YOUR ACCOUNT</Text>
-            <Text style={styles.registerTitle}>You are signed in.</Text>
+            <Text accessibilityRole="header" style={styles.registerTitle}>
+              You are signed in.
+            </Text>
             <Text style={styles.heroCopy}>{profile.email}</Text>
             <Text style={profile.emailVerified ? styles.verified : styles.unverified}>
               {profile.emailVerified ? 'EMAIL VERIFIED' : 'EMAIL NOT VERIFIED'}
@@ -722,7 +723,7 @@ function AppContent() {
               onPress={handleRotateSession}
               style={[styles.secondaryButton, submitting && styles.submitDisabled]}
             >
-              <Text style={styles.secondaryButtonText}>Rotate session credential</Text>
+              <Text style={styles.secondaryButtonText}>Refresh this sign-in</Text>
             </Pressable>
             <PrimaryButton
               label="Sign out"
@@ -810,7 +811,9 @@ function AppContent() {
         </View>
         <View style={styles.hero}>
           <Text style={styles.eyebrow}>PERSONAL SECURITY WORKSPACE</Text>
-          <Text style={styles.title}>See clearly.{'\n'}Stay in control.</Text>
+          <Text accessibilityRole="header" style={styles.title}>
+            See clearly.{'\n'}Stay in control.
+          </Text>
           <Text style={styles.heroCopy}>
             Security checks should explain what they know, what they do not know, and what happens
             next.
@@ -881,6 +884,14 @@ function Brand() {
   );
 }
 
+function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} style={styles.textLink}>
+      <Text style={styles.inlineLink}>{label}</Text>
+    </Pressable>
+  );
+}
+
 function PrimaryButton({
   label,
   submitting,
@@ -941,10 +952,18 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 20,
   },
-  backAction: { color: '#c8f169', fontSize: 13, fontWeight: '700', padding: 10 },
+  backAction: {
+    color: '#c8f169',
+    fontSize: 13,
+    fontWeight: '700',
+    minHeight: 48,
+    minWidth: 48,
+    paddingVertical: 15,
+    paddingHorizontal: 10,
+  },
   hero: { paddingTop: 78, paddingBottom: 72 },
   registerHero: { paddingTop: 58, paddingBottom: 32 },
-  eyebrow: { color: '#c8f169', fontSize: 10, letterSpacing: 1.8, marginBottom: 13 },
+  eyebrow: { color: '#c8f169', fontSize: 11, letterSpacing: 1.8, marginBottom: 13 },
   title: { color: '#f2f5f1', fontSize: 54, lineHeight: 56, fontWeight: '800', letterSpacing: -3.5 },
   registerTitle: {
     color: '#f2f5f1',
@@ -956,6 +975,8 @@ const styles = StyleSheet.create({
   heroCopy: { color: '#9aa79e', fontSize: 15, lineHeight: 24, marginTop: 22, maxWidth: 440 },
   heroActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 26 },
   createAccountButton: {
+    minHeight: 48,
+    justifyContent: 'center',
     alignSelf: 'flex-start',
     backgroundColor: '#c8f169',
     paddingHorizontal: 20,
@@ -1023,11 +1044,14 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   footnote: { color: '#9aa79e', fontSize: 11, lineHeight: 18, marginTop: 22 },
+  textLink: { minHeight: 48, justifyContent: 'center' },
   inlineLink: { color: '#c8f169', fontWeight: '700' },
   verified: { color: '#c8f169', fontSize: 10, letterSpacing: 1.5, marginTop: 20 },
   unverified: { color: '#e7c77b', fontSize: 10, letterSpacing: 1.5, marginTop: 20 },
-  footer: { color: '#9aa79e', fontSize: 9, letterSpacing: 1.2, marginTop: 24 },
+  footer: { color: '#9aa79e', fontSize: 11, letterSpacing: 1.2, marginTop: 24 },
   fileHomeAction: {
+    minHeight: 48,
+    justifyContent: 'center',
     alignSelf: 'flex-start',
     marginTop: 14,
     borderWidth: 1,

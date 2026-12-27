@@ -305,9 +305,7 @@ async function submitWebsiteCheck(
   }
   await expect(page.getByText('Check a website link', { exact: true })).toBeVisible();
   await page.getByLabel('Website link').fill('https://reputation.example/path');
-  await page
-    .getByLabel('Consent to sharing this URL with the approved reputation provider')
-    .click();
+  await page.getByRole('checkbox', { name: /I agree to send this address/ }).click();
   const checkButton = page.getByRole('button', { name: 'Check link', exact: true });
   await expect(checkButton).toBeEnabled();
   const requestPromise = page.waitForRequest(
@@ -418,7 +416,7 @@ test('a chosen file is scanned on the device and never uploaded', async ({ page 
   await expect(page.getByText('Choose a file to review', { exact: true })).toBeVisible();
 
   const continueButton = page.getByRole('button', {
-    name: 'Continue to analysis status',
+    name: 'Scan this file',
     exact: true,
   });
   await expect(continueButton).toBeDisabled();
@@ -480,9 +478,7 @@ test('website check requires consent and never fetches the destination in the br
   const checkButton = page.getByRole('button', { name: 'Check link', exact: true });
   await expect(checkButton).toBeDisabled();
   await page.getByLabel('Website link').fill('https://reputation.example/path');
-  await page
-    .getByLabel('Consent to sharing this URL with the approved reputation provider')
-    .click();
+  await page.getByRole('checkbox', { name: /I agree to send this address/ }).click();
   await expect(checkButton).toBeEnabled();
 
   const requestPromise = page.waitForRequest(
@@ -495,7 +491,7 @@ test('website check requires consent and never fetches the destination in the br
     consent: true,
   });
   await expect(page.getByText('Check unavailable', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/No approved provider response was available/).first()).toBeVisible();
+  await expect(page.getByText('Do not treat this as a safe result.')).toBeVisible();
   expect(destinationRequested).toBe(false);
 });
 

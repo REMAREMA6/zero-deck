@@ -23,8 +23,10 @@ export default function HomePage() {
   return (
     <main className="shell">
       <header className="topbar">
-        <a className="wordmark" href="/" aria-label="ZeroDeck home">
-          <span className="wordmark-mark">Z</span>
+        <a className="wordmark" href="/">
+          <span className="wordmark-mark" aria-hidden="true">
+            Z
+          </span>
           <span>zerodeck</span>
         </a>
         <div className="topbar-actions">
