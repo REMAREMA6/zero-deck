@@ -172,7 +172,7 @@ jobs:
             adb shell mkdir -p /sdcard/Download
             adb push apps/android/e2e/fixtures/zerodeck-native-e2e-fixture.txt /sdcard/Download/zerodeck-native-e2e-fixture.txt
             adb install /tmp/zerodeck-ui-e2e-release.apk
-            maestro test --format junit --output apps/android/e2e/artifacts/security-workspace.xml --test-output-dir=apps/android/e2e/artifacts/security-maestro --debug-output=apps/android/e2e/artifacts/security-maestro apps/android/e2e/maestro/security-workspace.yaml
+            maestro test --format junit --output apps/android/e2e/artifacts/security-workspace.xml --test-output-dir=apps/android/e2e/artifacts/security-maestro --debug-output=apps/android/e2e/artifacts/security-maestro apps/android/e2e/maestro/security-workspace.yaml || sh apps/android/e2e/show-screen.sh
             adb shell screencap -p /sdcard/zerodeck-security-workspace.png
             adb pull /sdcard/zerodeck-security-workspace.png apps/android/e2e/artifacts/zerodeck-security-workspace.png
 

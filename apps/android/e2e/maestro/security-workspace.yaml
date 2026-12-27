@@ -15,7 +15,10 @@ appId: com.zerodeck.app
     index: 0
     optional: false
 - waitForAnimationToEnd
-- tapOn: '.*zerodeck-native-e2e-fixture\.txt.*'
+# Select the DocumentsUI row itself; tapping the filename launches an external viewer.
+- tapOn:
+    id: com.google.android.documentsui:id/item_root
+    index: 0
 - assertVisible: '.*zerodeck-native-e2e-fixture\.txt.*'
 - takeScreenshot: 01-file-selection
 - tapOn: 'Continue to analysis status'
