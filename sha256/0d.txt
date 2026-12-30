@@ -1,0 +1,2 @@
+0d0ccfe7cd476e2e2498b854cef2e6f959df817e52924b3a8bcdae7a8faaa686:183808:Win.Packed.Taidoor-9209810-1
+0df9d223d6bf3e1c4ba8fec7522dceb63902d1f9ddd7c26da1560da54dce2f3b:113664:Win.Malware.Agent-5580397-0

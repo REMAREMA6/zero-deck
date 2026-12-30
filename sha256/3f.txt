@@ -1,0 +1,2 @@
+3fb6b9e1fdcaa8a3b9abb9660bbbf8bdb16661b013c898d868d1cbeb2aecca63:45484:Unix.Dropper.DarkNexus-7667689-0
+3fcd387227dc5d4d49d38d60d80ad3ddf9d33d98f29a8bced1f1141d4ec80fea:177726:Win.Malware.EncryptHub-10057874-0

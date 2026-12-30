@@ -1,0 +1,1 @@
+Hash signatures derived from the ClamAV virus database (https://www.clamav.net), GPL-2.0.
